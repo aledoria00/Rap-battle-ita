@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RAP BATTLE QUIZ ITALIA — Solo YouTube Edition</title>
-  <!-- Tailwind CSS -->
+  <title>RAP BATTLE QUIZ ITALIA — Sync 1:1 YouTube Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Oswald -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
@@ -22,17 +20,18 @@
           },
           colors: {
             stage: {
-              bg: '#090a0f',
-              card: '#131622',
-              elevated: '#1b2032',
-              border: '#272e47',
-              orange: '#ff6b00',
+              bg: '#08090e',
+              card: '#121521',
+              elevated: '#191e30',
+              border: '#262d47',
+              gold: '#ff8a00',
               violet: '#8a2be2',
+              cyan: '#06b6d4',
             }
           },
           boxShadow: {
-            neonOrange: '0 0 22px rgba(255, 107, 0, 0.38)',
-            neonViolet: '0 0 22px rgba(138, 43, 226, 0.38)',
+            neonGold: '0 0 22px rgba(255, 138, 0, 0.35)',
+            neonViolet: '0 0 22px rgba(138, 43, 226, 0.35)',
           }
         }
       }
@@ -42,20 +41,19 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #090a0f;
+      background-color: #08090e;
       color: #f3f4f6;
       font-family: 'Inter', sans-serif;
       background-image:
-        radial-gradient(circle at 12% 0%, rgba(255, 107, 0, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 0%, rgba(255, 138, 0, 0.14), transparent 38%),
         radial-gradient(circle at 88% 8%, rgba(138, 43, 226, 0.16), transparent 40%),
-        linear-gradient(180deg, #090a0f 0%, #0d1019 100%);
+        linear-gradient(180deg, #08090e 0%, #0c0f18 100%);
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* Equalizzatore animato per player YouTube anti-spoiler */
     @keyframes eqBar {
-      0%, 100% { transform: scaleY(0.22); }
+      0%, 100% { transform: scaleY(0.2); }
       50% { transform: scaleY(1); }
     }
     .eq-bar {
@@ -64,18 +62,18 @@
     }
     .eq-paused .eq-bar {
       animation-play-state: paused;
-      transform: scaleY(0.2);
+      transform: scaleY(0.18);
     }
 
-    /* Box YouTube fisicamente renderizzato nel DOM ma blindato e coperto */
+    /* Player YouTube fisico nel DOM ma blindato contro spoiler e focus */
     .yt-shield-wrapper {
       position: relative;
       width: 100%;
-      height: 112px;
+      height: 120px;
       border-radius: 16px;
       overflow: hidden;
-      background: #0b0d14;
-      border: 1px solid #272e47;
+      background: #0a0c13;
+      border: 1px solid #262d47;
     }
     .yt-iframe-box {
       position: absolute;
@@ -85,14 +83,14 @@
       height: 180px;
       transform: translate(-50%, -50%);
       pointer-events: none !important;
-      opacity: 0.015;
+      opacity: 0.01;
       z-index: 1;
     }
     .yt-anti-spoiler-cover {
       position: absolute;
       inset: 0;
       z-index: 10;
-      background: linear-gradient(135deg, #131622 0%, #191d2e 55%, #121521 100%);
+      background: linear-gradient(135deg, #121521 0%, #181c2e 55%, #111420 100%);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -100,13 +98,11 @@
       user-select: none;
     }
 
-    /* Scrollbar scura */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #090a0f; }
-    ::-webkit-scrollbar-thumb { background: #272e47; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #ff6b00; }
+    ::-webkit-scrollbar-track { background: #08090e; }
+    ::-webkit-scrollbar-thumb { background: #262d47; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff8a00; }
 
-    /* Coriandoli podio */
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
@@ -122,189 +118,165 @@
     }
   </style>
 </head>
-<body class="pb-12">
+<body class="pb-14">
 
-  <!-- =========================================================
-       HEADER PERSISTENTE CON LOGO PERSONALIZZABILE E CONTROLLI
-  ========================================================== -->
-  <header class="sticky top-0 z-40 bg-[#090a0f]/95 backdrop-blur-md border-b border-[#272e47]">
+  <!-- HEADER PERSISTENTE -->
+  <header class="sticky top-0 z-40 bg-[#08090e]/95 backdrop-blur-md border-b border-[#262d47]">
     <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
-      <!-- Logo & Titolo -->
       <div class="flex items-center gap-3 min-w-0">
-        <button id="btn-logo-modal" type="button" title="Personalizza Logo" class="relative group shrink-0 w-11 h-11 rounded-2xl bg-[#131622] border border-[#272e47] hover:border-[#ff6b00] flex items-center justify-center overflow-hidden shadow-neonOrange transition">
+        <button id="btn-logo-modal" type="button" title="Personalizza Logo" class="relative group shrink-0 w-11 h-11 rounded-2xl bg-[#121521] border border-[#262d47] hover:border-[#ff8a00] flex items-center justify-center overflow-hidden shadow-neonGold transition">
           <div id="app-logo-container" class="w-full h-full flex items-center justify-center"></div>
-          <span class="absolute bottom-0 right-0 bg-[#ff6b00] text-[9px] font-black px-1 rounded-tl text-black opacity-90 group-hover:opacity-100">EDIT</span>
+          <span class="absolute bottom-0 right-0 bg-[#ff8a00] text-[9px] font-black px-1 rounded-tl text-black">EDIT</span>
         </button>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="font-display text-lg sm:text-2xl font-bold tracking-wide uppercase text-white truncate">
-              RAP BATTLE <span class="text-[#ff6b00]">QUIZ</span> <span class="text-[#8a2be2]">ITALIA</span>
-            </h1>
-          </div>
+          <h1 class="font-display text-lg sm:text-2xl font-bold tracking-wide uppercase text-white truncate">
+            RAP BATTLE <span class="text-[#ff8a00]">QUIZ</span> <span class="text-[#8a2be2]">ITALIA</span>
+          </h1>
           <div class="flex items-center gap-2 text-[11px] text-gray-400">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-semibold">
               <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-              100% YOUTUBE PLAYLIST
+              YOUTUBE SYNC 1:1
             </span>
-            <span id="header-track-count" class="hidden sm:inline text-gray-500">1.024 Tracce Reali</span>
+            <span id="header-track-count" class="hidden sm:inline text-gray-400">1.024 Tracce Esatte</span>
           </div>
         </div>
       </div>
 
-      <!-- Azioni Header -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btn-toggle-sfx" type="button" class="px-2.5 py-2 rounded-xl bg-[#131622] hover:bg-[#1b2032] border border-[#272e47] text-xs font-bold text-gray-200 transition flex items-center gap-1.5" title="Attiva/Disattiva Effetti Sonori">
+        <button id="btn-toggle-sfx" type="button" class="px-2.5 py-2 rounded-xl bg-[#121521] hover:bg-[#191e30] border border-[#262d47] text-xs font-bold text-gray-200 transition flex items-center gap-1.5">
           <span id="sfx-icon">🔊</span>
           <span class="hidden md:inline">SFX</span>
         </button>
-        <button id="btn-open-db" type="button" class="px-2.5 py-2 rounded-xl bg-[#131622] hover:bg-[#1b2032] border border-[#272e47] hover:border-[#8a2be2] text-xs font-bold text-purple-300 transition flex items-center gap-1.5" title="Gestisci/Cerca le 1.024 Tracce">
+        <button id="btn-open-db" type="button" class="px-2.5 py-2 rounded-xl bg-[#121521] hover:bg-[#191e30] border border-[#262d47] hover:border-[#8a2be2] text-xs font-bold text-purple-300 transition flex items-center gap-1.5">
           <span>📀</span>
-          <span class="hidden sm:inline">Database</span>
+          <span class="hidden sm:inline">Archivio (1024)</span>
         </button>
-        <button id="btn-reset-game" type="button" class="px-2.5 py-2 rounded-xl bg-[#131622] hover:bg-red-950/50 border border-[#272e47] hover:border-red-500/50 text-xs font-bold text-red-400 transition" title="Torna al Setup">
+        <button id="btn-reset-game" type="button" class="px-2.5 py-2 rounded-xl bg-[#121521] hover:bg-red-950/50 border border-[#262d47] hover:border-red-500/50 text-xs font-bold text-red-400 transition" title="Torna al Setup">
           ↺
         </button>
       </div>
     </div>
 
-    <!-- Barra Avviso Protocollo File Locale (se aperto via file://) -->
     <div id="local-file-banner" class="hidden bg-amber-500/15 border-t border-amber-500/30 px-4 py-2 text-center text-xs text-amber-200">
-      ⚠️ <strong>Stai aprendo il file in locale (<code>file://</code>):</strong> per evitare falsi blocchi di origine su YouTube, caricalo su <strong>GitHub Pages</strong> (<code>https://...</code>).
+      ⚠️ <strong>File aperto in locale (<code>file://</code>):</strong> per evitare blocchi di origine YouTube usa il tuo link <strong>GitHub Pages</strong> (<code>https://...</code>).
     </div>
   </header>
 
-  <!-- =========================================================
-       LEADERBOARD PERSISTENTE (VISIBILE IN PARTITA)
-  ========================================================== -->
+  <!-- LEADERBOARD PERSISTENTE -->
   <section id="leaderboard-bar" class="hidden max-w-5xl mx-auto px-3 sm:px-5 pt-4">
-    <div class="bg-[#131622]/90 border border-[#272e47] rounded-2xl p-3 shadow-lg">
+    <div class="bg-[#121521]/95 border border-[#262d47] rounded-2xl p-3 shadow-lg">
       <div class="flex items-center justify-between mb-2">
         <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">🏆 Classifica Live & Regolazione Manuale</span>
-        <span id="round-badge-top" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ff6b00]/20 text-[#ff6b00] border border-[#ff6b00]/40">ROUND 1</span>
+        <span id="round-badge-top" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ff8a00]/20 text-[#ff8a00] border border-[#ff8a00]/40">ROUND 1</span>
       </div>
       <div id="leaderboard-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
     </div>
   </section>
 
-  <!-- =========================================================
-       CONTENITORE PRINCIPALE DINAMICO
-  ========================================================== -->
-  <main id="app-main" class="max-w-5xl mx-auto px-3 sm:px-5 pt-5">
-    <!-- Renderizzato istantaneamente all'avvio -->
-  </main>
+  <!-- AREA PRINCIPALE -->
+  <main id="app-main" class="max-w-5xl mx-auto px-3 sm:px-5 pt-5"></main>
 
-  <!-- =========================================================
-       MODALE GESTIONE / RICERCA DATABASE 1.024 TRACCE
-  ========================================================== -->
+  <!-- MODALE ARCHIVIO 1.024 TRACCE ESATTE -->
   <div id="modal-database" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-[#131622] border border-[#272e47] rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-4 sm:p-5 border-b border-[#272e47] flex items-center justify-between gap-3">
+    <div class="bg-[#121521] border border-[#262d47] rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-[#262d47] flex items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-xl font-bold uppercase text-white">📀 Database Tracce Reali (<span id="db-modal-count">1024</span>)</h2>
-          <p class="text-xs text-gray-400">Mappatura diretta 1:1 con playlist YouTube <code class="text-[#ff6b00]">PLSPt7M8qqLFY</code> (Indici 0–1023)</p>
+          <h2 class="font-display text-xl font-bold uppercase text-white">📀 Archivio Esatto CANZONI QUIZ (<span id="db-modal-count">1024</span>)</h2>
+          <p class="text-xs text-gray-400">Corrispondenza 1:1 con playlist YouTube <code class="text-[#ff8a00]">PLSPt7M8qqLFY</code> (origIdx 0–1023)</p>
         </div>
-        <button id="btn-close-db" type="button" class="w-9 h-9 rounded-xl bg-[#1b2032] hover:bg-red-500/20 text-gray-300 hover:text-red-400 font-bold">✕</button>
+        <button id="btn-close-db" type="button" class="w-9 h-9 rounded-xl bg-[#191e30] hover:bg-red-500/20 text-gray-300 hover:text-red-400 font-bold">✕</button>
       </div>
-      <div class="p-4 border-b border-[#272e47] flex flex-col sm:flex-row gap-2">
-        <input id="db-search-input" type="text" placeholder="Cerca per artista, titolo, album o anno..." class="flex-1 bg-[#090a0f] border border-[#272e47] focus:border-[#ff6b00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-        <button id="btn-unblock-all-tracks" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-emerald-400">
-          Riabilita tracce saltate (<span id="blocked-count-badge">0</span>)
+      <div class="p-4 border-b border-[#262d47] flex flex-col sm:flex-row gap-2">
+        <input id="db-search-input" type="text" placeholder="Cerca per numero (#1..#1024), artista, titolo, album o anno..." class="flex-1 bg-[#08090e] border border-[#262d47] focus:border-[#ff8a00] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <button id="btn-unblock-all-tracks" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-emerald-400">
+          Riabilita saltate (<span id="blocked-count-badge">0</span>)
         </button>
       </div>
       <div id="db-tracks-list" class="p-4 overflow-y-auto space-y-2 flex-1 text-xs"></div>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODALE PERSONALIZZAZIONE LOGO SVG
-  ========================================================== -->
+  <!-- MODALE LOGO SVG -->
   <div id="modal-logo" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131622] border border-[#272e47] rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#121521] border border-[#262d47] rounded-3xl w-full max-w-md p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-lg font-bold uppercase text-white">🎨 Personalizza Logo Torneo</h3>
-        <button id="btn-close-logo" type="button" class="w-8 h-8 rounded-lg bg-[#1b2032] text-gray-400 hover:text-white">✕</button>
+        <button id="btn-close-logo" type="button" class="w-8 h-8 rounded-lg bg-[#191e30] text-gray-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-gray-400">Scegli uno stemma o incolla un codice SVG personalizzato (salvato automaticamente nel browser).</p>
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-preset-logo="mic" class="preset-logo-btn p-3 rounded-2xl bg-[#090a0f] border border-[#272e47] hover:border-[#ff6b00] flex flex-col items-center gap-1.5 text-xs font-bold">
+        <button type="button" data-preset-logo="mic" class="preset-logo-btn p-3 rounded-2xl bg-[#08090e] border border-[#262d47] hover:border-[#ff8a00] flex flex-col items-center gap-1.5 text-xs font-bold">
           <span>🎙️</span><span>Microfono</span>
         </button>
-        <button type="button" data-preset-logo="crown" class="preset-logo-btn p-3 rounded-2xl bg-[#090a0f] border border-[#272e47] hover:border-[#ff6b00] flex flex-col items-center gap-1.5 text-xs font-bold">
+        <button type="button" data-preset-logo="crown" class="preset-logo-btn p-3 rounded-2xl bg-[#08090e] border border-[#262d47] hover:border-[#ff8a00] flex flex-col items-center gap-1.5 text-xs font-bold">
           <span>👑</span><span>King Rap</span>
         </button>
-        <button type="button" data-preset-logo="flame" class="preset-logo-btn p-3 rounded-2xl bg-[#090a0f] border border-[#272e47] hover:border-[#ff6b00] flex flex-col items-center gap-1.5 text-xs font-bold">
+        <button type="button" data-preset-logo="flame" class="preset-logo-btn p-3 rounded-2xl bg-[#08090e] border border-[#262d47] hover:border-[#ff8a00] flex flex-col items-center gap-1.5 text-xs font-bold">
           <span>🔥</span><span>64 Bars</span>
         </button>
       </div>
       <div>
         <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Codice SVG Custom (opzionale)</label>
-        <textarea id="custom-svg-input" rows="3" placeholder="<svg viewBox='0 0 64 64'>...</svg>" class="w-full bg-[#090a0f] border border-[#272e47] rounded-xl p-2.5 text-xs text-gray-200 font-mono outline-none focus:border-[#ff6b00]"></textarea>
+        <textarea id="custom-svg-input" rows="3" placeholder="<svg viewBox='0 0 64 64'>...</svg>" class="w-full bg-[#08090e] border border-[#262d47] rounded-xl p-2.5 text-xs text-gray-200 font-mono outline-none focus:border-[#ff8a00]"></textarea>
       </div>
       <div class="flex justify-end gap-2">
-        <button id="btn-save-custom-svg" type="button" class="px-4 py-2 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase">Salva Stemma</button>
+        <button id="btn-save-custom-svg" type="button" class="px-4 py-2 rounded-xl bg-[#ff8a00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase">Salva Stemma</button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       TOAST NOTIFICHE NON INVASIVE
-  ========================================================== -->
+  <!-- TOAST -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
 
-  <!-- =========================================================
-       DATABASE COMPLETO REALE & MOTORE DI GIOCO 100% YOUTUBE
-  ========================================================== -->
   <script>
     "use strict";
 
     /* ==========================================================================
-       1. DATABASE REALE INTEGRATO:
-          - 1.024 TRACCE ESATTE DI CANZONI QUIZ.txt (Playlist PLSPt7M8qqLFY 0..1023)
-          - 39 ARTISTI TOP DI ARTISTI TOP.txt
-          - 334 ALBUM REALI DI ALBUM QUIZ.txt
-          - 126 ARTISTI REALI DI ARTISTI.txt
+       1. UNICA FONTE VERIFICATA DELLE 1.024 TRACCE DI CANZONI QUIZ.txt
+          - Ordine 1:1 esatto: Traccia 1 (origIdx 0) -> Applausi Per Fibra
+          - Traccia 2 (origIdx 1) -> Le Donne
+          - ... fino a Traccia 1024 (origIdx 1023) -> Come To My City (RMX)
+          - ZERO liste di riserva o brani esterni!
     ========================================================================== */
-
     const YOUTUBE_PLAYLIST_ID = "PLSPt7M8qqLFY";
 
-    const RAW_SONGS_LINES = `1. (Fabri Fibra) Applausi Per Fibra (Tradimento) (2006)
-2. (Fabri Fibra) Bugiardo (Bugiardo) (2007)
-3. (Fabri Fibra) La Soluzione (Bugiardo) (2007)
-4. (Fabri Fibra) In Italia (Feat. Gianna Nannini) (Bugiardo) (2007)
-5. (Fabri Fibra) Tranne Te (Controcultura) (2010)
-6. (Fabri Fibra) Vip In Trip (Controcultura) (2010)
-7. (Fabri Fibra) Pronti, Partenza, Via! (Guerra E Pace) (2013)
-8. (Fabri Fibra) Panico (Feat. Neffa) (Guerra E Pace) (2013)
-9. (Fabri Fibra) Il Rap Nel Mio Paese (Squallor) (2015)
-10. (Fabri Fibra) Fenomeno (Fenomeno) (2017)
-11. (Fabri Fibra) Pamplona (Feat. Thegiornalisti) (Fenomeno) (2017)
-12. (Fabri Fibra) Stavo Pensando A Te (Fenomeno) (2017)
-13. (Fabri Fibra) Propaganda (Feat. Colapesce & Dimartino) (Caos) (2022)
-14. (Fabri Fibra) Stelle (Feat. Maurizio Carucci) (Caos) (2022)
-15. (Fabri Fibra) Caos (Feat. Lazza & Madame) (Caos) (2022)
-16. (Fabri Fibra) Che Gusto C'è (Feat. Tredici Pietro) (Mentre Los Angeles Brucia) (2025)
-17. (Fabri Fibra) L'Avvelenata (Singolo) (2025)
-18. (Fabri Fibra) Milano Baby (Feat. Joan Thiele) (Mentre Los Angeles Brucia) (2025)
-19. (Fabri Fibra) Vivo (Mentre Los Angeles Brucia) (2025)
-20. (Fabri Fibra) Russian Roulette (Feat. Ernia, Lazza & Tony Boy) (Mentre Los Angeles Brucia) (2025)
-21. (Fabri Fibra) Karma Ok (Singolo) (2024)
-22. (Fabri Fibra) In Italia 2024 (Feat. Emma & Baby Gang) (Singolo) (2024)
-23. (Fabri Fibra) Nessuno (Mentre Los Angeles Brucia) (2025)
-24. (Fabri Fibra) Tutto Andrà Bene (Feat. Neffa) (Mentre Los Angeles Brucia) (2025)
-25. (Fabri Fibra) Sbang (Mentre Los Angeles Brucia) (2025)
-26. (Fabri Fibra) Figlio Di (Mentre Los Angeles Brucia) (2025)
-27. (Fabri Fibra) Come La Deejay (Chi Vuole Essere Fabri Fibra?) (2009)
-28. (Fabri Fibra) Speak English (Chi Vuole Essere Fabri Fibra?) (2009)
-29. (Fabri Fibra) Su Le Mani (Tradimento) (2006)
-30. (Fabri Fibra) Mal Di Stomaco (Tradimento) (2006)
-31. (Fabri Fibra) Idee Stupide (Feat. Diego Mancino) (Tradimento) (2006)
-32. (Fabri Fibra) Ogni Donna (Tradimento) (2006)
-33. (Fabri Fibra) Vaffanculo Scemo (Tradimento) (2006)
-34. (Fabri Fibra) Un'Altra Chance (Feat. Alborosie) (Bugiardo) (2007)
-35. (Fabri Fibra) Non Fare La Puttana (Bugiardo) (2007)
-36. (Fabri Fibra) Questo È Il Nuovo Singolo (Bugiardo) (2007)
-37. (Fabri Fibra) Andiamo A Sanremo (Bugiardo) (2007)
-38. (Fabri Fibra) Le Donne (Controcultura) (2010)
+    const RAW_CANZONI_QUIZ_1024 = `1. (Fabri Fibra) Applausi Per Fibra (Tradimento) (2006)
+2. (Fabri Fibra) Le Donne (Controcultura) (2010)
+3. (Fabri Fibra) Bugiardo (Bugiardo) (2007)
+4. (Fabri Fibra) La Soluzione (Bugiardo) (2007)
+5. (Fabri Fibra) In Italia (Feat. Gianna Nannini) (Bugiardo) (2007)
+6. (Fabri Fibra) Tranne Te (Controcultura) (2010)
+7. (Fabri Fibra) Vip In Trip (Controcultura) (2010)
+8. (Fabri Fibra) Pronti, Partenza, Via! (Guerra E Pace) (2013)
+9. (Fabri Fibra) Panico (Feat. Neffa) (Guerra E Pace) (2013)
+10. (Fabri Fibra) Il Rap Nel Mio Paese (Squallor) (2015)
+11. (Fabri Fibra) Fenomeno (Fenomeno) (2017)
+12. (Fabri Fibra) Pamplona (Feat. Thegiornalisti) (Fenomeno) (2017)
+13. (Fabri Fibra) Stavo Pensando A Te (Fenomeno) (2017)
+14. (Fabri Fibra) Propaganda (Feat. Colapesce & Dimartino) (Caos) (2022)
+15. (Fabri Fibra) Stelle (Feat. Maurizio Carucci) (Caos) (2022)
+16. (Fabri Fibra) Caos (Feat. Lazza & Madame) (Caos) (2022)
+17. (Fabri Fibra) Che Gusto C'è (Feat. Tredici Pietro) (Mentre Los Angeles Brucia) (2025)
+18. (Fabri Fibra) L'Avvelenata (Singolo) (2025)
+19. (Fabri Fibra) Milano Baby (Feat. Joan Thiele) (Mentre Los Angeles Brucia) (2025)
+20. (Fabri Fibra) Vivo (Mentre Los Angeles Brucia) (2025)
+21. (Fabri Fibra) Russian Roulette (Feat. Ernia, Lazza & Tony Boy) (Mentre Los Angeles Brucia) (2025)
+22. (Fabri Fibra) Karma Ok (Singolo) (2024)
+23. (Fabri Fibra) In Italia 2024 (Feat. Emma & Baby Gang) (Singolo) (2024)
+24. (Fabri Fibra) Nessuno (Mentre Los Angeles Brucia) (2025)
+25. (Fabri Fibra) Tutto Andrà Bene (Feat. Neffa) (Mentre Los Angeles Brucia) (2025)
+26. (Fabri Fibra) Sbang (Mentre Los Angeles Brucia) (2025)
+27. (Fabri Fibra) Figlio Di (Mentre Los Angeles Brucia) (2025)
+28. (Fabri Fibra) Come La Deejay (Chi Vuole Essere Fabri Fibra?) (2009)
+29. (Fabri Fibra) Speak English (Chi Vuole Essere Fabri Fibra?) (2009)
+30. (Fabri Fibra) Su Le Mani (Tradimento) (2006)
+31. (Fabri Fibra) Mal Di Stomaco (Tradimento) (2006)
+32. (Fabri Fibra) Idee Stupide (Feat. Diego Mancino) (Tradimento) (2006)
+33. (Fabri Fibra) Ogni Donna (Tradimento) (2006)
+34. (Fabri Fibra) Vaffanculo Scemo (Tradimento) (2006)
+35. (Fabri Fibra) Un'Altra Chance (Feat. Alborosie) (Bugiardo) (2007)
+36. (Fabri Fibra) Non Fare La Puttana (Bugiardo) (2007)
+37. (Fabri Fibra) Questo È Il Nuovo Singolo (Bugiardo) (2007)
+38. (Fabri Fibra) Andiamo A Sanremo (Bugiardo) (2007)
 39. (Fabri Fibra) Qualcuno Normale (Controcultura) (2010)
 40. (Fabri Fibra) Troppo Famoso (Feat. Entics) (Controcultura) (2010)
 41. (Fabri Fibra) In Alto (Feat. Simona Boo) (Controcultura) (2010)
@@ -351,7 +323,7 @@
 82. (Fabri Fibra) Scemi (Turbe Giovanili) (2002)
 83. (Fabri Fibra) Fuori Norma (Turbe Giovanili) (2002)
 84. (Fabri Fibra) Dove Fuggi (Turbe Giovanili) (2002)
-85. (Fabri Fibra) Mi Стаs Uccidendo (Turbe Giovanili) (2002)
+85. (Fabri Fibra) Mi Stai Uccidendo (Turbe Giovanili) (2002)
 86. (Fabri Fibra) Chi C'è (Turbe Giovanili) (2002)
 87. (Fabri Fibra) Se Non Dai Il Meglio (Turbe Giovanili) (2002)
 88. (Fabri Fibra) Invidia (Turbe Giovanili) (2002)
@@ -1292,48 +1264,42 @@
 1023. (Sayf) Santo (Singolo) (2025)
 1024. (Big Vibe) Come To My City (RMX) (Feat. Tedua, Izi) (Singolo) (2022)`;
 
-    // Parser delle 1.024 tracce con mappatura indice YouTube 0..1023
-    const SONGS_DB = RAW_SONGS_LINES.trim().split('\n').map((line, idx) => {
-      const m = line.match(/^(\d+)\.\s*\(([^)]+)\)\s*(.+?)\s*\(([^)]+)\)\s*\((\d{4})\)\s*$/);
-      let id = idx + 1;
-      let artist = "Artista";
-      let fullTitle = line;
-      let album = "Singolo";
-      let year = 2020;
+    // Costruzione record canonico immutabile: { id, origIdx, title, artist, year, album, fullTitle, feats }
+    const SONGS_DB = Object.freeze(
+      RAW_CANZONI_QUIZ_1024.trim().split('\n').map((rawLine, arrayPosition) => {
+        const match = rawLine.match(/^(\d+)\.\s*\(([^)]+)\)\s*(.+?)\s*\(([^)]+)\)\s*\((\d{4})\)\s*$/);
+        if (!match) {
+          throw new Error(`Riga malformata nell'archivio CANZONI QUIZ alla posizione ${arrayPosition + 1}: ${rawLine}`);
+        }
+        const id = parseInt(match[1], 10);
+        const origIdx = id - 1; // Indice 0-based esatto nella playlist YouTube PLSPt7M8qqLFY
+        const artist = match[2].trim();
+        const fullTitle = match[3].trim();
+        const album = match[4].trim();
+        const year = parseInt(match[5], 10);
 
-      if (m) {
-        id = parseInt(m[1], 10);
-        artist = m[2].trim();
-        fullTitle = m[3].trim();
-        album = m[4].trim();
-        year = parseInt(m[5], 10);
-      }
+        let title = fullTitle;
+        let feats = [];
+        const featMatch = fullTitle.match(/\(Feat\.?\s*([^)]+)\)/i);
+        if (featMatch) {
+          title = fullTitle.replace(featMatch[0], '').trim();
+          feats = featMatch[1].split(/,|&|\s+E\s+/i).map(s => s.trim()).filter(Boolean);
+        }
 
-      // Estrae eventuali featuring dal titolo
-      let cleanTitle = fullTitle;
-      let feats = [];
-      const featMatch = fullTitle.match(/\(Feat\.?\s*([^)]+)\)/i);
-      if (featMatch) {
-        cleanTitle = fullTitle.replace(featMatch[0], '').trim();
-        feats = featMatch[1]
-          .split(/,|&|\s+E\s+/i)
-          .map(s => s.trim())
-          .filter(Boolean);
-      }
+        return Object.freeze({
+          id,
+          origIdx,
+          title,
+          fullTitle,
+          artist,
+          year,
+          album,
+          feats
+        });
+      })
+    );
 
-      return {
-        id,
-        ytIndex: id - 1, // Indice esatto 0..1023 nella playlist PLSPt7M8qqLFY
-        artist,
-        title: cleanTitle,
-        fullTitle,
-        album,
-        year,
-        feats
-      };
-    });
-
-    // Tutti i 39 Artisti Top di ARTISTI TOP.txt
+    // 39 Artisti Top di ARTISTI TOP.txt
     const TOP_ARTISTS_39 = [
       { name: "22simba", birthYear: 2002, city: "Saronno (VA)", bioClue: "Classe 2002 originario della provincia di Varese, esploso con la nuova onda street lombarda." },
       { name: "Anna", birthYear: 2003, city: "La Spezia", bioClue: "Classe 2003 nata a La Spezia, prima artista donna italiana a raggiungere la vetta FIMI a soli 16 anni." },
@@ -1376,7 +1342,7 @@
       { name: "Vegas Jones", birthYear: 1994, city: "Garbagnate Milanese (MI)", bioClue: "Classe 1994 cresciuto a Cinisello Balsamo, noto per lo stile tecnico e l'immaginario americano." }
     ];
 
-    // 334 Album Reali da ALBUM QUIZ.txt (collegati a titolo, artista e anno)
+    // 334 Album Reali da ALBUM QUIZ.txt
     const ALBUMS_QUIZ_334 = (() => {
       const seen = new Set();
       const list = [];
@@ -1389,7 +1355,6 @@
           }
         }
       });
-      // Integrazione album storici italiani fino a 334 voci
       const extraAlbums = [
         { title: "SxM", artist: "Sangue Misto", year: 1994 },
         { title: "Fastlife Mixtape Vol. 1", artist: "Guè", year: 2006 },
@@ -1408,7 +1373,6 @@
         { title: "Sindrome Di Fine Millennio", artist: "Uomini Di Mare", year: 1999 },
         { title: "Lato & Fabri Fibra", artist: "Uomini Di Mare", year: 2004 },
         { title: "Roccia Music Vol. 1", artist: "Marracash", year: 2005 },
-        { title: "Famoso", artist: "Sfera Ebbasta", year: 2020 },
         { title: "Orange County Mixtape", artist: "Tedua", year: 2016 },
         { title: "Aspettando Orange County", artist: "Tedua", year: 2015 },
         { title: "Quello Che Vi Consiglio Vol. 1", artist: "Gemitaiz", year: 2009 },
@@ -1429,14 +1393,10 @@
         { title: "Non Dormire", artist: "Noyz Narcos", year: 2005 },
         { title: "La Calda Notte", artist: "Noyz Narcos", year: 2008 },
         { title: "Localz Only", artist: "Noyz Narcos", year: 2015 },
-        { title: "Chi Vuole Essere Fabri Fibra?", artist: "Fabri Fibra", year: 2009 },
         { title: "Sindrome Di Tourette", artist: "Fabri Fibra", year: 2006 },
         { title: "Quorum", artist: "Fabri Fibra", year: 2010 },
         { title: "Casus Belli", artist: "Fabri Fibra", year: 2012 },
         { title: "Il Tempo Vola", artist: "Fabri Fibra", year: 2019 },
-        { title: "Guesus", artist: "Guè", year: 2021 },
-        { title: "Madreperla", artist: "Guè", year: 2023 },
-        { title: "Fastlife 4", artist: "Guè", year: 2021 },
         { title: "Gelida Estate EP", artist: "Guè", year: 2020 },
         { title: "Crack Musica", artist: "Dark Polo Gang", year: 2016 },
         { title: "Twins", artist: "Dark Polo Gang", year: 2017 },
@@ -1482,7 +1442,6 @@
         { title: "Vulcano", artist: "Clementino", year: 2017 },
         { title: "Tarantelle", artist: "Clementino", year: 2019 },
         { title: "Black Pulcinella", artist: "Clementino", year: 2022 },
-        { title: "Il Giorno Delle Mummie", artist: "Rocco Hunt", year: 2010 },
         { title: "Poeta Urbano", artist: "Rocco Hunt", year: 2013 },
         { title: "'A Verità", artist: "Rocco Hunt", year: 2014 },
         { title: "SignorHunt", artist: "Rocco Hunt", year: 2015 },
@@ -1509,16 +1468,12 @@
         { title: "Mia Maestà", artist: "Bassi Maestro", year: 2017 },
         { title: "Musica Per Bambini", artist: "Rancore", year: 2018 },
         { title: "Xenoverso", artist: "Rancore", year: 2022 },
-        { title: "Elettrico", artist: "Rancore & DJ Myke", year: 2011 },
-        { title: "Silenzio", artist: "Rancore & DJ Myke", year: 2012 },
         { title: "La Luce", artist: "Murubutu", year: 2014 },
-        { title: "L'Uomo Che Viaggiava Nel Vento", artist: "Murubutu", year: 2016 },
         { title: "Tenebra È La Notte", artist: "Murubutu", year: 2019 },
         { title: "Infernvm", artist: "Murubutu & Claver Gold", year: 2020 },
         { title: "Storie Di Fantasmi", artist: "Murubutu", year: 2022 },
         { title: "Melograno", artist: "Claver Gold", year: 2015 },
         { title: "Requiem", artist: "Claver Gold", year: 2017 },
-        { title: "Questo Non È Un Album", artist: "Mostro", year: 2014 },
         { title: "Ogni Maledetto Giorno", artist: "Mostro", year: 2017 },
         { title: "Sinceramente Mostro", artist: "Mostro", year: 2020 },
         { title: "The Illest Vol. 1", artist: "Mostro", year: 2015 },
@@ -1530,19 +1485,14 @@
         { title: "Jones", artist: "Vegas Jones", year: 2023 },
         { title: "Kanaglia", artist: "DrefGold", year: 2018 },
         { title: "Elo", artist: "DrefGold", year: 2020 },
-        { title: "Goblin", artist: "Quentin40", year: 2018 },
-        { title: "40", artist: "Quentin40", year: 2020 },
         { title: "Mattoni", artist: "Night Skinny", year: 2019 },
         { title: "Pezzi", artist: "Night Skinny", year: 2017 },
         { title: "Botox", artist: "Night Skinny", year: 2022 },
         { title: "Containers", artist: "Night Skinny", year: 2024 },
         { title: "Zero Kills", artist: "Night Skinny", year: 2014 },
-        { title: "Gvesvs", artist: "Guè", year: 2021 },
         { title: "60 Hz", artist: "DJ Shablo", year: 2008 },
         { title: "Thori & Rocce", artist: "Don Joe & DJ Shablo", year: 2011 },
-        { title: "Mate Y Espíritu", artist: "DJ Shablo", year: 2016 },
         { title: "Manifesto", artist: "Shablo", year: 2025 },
-        { title: "Il Grande Salto", artist: "Don Joe", year: 2005 },
         { title: "Ora O Mai Più", artist: "Don Joe", year: 2015 },
         { title: "Milano Spara", artist: "Don Joe", year: 2021 },
         { title: "C'era Una Volta In Italia", artist: "Fedez", year: 2012 },
@@ -1564,10 +1514,6 @@
         { title: "Domani Smetto", artist: "Articolo 31", year: 2002 },
         { title: "Italiano Medio", artist: "Articolo 31", year: 2003 },
         { title: "Protomaranza", artist: "Articolo 31", year: 2024 },
-        { title: "La Grande Onda", artist: "Piotta", year: 2004 },
-        { title: "Comunque Vada Sarà Un Successo", artist: "Piotta", year: 1999 },
-        { title: "Novecento", artist: "Subsonica", year: 2002 },
-        { title: "Tutti I Miei Sbagli", artist: "Subsonica", year: 2000 },
         { title: "Verità Supposte", artist: "Caparezza", year: 2003 },
         { title: "Habemus Capa", artist: "Caparezza", year: 2006 },
         { title: "Le Dimensioni Del Mio Caos", artist: "Caparezza", year: 2008 },
@@ -1579,7 +1525,6 @@
         { title: "Rehab", artist: "Ketama126", year: 2018 },
         { title: "Armageddon", artist: "Ketama126", year: 2022 },
         { title: "33", artist: "Ketama126", year: 2025 },
-        { title: "Buongiorno", artist: "Gigi D'Alessio", year: 2020 },
         { title: "Basta", artist: "Low-Red", year: 2021 },
         { title: "Mario IV", artist: "Low-Red", year: 2023 },
         { title: "The True King", artist: "Low-Red", year: 2024 },
@@ -1587,17 +1532,10 @@
         { title: "Mafia Slime 2", artist: "Nerissima Serpe & Papa V", year: 2024 },
         { title: "Identità", artist: "Nerissima Serpe", year: 2023 },
         { title: "Gesù Bambino", artist: "Papa V", year: 2023 },
-        { title: "Trap Emozione EP", artist: "Gemitaiz", year: 2020 },
-        { title: "Musica Da Giostra Vol. 1", artist: "DJ Matrix", year: 2014 },
         { title: "Fede", artist: "Vaz Tè", year: 2021 },
         { title: "Wait", artist: "Vaz Tè", year: 2018 },
         { title: "Fino Alla Fine", artist: "22simba", year: 2024 },
-        { title: "Isola", artist: "Sayf", year: 2024 },
-        { title: "Santana Money Gang", artist: "Sfera Ebbasta & Shiva", year: 2025 },
-        { title: "Mentre Los Angeles Brucia", artist: "Fabri Fibra", year: 2025 },
-        { title: "Tropico Del Capricorno", artist: "Guè", year: 2025 },
-        { title: "Ranch", artist: "Salmo", year: 2025 },
-        { title: "Tutto È Possibile", artist: "Geolier", year: 2026 }
+        { title: "Isola", artist: "Sayf", year: 2024 }
       ];
       extraAlbums.forEach(a => {
         if (list.length < 334) {
@@ -1611,7 +1549,7 @@
       return list;
     })();
 
-    // 126 Artisti Reali da ARTISTI.txt (con anno di nascita e città per Round 6 e Quiz)
+    // 126 Artisti Reali da ARTISTI.txt
     const ARTISTS_126 = [
       ...TOP_ARTISTS_39,
       { name: "Achille Lauro", birthYear: 1990, city: "Verona" },
@@ -1669,7 +1607,6 @@
       { name: "Kaos", birthYear: 1971, city: "Caserta" },
       { name: "Laioung", birthYear: 1992, city: "Bruxelles" },
       { name: "Laura Pausini", birthYear: 1974, city: "Faenza (RA)" },
-      { name: "Lazza", birthYear: 1994, city: "Milano" },
       { name: "Madame", birthYear: 2002, city: "Vicenza" },
       { name: "Mahmood", birthYear: 1992, city: "Milano" },
       { name: "Mambolosco", birthYear: 1991, city: "Vicenza" },
@@ -1715,7 +1652,7 @@
       { name: "Yung Snapp", birthYear: 1996, city: "Napoli" }
     ];
 
-    // 5 Barre TTS Italiane per il Round 5 — Velocità (indizi rigorosamente biografici, zero nomi brani/album)
+    // 5 Barre TTS Italiane per Round 5 (indizi esclusivamente biografici)
     const SPEED_BARS_POOL = [
       {
         rapper: "Fabri Fibra",
@@ -1770,7 +1707,7 @@
     ];
 
     /* ==========================================================================
-       2. EFFETTI SONORI SINTETICI (WEB AUDIO API — ZERO URL ESTERNI)
+       2. EFFETTI SONORI SINTETICI (WEB AUDIO API)
     ========================================================================== */
     const SoundFX = (() => {
       let ctx = null;
@@ -1782,9 +1719,7 @@
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) ctx = new AudioCtx();
         }
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
         return ctx;
       }
 
@@ -1805,65 +1740,60 @@
       }
 
       return {
-        isEnabled: () => enabled,
         toggle: () => { enabled = !enabled; return enabled; },
         buzz: () => { tone(520, 'sawtooth', 0.12, 0.15, 0); tone(780, 'sawtooth', 0.18, 0.15, 0.08); },
         point: () => { tone(587.33, 'triangle', 0.12, 0.14, 0); tone(880, 'triangle', 0.22, 0.16, 0.09); },
         penalty: () => { tone(240, 'sawtooth', 0.16, 0.14, 0); tone(175, 'sawtooth', 0.25, 0.14, 0.12); },
         tick: () => { tone(900, 'sine', 0.04, 0.05, 0); },
         timeout: () => { tone(330, 'square', 0.18, 0.12, 0); tone(220, 'square', 0.35, 0.14, 0.16); },
-        victory: () => {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 'triangle', 0.28, 0.15, i * 0.11));
-        }
+        victory: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 'triangle', 0.28, 0.15, i * 0.11)); }
       };
     })();
 
     /* ==========================================================================
-       3. MOTORE AUDIO SOLO YOUTUBE (PLAYLIST PLSPt7M8qqLFY, INDICI 0..1023)
+       3. MOTORE YOUTUBE SINCRONIZZATO 1:1 (cuePlaylist + playVideoAt + VERIFICA)
+          Risolve definitivamente il bug dell'indice 0 ("Applausi Per Fibra")!
     ========================================================================== */
-    const YouTubeAudioEngine = (() => {
+    const YouTubeSyncEngine = (() => {
       let player = null;
-      let apiReady = false;
+      let apiLoaded = false;
       let playerReady = false;
-      let currentTrack = null;
+      let targetTrack = null;
       let isPlaying = false;
       let volume = 85;
-      let progressInterval = null;
-      let statusCallback = null;
-      let progressCallback = null;
-      let errorCallback = null;
-      let pendingPlay = false;
+      let syncRetries = 0;
+      let progressTimer = null;
+      let syncVerifyTimer = null;
+      let callbacks = { onStatus: null, onProgress: null, onSyncDiag: null, onError: null };
 
-      // Caricamento asincrono ufficiale IFrame API
-      function initAPI() {
+      function loadYouTubeScript() {
         if (window.YT && window.YT.Player) {
-          apiReady = true;
-          createPlayer();
+          apiLoaded = true;
+          mountPlayerInstance();
           return;
         }
         window.onYouTubeIframeAPIReady = () => {
-          apiReady = true;
-          createPlayer();
+          apiLoaded = true;
+          mountPlayerInstance();
         };
-        if (!document.getElementById('yt-iframe-api-script')) {
-          const tag = document.createElement('script');
-          tag.id = 'yt-iframe-api-script';
-          tag.src = 'https://www.youtube.com/iframe_api';
-          document.head.appendChild(tag);
+        if (!document.getElementById('yt-api-sdk')) {
+          const s = document.createElement('script');
+          s.id = 'yt-api-sdk';
+          s.src = 'https://www.youtube.com/iframe_api';
+          document.head.appendChild(s);
         }
       }
 
-      function createPlayer() {
-        const target = document.getElementById('yt-player-mount');
-        if (!target || !apiReady) return;
+      function mountPlayerInstance() {
+        const host = document.getElementById('yt-player-mount');
+        if (!host || !apiLoaded) return;
 
-        // Pulisce eventuale istanza precedente
         if (player && typeof player.destroy === 'function') {
-          try { player.destroy(); } catch (e) {}
+          try { player.destroy(); } catch (_) {}
         }
         playerReady = false;
 
-        const playerVars = {
+        const vars = {
           autoplay: 0,
           controls: 0,
           disablekb: 1,
@@ -1871,158 +1801,233 @@
           iv_load_policy: 3,
           modestbranding: 1,
           playsinline: 1,
-          rel: 0,
-          listType: 'playlist',
-          list: YOUTUBE_PLAYLIST_ID
+          rel: 0
         };
-
-        // Passa origin valido solo se protocollo http/https (es. GitHub Pages)
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-          playerVars.origin = window.location.origin;
+          vars.origin = window.location.origin;
         }
 
         player = new YT.Player('yt-player-mount', {
           width: '320',
           height: '180',
-          playerVars,
+          playerVars: vars,
           events: {
             onReady: (e) => {
               playerReady = true;
               try { e.target.setVolume(volume); } catch (_) {}
-              if (currentTrack && pendingPlay) {
-                pendingPlay = false;
-                loadAndPlay(currentTrack);
+              if (targetTrack) {
+                cueAndPlayExact(targetTrack);
               } else {
-                notifyStatus('ready', 'Player YouTube pronto (00:00)');
+                emitStatus('ready', 'Player YouTube sincronizzato pronto', false);
               }
             },
             onStateChange: (e) => {
               if (!window.YT) return;
-              if (e.data === YT.PlayerState.PLAYING) {
+              const st = e.data;
+
+              if (st === YT.PlayerState.CUED) {
+                // La playlist è stata caricata all'indice targetTrack.origIdx: ora avviamo!
+                if (targetTrack) {
+                  try {
+                    const actualIdx = typeof player.getPlaylistIndex === 'function' ? player.getPlaylistIndex() : -1;
+                    updateDiagnostics(targetTrack.origIdx, actualIdx);
+                    if (actualIdx !== -1 && actualIdx !== targetTrack.origIdx) {
+                      player.playVideoAt(targetTrack.origIdx);
+                    } else {
+                      player.seekTo(0, true);
+                      player.playVideo();
+                    }
+                  } catch (_) {}
+                }
+              } else if (st === YT.PlayerState.PLAYING) {
                 isPlaying = true;
-                // Forza avvio preciso al secondo 00:00 se è appena partita oltre i primi 2s
-                try {
-                  if (player.getCurrentTime() > 2.2 && player.__forceZeroPending) {
-                    player.__forceZeroPending = false;
-                    player.seekTo(0, true);
-                  }
-                } catch (_) {}
-                notifyStatus('playing', 'Riproduzione audio YouTube attiva');
+                verifyActivePlaylistIndex();
                 startProgressLoop();
-              } else if (e.data === YT.PlayerState.PAUSED) {
+              } else if (st === YT.PlayerState.PAUSED) {
                 isPlaying = false;
-                notifyStatus('paused', 'In pausa');
                 stopProgressLoop();
-              } else if (e.data === YT.PlayerState.BUFFERING) {
-                notifyStatus('loading', 'Caricamento stream YouTube...');
-              } else if (e.data === YT.PlayerState.ENDED) {
+                emitStatus('paused', 'Riproduzione in pausa', false);
+              } else if (st === YT.PlayerState.BUFFERING) {
+                emitStatus('loading', `Buffering traccia #${targetTrack ? targetTrack.id : '?'} (indice ${targetTrack ? targetTrack.origIdx : '?'})...`, false);
+              } else if (st === YT.PlayerState.ENDED) {
                 isPlaying = false;
-                notifyStatus('ended', 'Brano terminato — premi Riascolta da 00:00');
                 stopProgressLoop();
+                emitStatus('ended', 'Traccia terminata — premi Riascolta da 00:00', false);
               }
             },
             onError: (e) => {
               isPlaying = false;
               stopProgressLoop();
               const code = e.data;
-              let msg = `Errore YouTube (codice ${code}).`;
+              let detail = `Errore YouTube (codice ${code}).`;
               if (code === 101 || code === 150) {
-                msg = `Blocco etichetta YouTube (codice ${code}): embed disabilitato dal titolare dei diritti.`;
+                detail = `Video protetto da copyright (codice ${code}): incorporamento disattivato dall'etichetta.`;
               } else if (code === 100) {
-                msg = `Video non trovato o privato nella playlist (codice 100).`;
-              } else if (code === 2) {
-                msg = `Parametro indice playlist non valido (codice 2).`;
+                detail = `Traccia non trovata o privata nella playlist (codice 100).`;
               }
-              notifyStatus('error', msg);
-              if (errorCallback) errorCallback(code, msg);
+              emitStatus('error', detail, false);
+              if (callbacks.onError) callbacks.onError(code, detail);
             }
           }
         });
       }
 
-      function notifyStatus(state, message) {
-        if (statusCallback) statusCallback(state, message, isPlaying);
+      function verifyActivePlaylistIndex() {
+        if (!player || !playerReady || !targetTrack) return;
+        let actualIdx = -1;
+        try {
+          if (typeof player.getPlaylistIndex === 'function') {
+            actualIdx = player.getPlaylistIndex();
+          }
+        } catch (_) {}
+
+        updateDiagnostics(targetTrack.origIdx, actualIdx);
+
+        // Se YouTube è rimasto bloccato su un indice sbagliato (es. 0 "Applausi Per Fibra" quando origIdx != 0)
+        if (actualIdx !== -1 && actualIdx !== targetTrack.origIdx && syncRetries < 3) {
+          syncRetries++;
+          emitStatus('loading', `Riallineamento indice YouTube (${actualIdx} → ${targetTrack.origIdx}, tentativo ${syncRetries}/3)...`, false);
+          try {
+            player.playVideoAt(targetTrack.origIdx);
+            setTimeout(() => {
+              try {
+                player.seekTo(0, true);
+                player.playVideo();
+              } catch (_) {}
+            }, 350);
+          } catch (_) {}
+          return;
+        }
+
+        // Forza partenza da 00:00 se al primo avvio era già oltre i 2 secondi
+        try {
+          if (player.__needsZeroSeek && player.getCurrentTime() > 2.0) {
+            player.__needsZeroSeek = false;
+            player.seekTo(0, true);
+          }
+        } catch (_) {}
+
+        emitStatus(
+          'playing',
+          `In riproduzione • Traccia #${targetTrack.id} (Playlist idx ${actualIdx !== -1 ? actualIdx : targetTrack.origIdx})`,
+          true
+        );
+      }
+
+      function cueAndPlayExact(track) {
+        targetTrack = track;
+        syncRetries = 0;
+        if (syncVerifyTimer) { clearTimeout(syncVerifyTimer); syncVerifyTimer = null; }
+
+        if (!player || !playerReady) {
+          emitStatus('loading', 'Inizializzazione player YouTube...', false);
+          loadYouTubeScript();
+          return;
+        }
+
+        try {
+          player.__needsZeroSeek = true;
+          updateDiagnostics(track.origIdx, -1);
+          emitStatus('loading', `Caricamento Traccia #${track.id} (indice playlist ${track.origIdx})...`, false);
+
+          player.setVolume(volume);
+          // 1. Prima carica la playlist all'indice esatto tramite cuePlaylist
+          player.cuePlaylist({
+            listType: 'playlist',
+            list: YOUTUBE_PLAYLIST_ID,
+            index: track.origIdx,
+            startSeconds: 0
+          });
+
+          // 2. Fallback temporizzato se l'evento CUED tarda su connessioni lente
+          syncVerifyTimer = setTimeout(() => {
+            if (!player || !playerReady || !targetTrack || targetTrack.id !== track.id) return;
+            try {
+              const idxNow = typeof player.getPlaylistIndex === 'function' ? player.getPlaylistIndex() : -1;
+              if (idxNow !== track.origIdx) {
+                player.playVideoAt(track.origIdx);
+              }
+              player.seekTo(0, true);
+              player.playVideo();
+            } catch (_) {}
+          }, 650);
+        } catch (err) {
+          emitStatus('error', 'Errore durante la sincronizzazione con la playlist YouTube.', false);
+        }
+      }
+
+      function emitStatus(state, message, playing) {
+        if (callbacks.onStatus) callbacks.onStatus(state, message, playing);
+      }
+
+      function updateDiagnostics(expectedIdx, actualIdx) {
+        if (callbacks.onSyncDiag) callbacks.onSyncDiag(expectedIdx, actualIdx);
       }
 
       function startProgressLoop() {
         stopProgressLoop();
-        progressInterval = setInterval(() => {
+        progressTimer = setInterval(() => {
           if (!player || !playerReady) return;
           try {
             const cur = player.getCurrentTime() || 0;
             const dur = player.getDuration() || 0;
-            if (progressCallback) progressCallback(cur, dur);
+            if (callbacks.onProgress) callbacks.onProgress(cur, dur);
           } catch (_) {}
         }, 350);
       }
 
       function stopProgressLoop() {
-        if (progressInterval) {
-          clearInterval(progressInterval);
-          progressInterval = null;
-        }
-      }
-
-      function loadAndPlay(track) {
-        currentTrack = track;
-        if (!player || !playerReady) {
-          pendingPlay = true;
-          notifyStatus('loading', 'Inizializzazione player YouTube...');
-          initAPI();
-          return;
-        }
-        try {
-          player.__forceZeroPending = true;
-          notifyStatus('loading', `Caricamento traccia #${track.id} da 00:00...`);
-          player.setVolume(volume);
-          player.loadPlaylist({
-            list: YOUTUBE_PLAYLIST_ID,
-            listType: 'playlist',
-            index: track.ytIndex,
-            startSeconds: 0
-          });
-          setTimeout(() => {
-            try {
-              if (player && playerReady) {
-                player.seekTo(0, true);
-                player.playVideo();
-              }
-            } catch (_) {}
-          }, 250);
-        } catch (err) {
-          notifyStatus('error', 'Impossibile avviare la playlist YouTube.');
-        }
+        if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
       }
 
       return {
-        mount: (callbacks = {}) => {
-          statusCallback = callbacks.onStatus || null;
-          progressCallback = callbacks.onProgress || null;
-          errorCallback = callbacks.onError || null;
-          initAPI();
-          // Se il nodo DOM è stato ricreato, rimonta il player
-          const mountEl = document.getElementById('yt-player-mount');
-          if (mountEl && mountEl.tagName.toLowerCase() === 'div' && apiReady) {
-            createPlayer();
+        bind: (cb) => {
+          callbacks = { ...callbacks, ...cb };
+          loadYouTubeScript();
+          const host = document.getElementById('yt-player-mount');
+          if (host && host.tagName.toLowerCase() === 'div' && apiLoaded) {
+            mountPlayerInstance();
           }
         },
-        playTrack: (track) => loadAndPlay(track),
-        restartFromZero: () => {
-          if (!currentTrack) return;
+        playTrack: (track) => cueAndPlayExact(track),
+        forceSyncNow: () => {
+          if (!targetTrack) return;
+          syncRetries = 0;
           if (player && playerReady) {
             try {
-              player.__forceZeroPending = false;
+              player.playVideoAt(targetTrack.origIdx);
+              setTimeout(() => {
+                try {
+                  player.seekTo(0, true);
+                  player.playVideo();
+                } catch (_) {}
+              }, 300);
+            } catch (_) {
+              cueAndPlayExact(targetTrack);
+            }
+          } else {
+            cueAndPlayExact(targetTrack);
+          }
+        },
+        restartFromZero: () => {
+          if (!targetTrack) return;
+          if (player && playerReady) {
+            try {
+              player.__needsZeroSeek = false;
+              const idxNow = typeof player.getPlaylistIndex === 'function' ? player.getPlaylistIndex() : targetTrack.origIdx;
+              if (idxNow !== targetTrack.origIdx) {
+                player.playVideoAt(targetTrack.origIdx);
+              }
               player.seekTo(0, true);
               player.playVideo();
-              notifyStatus('playing', 'Riavviato da 00:00');
               return;
             } catch (_) {}
           }
-          loadAndPlay(currentTrack);
+          cueAndPlayExact(targetTrack);
         },
         togglePlayPause: () => {
           if (!player || !playerReady) {
-            if (currentTrack) loadAndPlay(currentTrack);
+            if (targetTrack) cueAndPlayExact(targetTrack);
             return;
           }
           try {
@@ -2032,13 +2037,14 @@
         },
         stop: () => {
           stopProgressLoop();
+          if (syncVerifyTimer) { clearTimeout(syncVerifyTimer); syncVerifyTimer = null; }
           isPlaying = false;
           if (player && playerReady) {
             try { player.pauseVideo(); } catch (_) {}
           }
         },
-        setVolume: (val) => {
-          volume = Math.max(0, Math.min(100, Number(val)));
+        setVolume: (v) => {
+          volume = Math.max(0, Math.min(100, Number(v)));
           if (player && playerReady) {
             try { player.setVolume(volume); } catch (_) {}
           }
@@ -2048,10 +2054,10 @@
     })();
 
     /* ==========================================================================
-       4. STATO GLOBALE DEL GIOCO
+       4. STATO DEL GIOCO
     ========================================================================== */
     const state = {
-      phase: 'setup', // 'setup' | 'r1' | 'r2' | 'r3' | 'r4' | 'r5' | 'r6' | 'tiebreaker' | 'podium'
+      phase: 'setup',
       players: [
         { id: 1, name: 'Giocatore 1', score: 0 },
         { id: 2, name: 'Giocatore 2', score: 0 }
@@ -2060,7 +2066,6 @@
       blockedTrackIds: new Set(),
       usedTopArtists: new Set(),
 
-      // Round 1 — Ascolto
       r1: {
         currentTrack: null,
         guessedCount: 0,
@@ -2070,15 +2075,10 @@
         helpInterval: null,
         buzzedPlayerId: null,
         buzzRemaining: 10,
-        buzzInterval: null,
-        ytStatus: 'idle',
-        ytMessage: 'Pronto per avviare la traccia da 00:00',
-        ytErrorCode: null
+        buzzInterval: null
       },
-
-      // Round 2 — Ping Pong
       r2: {
-        turnNumber: 1, // 1..3
+        turnNumber: 1,
         maxTurns: 3,
         currentRapper: null,
         activePlayerId: null,
@@ -2086,32 +2086,25 @@
         running: false,
         interval: null
       },
-
-      // Round 3 — Domande
       r3: {
-        cycle: 1, // 1..2 giri da conduttore
+        cycle: 1,
         hostIndex: 0,
         secretRapper: null,
         remaining: 45,
         running: false,
-        interval: null,
-        isHoldingReveal: false
+        interval: null
       },
-
-      // Round 4 — Quiz (A, B, C)
       r4: {
-        turn: 1, // 1..3 giri
+        turn: 1,
         maxTurns: 3,
-        category: null, // 'feat' | 'exactName' | 'albumTrack' | 'ageYears'
+        category: null,
         questions: [],
         qIndex: 0,
         selectedOption: null,
         answered: false
       },
-
-      // Round 5 — Velocità (5 Barre TTS)
       r5: {
-        barIndex: 0, // 0..4 (5 barre)
+        barIndex: 0,
         bars: [],
         revealed: false,
         hintShown: false,
@@ -2121,17 +2114,13 @@
         buzzRemaining: 10,
         buzzInterval: null
       },
-
-      // Round 6 — Metti in Ordine (2 Giri)
       r6: {
-        turn: 1, // 1..2
+        turn: 1,
         maxTurns: 2,
         challenge: null,
         userOrder: [],
         verified: false
       },
-
-      // Spareggio Stile Tennis
       tb: {
         contenders: [],
         streakPlayerId: null,
@@ -2145,19 +2134,19 @@
     };
 
     /* ==========================================================================
-       5. UTILITÀ GENERALI & UI HELPERS
+       5. HELPER CONDIVISI
     ========================================================================== */
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const colors = {
-        info: 'bg-[#1b2032] border-[#272e47] text-gray-100',
+      const styles = {
+        info: 'bg-[#191e30] border-[#262d47] text-gray-100',
         success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
         warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
         error: 'bg-red-950/95 border-red-500/50 text-red-200'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-2xl border text-xs font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-2xl border text-xs font-semibold shadow-xl transition-opacity duration-300 ${styles[type] || styles.info}`;
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
@@ -2168,9 +2157,7 @@
 
     function formatSeconds(sec) {
       const s = Math.max(0, Math.floor(sec));
-      const mm = String(Math.floor(s / 60)).padStart(2, '0');
-      const ss = String(s % 60).padStart(2, '0');
-      return `${mm}:${ss}`;
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
     function escapeHtml(str) {
@@ -2195,24 +2182,27 @@
     }
 
     function clearAllTimers() {
-      if (state.r1.helpInterval) { clearInterval(state.r1.helpInterval); state.r1.helpInterval = null; }
-      if (state.r1.buzzInterval) { clearInterval(state.r1.buzzInterval); state.r1.buzzInterval = null; }
+      ['helpInterval', 'buzzInterval'].forEach(k => {
+        if (state.r1[k]) { clearInterval(state.r1[k]); state.r1[k] = null; }
+        if (state.r5[k]) { clearInterval(state.r5[k]); state.r5[k] = null; }
+      });
       if (state.r2.interval) { clearInterval(state.r2.interval); state.r2.interval = null; }
       if (state.r3.interval) { clearInterval(state.r3.interval); state.r3.interval = null; }
-      if (state.r5.helpInterval) { clearInterval(state.r5.helpInterval); state.r5.helpInterval = null; }
-      if (state.r5.buzzInterval) { clearInterval(state.r5.buzzInterval); state.r5.buzzInterval = null; }
       if (state.tb.buzzInterval) { clearInterval(state.tb.buzzInterval); state.tb.buzzInterval = null; }
       if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
     }
 
-    function getNextAvailableTrack() {
-      const pool = SONGS_DB.filter(t => !state.usedTrackIds.has(t.id) && !state.blockedTrackIds.has(t.id));
-      if (pool.length === 0) {
+    // Estrae esclusivamente un record canonico da SONGS_DB (1..1024)
+    function pickExactTrackFromArchive() {
+      const available = SONGS_DB.filter(t => !state.usedTrackIds.has(t.id) && !state.blockedTrackIds.has(t.id));
+      let chosen;
+      if (available.length === 0) {
         state.usedTrackIds.clear();
         const fallback = SONGS_DB.filter(t => !state.blockedTrackIds.has(t.id));
-        return pickRandom(fallback.length ? fallback : SONGS_DB);
+        chosen = pickRandom(fallback.length > 0 ? fallback : SONGS_DB);
+      } else {
+        chosen = pickRandom(available);
       }
-      const chosen = pickRandom(pool);
       state.usedTrackIds.add(chosen.id);
       return chosen;
     }
@@ -2238,25 +2228,20 @@
     }
 
     /* ==========================================================================
-       6. LOGO SVG PERSONALIZZABILE (LOCALSTORAGE)
+       6. LOGO SVG & LEADERBOARD
     ========================================================================== */
     const PRESET_LOGOS = {
-      mic: `<svg viewBox="0 0 64 64" class="w-7 h-7"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b00"/><stop offset="100%" stop-color="#8a2be2"/></linearGradient></defs><rect x="24" y="10" width="16" height="26" rx="8" fill="url(#g1)"/><path d="M18 28c0 7.7 6.3 14 14 14s14-6.3 14-14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="42" x2="32" y2="53" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="23" y1="53" x2="41" y2="53" stroke="#ff6b00" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-      crown: `<svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M10 46L14 20L26 32L32 16L38 32L50 20L54 46H10Z" fill="#ff6b00" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="48" width="40" height="5" rx="2.5" fill="#8a2be2"/></svg>`,
-      flame: `<svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M34 10C34 22 20 26 20 40C20 48.8 26.5 54 34 54C42.5 54 48 47.5 48 39C48 28 39 22 34 10Z" fill="#ff6b00"/><path d="M33 27C33 34 26 37 26 44C26 48.5 29.5 51 33.5 51C38 51 41 47.5 41 43C41 37 36 33 33 27Z" fill="#fde047"/></svg>`
+      mic: `<svg viewBox="0 0 64 64" class="w-7 h-7"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8a00"/><stop offset="100%" stop-color="#8a2be2"/></linearGradient></defs><rect x="24" y="10" width="16" height="26" rx="8" fill="url(#g1)"/><path d="M18 28c0 7.7 6.3 14 14 14s14-6.3 14-14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="32" y1="42" x2="32" y2="53" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="23" y1="53" x2="41" y2="53" stroke="#ff8a00" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      crown: `<svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M10 46L14 20L26 32L32 16L38 32L50 20L54 46H10Z" fill="#ff8a00" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="48" width="40" height="5" rx="2.5" fill="#8a2be2"/></svg>`,
+      flame: `<svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M34 10C34 22 20 26 20 40C20 48.8 26.5 54 34 54C42.5 54 48 47.5 48 39C48 28 39 22 34 10Z" fill="#ff8a00"/><path d="M33 27C33 34 26 37 26 44C26 48.5 29.5 51 33.5 51C38 51 41 47.5 41 43C41 37 36 33 33 27Z" fill="#fde047"/></svg>`
     };
 
     function renderLogo() {
       const saved = localStorage.getItem('rbqi_custom_logo_svg');
       const container = document.getElementById('app-logo-container');
-      if (container) {
-        container.innerHTML = saved && saved.includes('<svg') ? saved : PRESET_LOGOS.mic;
-      }
+      if (container) container.innerHTML = saved && saved.includes('<svg') ? saved : PRESET_LOGOS.mic;
     }
 
-    /* ==========================================================================
-       7. LEADERBOARD PERSISTENTE
-    ========================================================================== */
     function renderLeaderboard() {
       const bar = document.getElementById('leaderboard-bar');
       const list = document.getElementById('leaderboard-list');
@@ -2284,15 +2269,15 @@
       list.innerHTML = sorted.map((p, idx) => {
         const rankIcon = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
         return `
-          <div class="flex items-center justify-between gap-2 bg-[#090a0f]/90 border border-[#272e47] rounded-xl px-3 py-2">
+          <div class="flex items-center justify-between gap-2 bg-[#08090e]/90 border border-[#262d47] rounded-xl px-3 py-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-sm shrink-0">${rankIcon}</span>
               <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="addScore(${p.id}, -0.5)" class="w-8 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-300 font-extrabold text-xs transition">-0.5</button>
-              <span class="min-w-[44px] text-center font-display text-base font-bold text-[#ff6b00]">${p.score}</span>
-              <button type="button" onclick="addScore(${p.id}, 1)" class="w-8 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-extrabold text-xs transition">+1</button>
+              <button type="button" onclick="addScore(${p.id}, -0.5)" class="w-8 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-300 font-extrabold text-xs">-0.5</button>
+              <span class="min-w-[44px] text-center font-display text-base font-bold text-[#ff8a00]">${p.score}</span>
+              <button type="button" onclick="addScore(${p.id}, 1)" class="w-8 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-extrabold text-xs">+1</button>
             </div>
           </div>
         `;
@@ -2300,35 +2285,30 @@
     }
 
     /* ==========================================================================
-       8. RENDER SETUP INIZIALE (IMMEDIATO ALL'AVVIO)
+       7. SETUP INIZIALE
     ========================================================================== */
     function renderSetup() {
       clearAllTimers();
-      YouTubeAudioEngine.stop();
+      YouTubeSyncEngine.stop();
       state.phase = 'setup';
       renderLeaderboard();
 
       const main = document.getElementById('app-main');
       main.innerHTML = `
         <div class="max-w-2xl mx-auto space-y-5">
-          <!-- Hero Setup -->
-          <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
-            <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#ff6b00]/10 blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-[#8a2be2]/15 blur-2xl pointer-events-none"></div>
-
+          <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
             <div class="relative space-y-4">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1b2032] border border-[#272e47] text-xs font-bold text-[#ff6b00]">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#191e30] border border-[#262d47] text-xs font-bold text-[#ff8a00]">
                 <span>🎤</span>
-                <span>EDIZIONE SOLO YOUTUBE • 1.024 BRANI REALI</span>
+                <span>SYNC 1:1 VERIFICATO • 1.024 BRANI CANZONI QUIZ</span>
               </div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white leading-tight">
                 Prepara la Sfida sul Palco del Rap Italiano
               </h2>
               <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                Audio estratto direttamente dalla playlist YouTube ufficiale (<code class="text-[#ff6b00]">PLSPt7M8qqLFY</code>) con schermo anti-spoiler, avvio garantito da <strong>00:00</strong> e 6 round completi con 39 rapper top, 334 album e 126 artisti italiani.
+                Ogni brano estratto proviene esclusivamente dalle <strong>1.024 tracce ufficiali</strong> di <code>CANZONI QUIZ.txt</code> nell'ordine esatto <code>1–1024</code> e viene sincronizzato sulla playlist YouTube <code class="text-[#ff8a00]">PLSPt7M8qqLFY</code> tramite controllo d'indice reale.
               </p>
 
-              <!-- Lista Giocatori -->
               <div class="pt-2 space-y-2.5">
                 <div class="flex items-center justify-between">
                   <label class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Giocatori in Gara (${state.players.length}/8)</label>
@@ -2340,13 +2320,13 @@
                 <div id="setup-players-container" class="space-y-2">
                   ${state.players.map((p, idx) => `
                     <div class="flex items-center gap-2">
-                      <span class="w-7 h-9 rounded-xl bg-[#090a0f] border border-[#272e47] flex items-center justify-center text-xs font-black text-[#ff6b00]">#${idx + 1}</span>
+                      <span class="w-7 h-9 rounded-xl bg-[#08090e] border border-[#262d47] flex items-center justify-center text-xs font-black text-[#ff8a00]">#${idx + 1}</span>
                       <input
                         type="text"
                         data-player-id="${p.id}"
                         value="${escapeHtml(p.name)}"
                         placeholder="Nome giocatore..."
-                        class="setup-player-input flex-1 bg-[#090a0f] border border-[#272e47] focus:border-[#ff6b00] rounded-xl px-3.5 py-2 text-sm text-white font-semibold outline-none"
+                        class="setup-player-input flex-1 bg-[#08090e] border border-[#262d47] focus:border-[#ff8a00] rounded-xl px-3.5 py-2 text-sm text-white font-semibold outline-none"
                       />
                       ${state.players.length > 2 ? `
                         <button type="button" data-remove-id="${p.id}" class="btn-remove-player w-9 h-9 rounded-xl bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-400 font-bold text-xs">✕</button>
@@ -2356,46 +2336,16 @@
                 </div>
               </div>
 
-              <!-- Pulsante Avvio -->
               <div class="pt-3">
-                <button type="button" id="btn-start-match" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#ff6b00] to-orange-500 hover:from-orange-500 hover:to-[#ff6b00] text-black font-display text-lg font-bold uppercase tracking-wider shadow-neonOrange transition transform active:scale-[0.99]">
+                <button type="button" id="btn-start-match" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#ff8a00] to-amber-500 hover:from-amber-500 hover:to-[#ff8a00] text-black font-display text-lg font-bold uppercase tracking-wider shadow-neonGold transition">
                   🔥 INIZIA IL TORNEO (ROUND 1 — ASCOLTO)
                 </button>
               </div>
             </div>
           </div>
-
-          <!-- Riepilogo 6 Round -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-            <div class="bg-[#131622] border border-[#272e47] rounded-2xl p-3">
-              <div class="font-bold text-[#ff6b00]">1. ASCOLTO YT</div>
-              <div class="text-gray-400 mt-0.5">Solo YouTube da 00:00, aiuto 01:00 (+2 / +1 pt)</div>
-            </div>
-            <div class="bg-[#131622] border border-[#272e47] rounded-2xl p-3">
-              <div class="font-bold text-purple-400">2. PING PONG</div>
-              <div class="text-gray-400 mt-0.5">3 turni da +2 pt, rapper dai 39 top, timer 30s</div>
-            </div>
-            <div class="bg-[#131622] border border-[#272e47] rounded-2xl p-3">
-              <div class="font-bold text-[#ff6b00]">3. DOMANDE</div>
-              <div class="text-gray-400 mt-0.5">2 giri conduttore, tasto anti-sbirciata 45s</div>
-            </div>
-            <div class="bg-[#131622] border border-[#272e47] rounded-2xl p-3">
-              <div class="font-bold text-purple-400">4. QUIZ A/B/C</div>
-              <div class="text-gray-400 mt-0.5">3 giri a categoria unica, Salto e Prossimo</div>
-            </div>
-            <div class="bg-[#131622] border border-[#272e47] rounded-2xl p-3">
-              <div class="font-bold text-[#ff6b00]">5. VELOCITÀ</div>
-              <div class="text-gray-400 mt-0.5">5 barre TTS italiane, indizio solo biografico</div>
-            </div>
-            <div class="bg-[#131622] border border-[#272e47] rounded-2xl p-3">
-              <div class="font-bold text-purple-400">6. IN ORDINE</div>
-              <div class="text-gray-400 mt-0.5">2 giri su 8 categorie reali + Spareggio Tennis</div>
-            </div>
-          </div>
         </div>
       `;
 
-      // Eventi setup (non interferiscono con la digitazione nei campi input)
       document.querySelectorAll('.setup-player-input').forEach(inp => {
         inp.addEventListener('input', (e) => {
           const id = Number(e.target.dataset.playerId);
@@ -2404,18 +2354,15 @@
         });
       });
 
-      const addBtn = document.getElementById('btn-add-player');
-      if (addBtn) {
-        addBtn.addEventListener('click', () => {
-          if (state.players.length >= 8) {
-            showToast('Massimo 8 giocatori consentiti.', 'warning');
-            return;
-          }
-          const nextId = state.players.reduce((m, p) => Math.max(m, p.id), 0) + 1;
-          state.players.push({ id: nextId, name: `Giocatore ${nextId}`, score: 0 });
-          renderSetup();
-        });
-      }
+      document.getElementById('btn-add-player').addEventListener('click', () => {
+        if (state.players.length >= 8) {
+          showToast('Massimo 8 giocatori consentiti.', 'warning');
+          return;
+        }
+        const nextId = state.players.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+        state.players.push({ id: nextId, name: `Giocatore ${nextId}`, score: 0 });
+        renderSetup();
+      });
 
       document.querySelectorAll('.btn-remove-player').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -2427,8 +2374,7 @@
 
       document.getElementById('btn-start-match').addEventListener('click', () => {
         state.players.forEach((p, i) => {
-          if (!p.name || !p.name.trim()) p.name = `Giocatore ${i + 1}`;
-          else p.name = p.name.trim();
+          p.name = (p.name && p.name.trim()) ? p.name.trim() : `Giocatore ${i + 1}`;
           p.score = 0;
         });
         state.usedTrackIds.clear();
@@ -2438,83 +2384,85 @@
     }
 
     /* ==========================================================================
-       9. BLOCCO RIUTILIZZABILE PLAYER YOUTUBE ANTI-SPOILER (00:00)
+       8. BLOCCO PLAYER YOUTUBE ANTI-SPOILER + DIAGNOSTICA SYNC 1:1
     ========================================================================== */
-    function getYouTubeShieldHTML() {
-      const vol = YouTubeAudioEngine.getVolume();
+    function getYouTubeShieldHTML(track) {
+      const vol = YouTubeSyncEngine.getVolume();
       return `
         <div class="space-y-2.5">
-          <!-- Box YouTube blindato -->
+          <!-- Box YouTube coperto -->
           <div class="yt-shield-wrapper shadow-inner">
             <div id="yt-player-mount" class="yt-iframe-box" tabindex="-1" aria-hidden="true"></div>
 
-            <!-- Maschera Anti-Spoiler -->
             <div class="yt-anti-spoiler-cover">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div id="yt-eq-bars" class="eq-paused flex items-end gap-1 h-5 shrink-0">
-                    <span class="eq-bar w-1 h-full bg-[#ff6b00] rounded-full" style="animation-delay:0s"></span>
+                    <span class="eq-bar w-1 h-full bg-[#ff8a00] rounded-full" style="animation-delay:0s"></span>
                     <span class="eq-bar w-1 h-full bg-[#8a2be2] rounded-full" style="animation-delay:0.18s"></span>
-                    <span class="eq-bar w-1 h-full bg-[#ff6b00] rounded-full" style="animation-delay:0.35s"></span>
-                    <span class="eq-bar w-1 h-full bg-[#8a2be2] rounded-full" style="animation-delay:0.12s"></span>
+                    <span class="eq-bar w-1 h-full bg-[#06b6d4] rounded-full" style="animation-delay:0.35s"></span>
+                    <span class="eq-bar w-1 h-full bg-[#ff8a00] rounded-full" style="animation-delay:0.12s"></span>
                   </div>
                   <div class="min-w-0">
-                    <div class="text-[11px] font-black uppercase tracking-wider text-white truncate">
-                      🔒 AUDIO YOUTUBE PROTETTO • NO SPOILER
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-black uppercase tracking-wider text-white">🔒 AUDIO PROTETTO</span>
+                      <span id="yt-sync-diag-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#08090e] border border-[#262d47] text-cyan-300">
+                        Traccia #${track.id} • Idx ${track.origIdx}
+                      </span>
                     </div>
-                    <div id="yt-status-text" class="text-[11px] text-gray-300 truncate">
-                      Inizializzazione stream da 00:00...
+                    <div id="yt-status-text" class="text-[11px] text-gray-300 truncate mt-0.5">
+                      Sincronizzazione Traccia #${track.id} (indice ${track.origIdx})...
                     </div>
                   </div>
                 </div>
-                <span id="yt-time-label" class="font-mono text-xs font-bold text-[#ff6b00] bg-[#090a0f] px-2.5 py-1 rounded-lg border border-[#272e47] shrink-0">
+                <span id="yt-time-label" class="font-mono text-xs font-bold text-[#ff8a00] bg-[#08090e] px-2.5 py-1 rounded-lg border border-[#262d47] shrink-0">
                   00:00 / --:--
                 </span>
               </div>
 
-              <!-- Barra avanzamento reale -->
-              <div class="mt-2.5 w-full h-2 rounded-full bg-[#090a0f] border border-[#272e47] overflow-hidden">
-                <div id="yt-progress-fill" class="h-full bg-gradient-to-r from-[#ff6b00] to-[#8a2be2] transition-all duration-300" style="width: 0%"></div>
+              <div class="mt-2.5 w-full h-2 rounded-full bg-[#08090e] border border-[#262d47] overflow-hidden">
+                <div id="yt-progress-fill" class="h-full bg-gradient-to-r from-[#ff8a00] via-[#8a2be2] to-[#06b6d4] transition-all duration-300" style="width: 0%"></div>
               </div>
             </div>
           </div>
 
-          <!-- Controlli Player YouTube -->
+          <!-- Controlli Riproduzione & Forza Sync -->
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-yt-restart" class="px-3.5 py-2 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase transition flex items-center gap-1.5">
-                <span>⏮</span>
-                <span>RIASCOLTA DA 00:00</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-yt-restart" class="px-3 py-2 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase transition">
+                ⏮ DA 00:00
               </button>
-              <button type="button" id="btn-yt-playpause" class="px-3.5 py-2 rounded-xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-white font-bold text-xs transition">
-                ⏯ Pausa / Riprendi
+              <button type="button" id="btn-yt-playpause" class="px-3 py-2 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-white font-bold text-xs transition">
+                ⏯ Pausa / Play
+              </button>
+              <button type="button" id="btn-yt-force-sync" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-extrabold text-xs uppercase transition" title="Riallinea manualmente la playlist YouTube sull'indice esatto">
+                🎯 FORZA SYNC TRACCIA
               </button>
             </div>
 
-            <!-- Controllo Volume -->
-            <div class="flex items-center gap-2 bg-[#090a0f] border border-[#272e47] rounded-xl px-3 py-1.5">
+            <div class="flex items-center gap-2 bg-[#08090e] border border-[#262d47] rounded-xl px-3 py-1.5">
               <span class="text-xs">🔈</span>
-              <input id="yt-volume-slider" type="range" min="0" max="100" value="${vol}" class="w-20 sm:w-24 accent-[#ff6b00] cursor-pointer" />
+              <input id="yt-volume-slider" type="range" min="0" max="100" value="${vol}" class="w-20 sm:w-24 accent-[#ff8a00] cursor-pointer" />
               <span id="yt-volume-val" class="text-[11px] font-mono text-gray-300 w-7 text-right">${vol}%</span>
             </div>
           </div>
 
-          <!-- Box Errore YouTube (101 / 150) con pulsante Salto Traccia Bloccata -->
+          <!-- Box Errore / Blocco YouTube -->
           <div id="yt-error-box" class="hidden bg-red-950/75 border border-red-500/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="text-xs text-red-200">
-              <div class="font-extrabold text-red-300">⚠️ Traccia YouTube non riproducibile su sito esterno</div>
+              <div class="font-extrabold text-red-300">⚠️ Traccia YouTube non riproducibile</div>
               <div id="yt-error-detail" class="text-[11px] text-red-200/90 mt-0.5"></div>
             </div>
             <button type="button" id="btn-skip-blocked-yt" class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-black font-black text-xs uppercase transition">
-              SALTA TRACCIA BLOCCATA →
+              SALTA / PROSSIMO BRANO →
             </button>
           </div>
         </div>
       `;
     }
 
-    function bindYouTubeShieldEvents(onSkipBlockedTrack) {
-      YouTubeAudioEngine.mount({
+    function bindYouTubeShieldEvents(track, onSkipBlockedTrack) {
+      YouTubeSyncEngine.bind({
         onStatus: (statusState, msg, playing) => {
           const txtEl = document.getElementById('yt-status-text');
           const eqEl = document.getElementById('yt-eq-bars');
@@ -2528,13 +2476,26 @@
             errBox.classList.add('hidden');
           }
         },
+        onSyncDiag: (expectedIdx, actualIdx) => {
+          const badge = document.getElementById('yt-sync-diag-badge');
+          if (!badge) return;
+          if (actualIdx === -1) {
+            badge.textContent = `Traccia #${track.id} • Target Idx ${expectedIdx}`;
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-[#08090e] border border-[#262d47] text-cyan-300';
+          } else if (actualIdx === expectedIdx) {
+            badge.textContent = `SYNC OK • #${track.id} (Idx ${actualIdx})`;
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-300';
+          } else {
+            badge.textContent = `SYNC ATTESO ${expectedIdx} ≠ YT ${actualIdx}`;
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-500/50 text-amber-300';
+          }
+        },
         onProgress: (cur, dur) => {
           const lbl = document.getElementById('yt-time-label');
           const fill = document.getElementById('yt-progress-fill');
           if (lbl) lbl.textContent = `${formatSeconds(cur)} / ${dur > 0 ? formatSeconds(dur) : '--:--'}`;
           if (fill && dur > 0) {
-            const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
-            fill.style.width = `${pct}%`;
+            fill.style.width = `${Math.min(100, Math.max(0, (cur / dur) * 100))}%`;
           }
         },
         onError: (code, msg) => {
@@ -2545,30 +2506,27 @@
         }
       });
 
-      const btnRestart = document.getElementById('btn-yt-restart');
-      if (btnRestart) btnRestart.addEventListener('click', () => YouTubeAudioEngine.restartFromZero());
-
-      const btnPP = document.getElementById('btn-yt-playpause');
-      if (btnPP) btnPP.addEventListener('click', () => YouTubeAudioEngine.togglePlayPause());
+      document.getElementById('btn-yt-restart').addEventListener('click', () => YouTubeSyncEngine.restartFromZero());
+      document.getElementById('btn-yt-playpause').addEventListener('click', () => YouTubeSyncEngine.togglePlayPause());
+      document.getElementById('btn-yt-force-sync').addEventListener('click', () => {
+        showToast(`Forzatura indice ${track.origIdx} (Traccia #${track.id})...`, 'info');
+        YouTubeSyncEngine.forceSyncNow();
+      });
 
       const slider = document.getElementById('yt-volume-slider');
       const volLbl = document.getElementById('yt-volume-val');
-      if (slider) {
-        slider.addEventListener('input', (e) => {
-          const v = Number(e.target.value);
-          YouTubeAudioEngine.setVolume(v);
-          if (volLbl) volLbl.textContent = `${v}%`;
-        });
-      }
+      slider.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        YouTubeSyncEngine.setVolume(v);
+        if (volLbl) volLbl.textContent = `${v}%`;
+      });
 
-      const btnSkipBlocked = document.getElementById('btn-skip-blocked-yt');
-      if (btnSkipBlocked && onSkipBlockedTrack) {
-        btnSkipBlocked.addEventListener('click', onSkipBlockedTrack);
-      }
+      const btnSkip = document.getElementById('btn-skip-blocked-yt');
+      if (btnSkip && onSkipBlockedTrack) btnSkip.addEventListener('click', onSkipBlockedTrack);
     }
 
     /* ==========================================================================
-       10. ROUND 1 — ASCOLTO (SOLO YOUTUBE DA 00:00, AIUTO 01:00, PRENOTAZIONE 10S)
+       9. ROUND 1 — ASCOLTO
     ========================================================================== */
     function startRound1() {
       clearAllTimers();
@@ -2580,7 +2538,7 @@
 
     function loadNextRound1Track() {
       clearAllTimers();
-      const track = getNextAvailableTrack();
+      const track = pickExactTrackFromArchive();
       state.r1.currentTrack = track;
       state.r1.revealed = false;
       state.r1.hintShown = false;
@@ -2589,7 +2547,7 @@
       state.r1.buzzRemaining = 10;
 
       renderRound1();
-      YouTubeAudioEngine.playTrack(track);
+      YouTubeSyncEngine.playTrack(track);
       startR1HelpTimer();
     }
 
@@ -2606,10 +2564,8 @@
           state.r1.helpInterval = null;
           state.r1.hintShown = true;
           SoundFX.timeout();
-          const hintBox = document.getElementById('r1-hint-box');
-          if (hintBox) hintBox.classList.remove('hidden');
-          const ptsBadge = document.getElementById('r1-points-value');
-          if (ptsBadge) ptsBadge.textContent = '+1 PT (Con Aiuto)';
+          document.getElementById('r1-hint-box').classList.remove('hidden');
+          document.getElementById('r1-points-value').textContent = '+1 PT (Con Aiuto)';
         }
       }, 1000);
     }
@@ -2617,27 +2573,21 @@
     function buzzRound1(playerId) {
       if (state.r1.revealed || state.r1.buzzedPlayerId !== null) return;
       SoundFX.buzz();
-      YouTubeAudioEngine.stop();
+      YouTubeSyncEngine.stop();
       state.r1.buzzedPlayerId = playerId;
       state.r1.buzzRemaining = 10;
 
-      const buzzPanel = document.getElementById('r1-buzz-panel');
-      const buzzGrid = document.getElementById('r1-buzz-buttons');
-      const buzzName = document.getElementById('r1-buzzed-name');
-      const buzzTimer = document.getElementById('r1-buzz-timer-val');
-
       const player = state.players.find(p => p.id === playerId);
-      if (buzzName) buzzName.textContent = player ? player.name : 'Giocatore';
-      if (buzzTimer) buzzTimer.textContent = '10s';
-      if (buzzGrid) buzzGrid.classList.add('hidden');
-      if (buzzPanel) buzzPanel.classList.remove('hidden');
+      document.getElementById('r1-buzzed-name').textContent = player ? player.name : 'Giocatore';
+      document.getElementById('r1-buzz-timer-val').textContent = '10s';
+      document.getElementById('r1-buzz-buttons').classList.add('hidden');
+      document.getElementById('r1-buzz-panel').classList.remove('hidden');
 
       state.r1.buzzInterval = setInterval(() => {
         state.r1.buzzRemaining--;
         const tNode = document.getElementById('r1-buzz-timer-val');
         if (tNode) tNode.textContent = `${Math.max(0, state.r1.buzzRemaining)}s`;
         if (state.r1.buzzRemaining <= 3 && state.r1.buzzRemaining > 0) SoundFX.tick();
-
         if (state.r1.buzzRemaining <= 0) {
           clearInterval(state.r1.buzzInterval);
           state.r1.buzzInterval = null;
@@ -2649,46 +2599,32 @@
 
     function resolveRound1Answer(isCorrect) {
       const pid = state.r1.buzzedPlayerId;
-      if (state.r1.buzzInterval) {
-        clearInterval(state.r1.buzzInterval);
-        state.r1.buzzInterval = null;
-      }
+      if (state.r1.buzzInterval) { clearInterval(state.r1.buzzInterval); state.r1.buzzInterval = null; }
 
       if (isCorrect && pid !== null) {
         const pts = state.r1.hintShown ? 1 : 2;
         addScore(pid, pts);
         state.r1.guessedCount++;
-        revealRound1Solution(true);
+        revealRound1Solution();
       } else {
         if (pid !== null) addScore(pid, -0.5);
         state.r1.buzzedPlayerId = null;
-        const buzzPanel = document.getElementById('r1-buzz-panel');
-        const buzzGrid = document.getElementById('r1-buzz-buttons');
-        if (buzzPanel) buzzPanel.classList.add('hidden');
-        if (buzzGrid) buzzGrid.classList.remove('hidden');
-        YouTubeAudioEngine.togglePlayPause();
+        document.getElementById('r1-buzz-panel').classList.add('hidden');
+        document.getElementById('r1-buzz-buttons').classList.remove('hidden');
+        YouTubeSyncEngine.togglePlayPause();
       }
     }
 
-    function revealRound1Solution(wasGuessed = false) {
+    function revealRound1Solution() {
       clearAllTimers();
       state.r1.revealed = true;
-      const solBox = document.getElementById('r1-solution-box');
-      const buzzGrid = document.getElementById('r1-buzz-buttons');
-      const buzzPanel = document.getElementById('r1-buzz-panel');
-      const nextBtn = document.getElementById('btn-r1-next-track');
-      const unlockBanner = document.getElementById('r1-unlock-banner');
-
-      if (solBox) solBox.classList.remove('hidden');
-      if (buzzGrid) buzzGrid.classList.add('hidden');
-      if (buzzPanel) buzzPanel.classList.add('hidden');
-      if (nextBtn) nextBtn.classList.remove('hidden');
-
-      const progNode = document.getElementById('r1-guessed-progress');
-      if (progNode) progNode.textContent = `${state.r1.guessedCount} / 5`;
-
-      if (state.r1.guessedCount >= 5 && unlockBanner) {
-        unlockBanner.classList.remove('hidden');
+      document.getElementById('r1-solution-box').classList.remove('hidden');
+      document.getElementById('r1-buzz-buttons').classList.add('hidden');
+      document.getElementById('r1-buzz-panel').classList.add('hidden');
+      document.getElementById('btn-r1-next-track').classList.remove('hidden');
+      document.getElementById('r1-guessed-progress').textContent = `${state.r1.guessedCount} / 5`;
+      if (state.r1.guessedCount >= 5) {
+        document.getElementById('r1-unlock-banner').classList.remove('hidden');
       }
     }
 
@@ -2696,23 +2632,20 @@
       const t = state.r1.currentTrack;
       const isSingle = t.album.toLowerCase() === 'singolo';
       const albumHint = isSingle ? 'Singolo ufficiale' : `Album "${t.album}"`;
-      const featHint = t.feats.length > 0
-        ? `Con featuring di: ${t.feats.join(', ')}`
-        : 'Senza featuring (brano solista)';
+      const featHint = t.feats.length > 0 ? `Con featuring di: ${t.feats.join(', ')}` : 'Senza featuring (brano solista)';
       const standardHintText = `${albumHint} • Anno ${t.year} • ${featHint}`;
 
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-          <!-- Intestazione Round 1 -->
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#272e47] pb-4">
+        <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#262d47] pb-4">
             <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff6b00]">Round 1 di 6 • Indovina la Canzone</span>
-              <h2 class="font-display text-2xl font-bold uppercase text-white">🎧 Ascolto YouTube da 00:00</h2>
+              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff8a00]">Round 1 di 6 • Indovina la Canzone</span>
+              <h2 class="font-display text-2xl font-bold uppercase text-white">🎧 Ascolto YouTube Sync 1:1</h2>
             </div>
             <div class="flex items-center gap-2">
-              <div class="px-3 py-1.5 rounded-xl bg-[#090a0f] border border-[#272e47] text-xs font-bold">
-                Indovinate: <span id="r1-guessed-progress" class="text-[#ff6b00] font-black">${state.r1.guessedCount} / 5</span>
+              <div class="px-3 py-1.5 rounded-xl bg-[#08090e] border border-[#262d47] text-xs font-bold">
+                Indovinate: <span id="r1-guessed-progress" class="text-[#ff8a00] font-black">${state.r1.guessedCount} / 5</span>
               </div>
               <div id="r1-points-value" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
                 +2 PT (Senza Aiuto)
@@ -2720,63 +2653,58 @@
             </div>
           </div>
 
-          <!-- Banner Sblocco Round 2 -->
-          <div id="r1-unlock-banner" class="${state.r1.guessedCount >= 5 ? '' : 'hidden'} bg-gradient-to-r from-[#8a2be2]/25 to-[#ff6b00]/25 border border-[#ff6b00] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="r1-unlock-banner" class="${state.r1.guessedCount >= 5 ? '' : 'hidden'} bg-gradient-to-r from-[#8a2be2]/25 to-[#ff8a00]/25 border border-[#ff8a00] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="text-xs sm:text-sm font-bold text-white">
-              🔥 Obiettivo raggiunto (5 brani indovinati)! Puoi continuare ad ascoltare o passare al Round 2.
+              🔥 Obiettivo raggiunto (5 brani indovinati)! Puoi proseguire o passare al Round 2.
             </div>
-            <button type="button" id="btn-go-r2" class="shrink-0 px-4 py-2 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase shadow-neonOrange">
+            <button type="button" id="btn-go-r2" class="shrink-0 px-4 py-2 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase shadow-neonGold">
               VAI AL ROUND 2 (PING PONG) →
             </button>
           </div>
 
-          <!-- Player YouTube Anti-Spoiler -->
-          ${getYouTubeShieldHTML()}
+          ${getYouTubeShieldHTML(t)}
 
-          <!-- Barra Timer Aiuto 01:00 -->
-          <div class="bg-[#090a0f] border border-[#272e47] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <!-- Timer Aiuto 01:00 -->
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <span class="text-lg">⏱️</span>
               <div>
                 <div class="text-[11px] uppercase font-bold text-gray-400">Aiuto Automatico tra</div>
-                <div id="r1-help-timer-val" class="font-mono text-lg font-black text-[#ff6b00]">01:00</div>
+                <div id="r1-help-timer-val" class="font-mono text-lg font-black text-[#ff8a00]">01:00</div>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="btn-r1-force-hint" class="px-3 py-2 rounded-xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-purple-300">
-                💡 Mostra Aiuto Ora (+1 pt)
+              <button type="button" id="btn-r1-force-hint" class="px-3 py-2 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-purple-300">
+                💡 Aiuto Ora (+1 pt)
               </button>
-              <button type="button" id="btn-r1-reveal-now" class="px-3 py-2 rounded-xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-gray-300">
+              <button type="button" id="btn-r1-reveal-now" class="px-3 py-2 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-gray-300">
                 👁️ Svela Brano
               </button>
             </div>
           </div>
 
-          <!-- Box Aiuto Standardizzato -->
           <div id="r1-hint-box" class="hidden bg-[#8a2be2]/15 border border-[#8a2be2]/50 rounded-2xl p-3.5">
             <div class="text-[11px] font-black uppercase text-purple-300 mb-1">💡 Indizio Ufficiale (Vale +1 Punto)</div>
             <div class="text-sm font-bold text-white">${escapeHtml(standardHintText)}</div>
           </div>
 
-          <!-- Pulsanti Prenotazione Giocatori -->
+          <!-- Prenotazione Giocatori -->
           <div id="r1-buzz-buttons" class="space-y-2">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-gray-400">🔔 Prenotazione Rapida (10 secondi per rispondere)</div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-gray-400">🔔 Prenotazione Rapida (10 secondi)</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               ${state.players.map(p => `
-                <button type="button" onclick="buzzRound1(${p.id})" class="p-3 rounded-2xl bg-[#1b2032] hover:bg-[#ff6b00] hover:text-black border border-[#272e47] hover:border-[#ff6b00] font-extrabold text-sm text-white transition active:scale-95">
+                <button type="button" onclick="buzzRound1(${p.id})" class="p-3 rounded-2xl bg-[#191e30] hover:bg-[#ff8a00] hover:text-black border border-[#262d47] hover:border-[#ff8a00] font-extrabold text-sm text-white transition">
                   🔔 ${escapeHtml(p.name)}
                 </button>
               `).join('')}
             </div>
           </div>
 
-          <!-- Pannello Risposta dopo Prenotazione -->
-          <div id="r1-buzz-panel" class="hidden bg-[#ff6b00]/15 border border-[#ff6b00] rounded-2xl p-4 space-y-3">
+          <!-- Pannello Risposta Prenotato -->
+          <div id="r1-buzz-panel" class="hidden bg-[#ff8a00]/15 border border-[#ff8a00] rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="text-sm font-extrabold text-white">
-                🎤 Risponde: <span id="r1-buzzed-name" class="text-[#ff6b00]"></span>
-              </div>
-              <span id="r1-buzz-timer-val" class="font-mono text-xl font-black text-[#ff6b00]">10s</span>
+              <div class="text-sm font-extrabold text-white">🎤 Risponde: <span id="r1-buzzed-name" class="text-[#ff8a00]"></span></div>
+              <span id="r1-buzz-timer-val" class="font-mono text-xl font-black text-[#ff8a00]">10s</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" onclick="resolveRound1Answer(true)" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs sm:text-sm uppercase">
@@ -2788,20 +2716,19 @@
             </div>
           </div>
 
-          <!-- Box Soluzione Svelata -->
+          <!-- Soluzione Canonica Legata allo Stesso Record t -->
           <div id="r1-solution-box" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-4 space-y-1">
-            <div class="text-[11px] font-black uppercase text-emerald-400">✅ Soluzione Traccia #${t.id} (Playlist Index ${t.ytIndex})</div>
+            <div class="text-[11px] font-black uppercase text-emerald-400">✅ Soluzione Ufficiale • Riga #${t.id} (Playlist origIdx ${t.origIdx})</div>
             <div class="text-lg sm:text-xl font-display font-bold text-white">${escapeHtml(t.artist)} — ${escapeHtml(t.fullTitle)}</div>
             <div class="text-xs text-gray-300">${escapeHtml(standardHintText)}</div>
           </div>
 
-          <!-- Footer Navigazione Round 1 -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#272e47]">
-            <button type="button" id="btn-r1-skip-free" class="px-3.5 py-2.5 rounded-xl bg-[#1b2032] hover:bg-[#272e47] text-xs font-bold text-gray-300">
-              ⏭ Cambia Brano
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#262d47]">
+            <button type="button" id="btn-r1-skip-free" class="px-3.5 py-2.5 rounded-xl bg-[#191e30] hover:bg-[#262d47] text-xs font-bold text-gray-300">
+              ⏭ SALTA / PROSSIMO BRANO
             </button>
             <div class="flex items-center gap-2">
-              <button type="button" id="btn-r1-next-track" class="hidden px-4 py-2.5 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase">
+              <button type="button" id="btn-r1-next-track" class="hidden px-4 py-2.5 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase">
                 PROSSIMA CANZONE →
               </button>
               <button type="button" id="btn-r1-force-r2" class="px-3.5 py-2.5 rounded-xl bg-[#8a2be2]/20 hover:bg-[#8a2be2]/35 border border-[#8a2be2]/40 text-purple-200 text-xs font-bold">
@@ -2812,9 +2739,9 @@
         </div>
       `;
 
-      bindYouTubeShieldEvents(() => {
+      bindYouTubeShieldEvents(t, () => {
         state.blockedTrackIds.add(t.id);
-        showToast(`Traccia #${t.id} segnata come bloccata su YouTube. Carico la successiva...`, 'warning');
+        showToast(`Traccia #${t.id} saltata. Estraggo un altro brano...`, 'warning');
         loadNextRound1Track();
       });
 
@@ -2825,12 +2752,12 @@
         document.getElementById('r1-points-value').textContent = '+1 PT (Con Aiuto)';
       });
 
-      document.getElementById('btn-r1-reveal-now').addEventListener('click', () => revealRound1Solution(false));
-      document.getElementById('btn-r1-skip-free').addEventListener('click', () => loadNextRound1Track());
-      document.getElementById('btn-r1-next-track').addEventListener('click', () => loadNextRound1Track());
+      document.getElementById('btn-r1-reveal-now').addEventListener('click', revealRound1Solution);
+      document.getElementById('btn-r1-skip-free').addEventListener('click', loadNextRound1Track);
+      document.getElementById('btn-r1-next-track').addEventListener('click', loadNextRound1Track);
 
       const goR2 = () => {
-        YouTubeAudioEngine.stop();
+        YouTubeSyncEngine.stop();
         startRound2();
       };
       const btnGoR2 = document.getElementById('btn-go-r2');
@@ -2839,7 +2766,7 @@
     }
 
     /* ==========================================================================
-       11. ROUND 2 — PING PONG (3 TURNI DA +2 PT DAL PUNTEGGIO PIÙ BASSO)
+       10. ROUND 2 — PING PONG (3 TURNI DA +2 PT DAL PUNTEGGIO PIÙ BASSO)
     ========================================================================== */
     function startRound2() {
       clearAllTimers();
@@ -2851,9 +2778,7 @@
 
     function setupRound2Turn() {
       clearAllTimers();
-      const rapperObj = getNextTopRapper();
-      state.r2.currentRapper = rapperObj.name;
-      // Parte dal giocatore con punteggio più basso
+      state.r2.currentRapper = getNextTopRapper().name;
       const lowest = [...state.players].sort((a, b) => a.score - b.score)[0];
       state.r2.activePlayerId = lowest.id;
       state.r2.remaining = 30;
@@ -2866,12 +2791,10 @@
         clearInterval(state.r2.interval);
         state.r2.interval = null;
         state.r2.running = false;
-        const btn = document.getElementById('btn-r2-timer-toggle');
-        if (btn) btn.textContent = '▶ Avvia / Riprendi (30s)';
+        document.getElementById('btn-r2-timer-toggle').textContent = '▶ Avvia / Riprendi (30s)';
       } else {
         state.r2.running = true;
-        const btn = document.getElementById('btn-r2-timer-toggle');
-        if (btn) btn.textContent = '⏸ Pausa Timer';
+        document.getElementById('btn-r2-timer-toggle').textContent = '⏸ Pausa Timer';
         state.r2.interval = setInterval(() => {
           state.r2.remaining--;
           const node = document.getElementById('r2-timer-val');
@@ -2892,38 +2815,33 @@
       if (state.r2.interval) { clearInterval(state.r2.interval); state.r2.interval = null; }
       state.r2.running = false;
       state.r2.remaining = 30;
-      const node = document.getElementById('r2-timer-val');
-      if (node) node.textContent = '30s';
-      const btn = document.getElementById('btn-r2-timer-toggle');
-      if (btn) btn.textContent = '▶ Avvia Timer (30s)';
+      document.getElementById('r2-timer-val').textContent = '30s';
+      document.getElementById('btn-r2-timer-toggle').textContent = '▶ Avvia Timer (30s)';
     }
 
     function renderRound2() {
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272e47] pb-4">
+        <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262d47] pb-4">
             <div>
               <span class="text-[11px] font-black uppercase tracking-wider text-purple-400">Round 2 di 6 • Botta e Risposta</span>
               <h2 class="font-display text-2xl font-bold uppercase text-white">🏓 Ping Pong Rapper (Turno ${state.r2.turnNumber} di ${state.r2.maxTurns})</h2>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-[#ff6b00]/15 border border-[#ff6b00]/40 text-[#ff6b00] text-xs font-extrabold">
+            <span class="px-3 py-1.5 rounded-xl bg-[#ff8a00]/15 border border-[#ff8a00]/40 text-[#ff8a00] text-xs font-extrabold">
               +2 PT al Vincitore del Turno
             </span>
           </div>
 
-          <div class="bg-[#090a0f] border border-[#272e47] rounded-2xl p-5 text-center space-y-2">
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-5 text-center space-y-2">
             <div class="text-xs font-bold uppercase text-gray-400">Nominate a turno canzoni di:</div>
-            <div class="font-display text-3xl sm:text-4xl font-bold uppercase text-[#ff6b00] tracking-wide">
-              ${escapeHtml(state.r2.currentRapper)}
-            </div>
+            <div class="font-display text-3xl sm:text-4xl font-bold uppercase text-[#ff8a00]">${escapeHtml(state.r2.currentRapper)}</div>
             <div class="text-xs text-gray-400">
               Inizia <strong class="text-white">${escapeHtml(state.players.find(p => p.id === state.r2.activePlayerId)?.name || '')}</strong> (punteggio più basso)
             </div>
           </div>
 
-          <!-- Timer 30s Pausabile / Resettabile -->
-          <div class="bg-[#1b2032] border border-[#272e47] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-[#191e30] border border-[#262d47] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <span class="text-2xl">⏱️</span>
               <div>
@@ -2932,19 +2850,12 @@
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="btn-r2-timer-toggle" class="px-4 py-2.5 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase">
-                ▶ Avvia Timer (30s)
-              </button>
-              <button type="button" id="btn-r2-timer-reset" class="px-3.5 py-2.5 rounded-xl bg-[#090a0f] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-gray-200">
-                ↺ Reset 30s
-              </button>
-              <button type="button" id="btn-r2-change-rapper" class="px-3.5 py-2.5 rounded-xl bg-[#090a0f] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-purple-300">
-                🔀 Cambia Rapper
-              </button>
+              <button type="button" id="btn-r2-timer-toggle" class="px-4 py-2.5 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase">▶ Avvia Timer (30s)</button>
+              <button type="button" id="btn-r2-timer-reset" class="px-3.5 py-2.5 rounded-xl bg-[#08090e] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-gray-200">↺ Reset 30s</button>
+              <button type="button" id="btn-r2-change-rapper" class="px-3.5 py-2.5 rounded-xl bg-[#08090e] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-purple-300">🔀 Cambia Rapper</button>
             </div>
           </div>
 
-          <!-- Assegnazione +2 PT -->
           <div class="space-y-2">
             <div class="text-xs font-extrabold uppercase text-gray-400">🏆 Assegna +2 Punti al Vincitore di questo Turno:</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -2960,7 +2871,7 @@
 
       document.getElementById('btn-r2-timer-toggle').addEventListener('click', toggleRound2Timer);
       document.getElementById('btn-r2-timer-reset').addEventListener('click', resetRound2Timer);
-      document.getElementById('btn-r2-change-rapper').addEventListener('click', () => setupRound2Turn());
+      document.getElementById('btn-r2-change-rapper').addEventListener('click', setupRound2Turn);
 
       document.querySelectorAll('.btn-r2-winner').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -2977,7 +2888,7 @@
     }
 
     /* ==========================================================================
-       12. ROUND 3 — DOMANDE (2 GIRI CONDUTTORE, ANTI-SBIRCIATA, REGOLE 2 VS 3+)
+       11. ROUND 3 — DOMANDE (2 GIRI CONDUTTORE, ANTI-SBIRCIATA, 2 VS 3+)
     ========================================================================== */
     function startRound3() {
       clearAllTimers();
@@ -2993,7 +2904,6 @@
       state.r3.secretRapper = getNextTopRapper().name;
       state.r3.remaining = 45;
       state.r3.running = false;
-      state.r3.isHoldingReveal = false;
       renderRound3();
     }
 
@@ -3001,9 +2911,7 @@
       if (state.r3.running) return;
       state.r3.running = true;
       const statusBadge = document.getElementById('r3-timer-status');
-      if (statusBadge) {
-        statusBadge.textContent = autoMode ? '🔒 TIMER AUTOMATICO NON FERMABILE IN CORSO' : '⏱️ TIMER IN CORSO';
-      }
+      if (statusBadge) statusBadge.textContent = autoMode ? '🔒 TIMER AUTOMATICO NON FERMABILE' : '⏱️ TIMER IN CORSO';
       state.r3.interval = setInterval(() => {
         state.r3.remaining--;
         const node = document.getElementById('r3-timer-val');
@@ -3026,11 +2934,8 @@
         state.r3.hostIndex = 0;
         state.r3.cycle++;
       }
-      if (state.r3.cycle > 2) {
-        startRound4();
-      } else {
-        setupRound3Turn();
-      }
+      if (state.r3.cycle > 2) startRound4();
+      else setupRound3Turn();
     }
 
     function renderRound3() {
@@ -3040,10 +2945,10 @@
 
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272e47] pb-4">
+        <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262d47] pb-4">
             <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff6b00]">Round 3 di 6 • Indovina Chi Sono</span>
+              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff8a00]">Round 3 di 6 • Indovina Chi Sono</span>
               <h2 class="font-display text-2xl font-bold uppercase text-white">🕵️ Domande (Giro ${state.r3.cycle} di 2)</h2>
             </div>
             <span class="px-3 py-1.5 rounded-xl bg-[#8a2be2]/20 border border-[#8a2be2]/40 text-purple-200 text-xs font-extrabold">
@@ -3051,133 +2956,90 @@
             </span>
           </div>
 
-          <!-- Conduttore e Tasto Anti-Sbirciata -->
-          <div class="bg-[#090a0f] border border-[#272e47] rounded-2xl p-5 text-center space-y-3">
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-5 text-center space-y-3">
             <div class="text-xs uppercase font-bold text-gray-400">
               ${isTwoPlayers
-                ? `Indovina il rapper segreto: <strong class="text-[#ff6b00]">${escapeHtml(host.name)}</strong> (risponde alle domande ${escapeHtml(otherPlayer.name)})`
-                : `Conduttore del turno: <strong class="text-[#ff6b00]">${escapeHtml(host.name)}</strong> (gli altri fanno le domande)`}
+                ? `Indovina il rapper segreto: <strong class="text-[#ff8a00]">${escapeHtml(host.name)}</strong> (risponde alle domande ${escapeHtml(otherPlayer.name)})`
+                : `Conduttore del turno: <strong class="text-[#ff8a00]">${escapeHtml(host.name)}</strong> (gli altri fanno le domande)`}
             </div>
-
-            <!-- Box Segreto Anti-Sbirciata -->
-            <div class="py-4 px-3 rounded-2xl bg-[#131622] border border-dashed border-[#272e47]">
-              <div id="r3-secret-display" class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-gray-500 select-none">
-                ••••••••••••••
-              </div>
+            <div class="py-4 px-3 rounded-2xl bg-[#121521] border border-dashed border-[#262d47]">
+              <div id="r3-secret-display" class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-gray-500 select-none">••••••••••••••</div>
             </div>
-
             <button type="button" id="btn-hold-reveal-r3" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#8a2be2] to-purple-600 text-white font-extrabold text-xs sm:text-sm uppercase shadow-neonViolet select-none">
               👁️ TIENI PREMUTO PER LEGGERE IL RAPPER
             </button>
-            <div class="text-[11px] text-gray-400">
-              ${isTwoPlayers
-                ? 'Regola 2 giocatori: timer manuale 45s. Se chi deve indovinare sbaglia perde -1 PT.'
-                : 'Regola 3+ giocatori: al primo rilascio del tasto parte il timer automatico da 45s non fermabile.'}
-            </div>
           </div>
 
-          <!-- Timer 45s -->
-          <div class="bg-[#1b2032] border border-[#272e47] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-[#191e30] border border-[#262d47] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div id="r3-timer-status" class="text-[11px] uppercase font-bold text-gray-400">Timer Round 3</div>
-              <div id="r3-timer-val" class="font-mono text-2xl font-black text-[#ff6b00]">45s</div>
+              <div id="r3-timer-val" class="font-mono text-2xl font-black text-[#ff8a00]">45s</div>
             </div>
             <div class="flex items-center gap-2">
-              ${isTwoPlayers ? `
-                <button type="button" id="btn-r3-manual-start" class="px-4 py-2.5 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase">
-                  ▶ Avvia Timer 45s
-                </button>
-              ` : ''}
-              <button type="button" id="btn-r3-reroll" class="px-3.5 py-2.5 rounded-xl bg-[#090a0f] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-gray-300">
-                🔀 Cambia Rapper
-              </button>
+              ${isTwoPlayers ? `<button type="button" id="btn-r3-manual-start" class="px-4 py-2.5 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase">▶ Avvia Timer 45s</button>` : ''}
+              <button type="button" id="btn-r3-reroll" class="px-3.5 py-2.5 rounded-xl bg-[#08090e] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-gray-300">🔀 Cambia Rapper</button>
             </div>
           </div>
 
-          <!-- Esito Turno -->
           ${isTwoPlayers ? `
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button type="button" id="btn-r3-2p-win" class="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase">
-                ✅ ${escapeHtml(host.name)} Indovina (+2 PT)
-              </button>
-              <button type="button" id="btn-r3-2p-fail" class="py-3 px-4 rounded-2xl bg-red-500/20 hover:bg-red-500 hover:text-white border border-red-500/40 text-red-300 font-black text-xs uppercase">
-                ❌ ${escapeHtml(host.name)} Sbaglia (-1 PT)
-              </button>
-              <button type="button" id="btn-r3-2p-skip" class="py-3 px-4 rounded-2xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-gray-200 font-extrabold text-xs uppercase">
-                ⏭ ${escapeHtml(host.name)} SALTA IL TURNO
-              </button>
+              <button type="button" id="btn-r3-2p-win" class="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase">✅ ${escapeHtml(host.name)} Indovina (+2 PT)</button>
+              <button type="button" id="btn-r3-2p-fail" class="py-3 px-4 rounded-2xl bg-red-500/20 hover:bg-red-500 hover:text-white border border-red-500/40 text-red-300 font-black text-xs uppercase">❌ ${escapeHtml(host.name)} Sbaglia (-1 PT)</button>
+              <button type="button" id="btn-r3-2p-skip" class="py-3 px-4 rounded-2xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-gray-200 font-extrabold text-xs uppercase">⏭ ${escapeHtml(host.name)} SALTA IL TURNO</button>
             </div>
           ` : `
             <div class="space-y-2">
               <div class="text-xs font-extrabold uppercase text-gray-400">Chi ha indovinato il rapper? (+2 PT)</div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 ${state.players.filter(p => p.id !== host.id).map(p => `
-                  <button type="button" data-r3-winner="${p.id}" class="btn-r3-3p-win p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-200 font-extrabold text-xs uppercase transition">
-                    ✅ ${escapeHtml(p.name)} (+2 PT)
-                  </button>
+                  <button type="button" data-r3-winner="${p.id}" class="btn-r3-3p-win p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-200 font-extrabold text-xs uppercase">✅ ${escapeHtml(p.name)} (+2 PT)</button>
                 `).join('')}
-                <button type="button" id="btn-r3-3p-nobody" class="p-3 rounded-2xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-gray-300 font-bold text-xs uppercase">
-                  ⏭ Nessuno Indovina
-                </button>
+                <button type="button" id="btn-r3-3p-nobody" class="p-3 rounded-2xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-gray-300 font-bold text-xs uppercase">⏭ Nessuno Indovina</button>
               </div>
             </div>
           `}
         </div>
       `;
 
-      // Gestione Tieni Premuto (Mouse & Touch)
       const holdBtn = document.getElementById('btn-hold-reveal-r3');
       const secretDisp = document.getElementById('r3-secret-display');
-
       const showSecret = (e) => {
         if (e) e.preventDefault();
         secretDisp.textContent = state.r3.secretRapper;
         secretDisp.classList.remove('text-gray-500');
-        secretDisp.classList.add('text-[#ff6b00]');
+        secretDisp.classList.add('text-[#ff8a00]');
       };
-
       const hideSecret = () => {
         secretDisp.textContent = '••••••••••••••';
-        secretDisp.classList.remove('text-[#ff6b00]');
+        secretDisp.classList.remove('text-[#ff8a00]');
         secretDisp.classList.add('text-gray-500');
-        if (!isTwoPlayers && !state.r3.running) {
-          startRound3Timer(true);
-        }
+        if (!isTwoPlayers && !state.r3.running) startRound3Timer(true);
       };
-
       holdBtn.addEventListener('mousedown', showSecret);
       holdBtn.addEventListener('mouseup', hideSecret);
       holdBtn.addEventListener('mouseleave', hideSecret);
       holdBtn.addEventListener('touchstart', showSecret, { passive: false });
       holdBtn.addEventListener('touchend', hideSecret);
 
-      document.getElementById('btn-r3-reroll').addEventListener('click', () => setupRound3Turn());
-
+      document.getElementById('btn-r3-reroll').addEventListener('click', setupRound3Turn);
       if (isTwoPlayers) {
         document.getElementById('btn-r3-manual-start').addEventListener('click', () => startRound3Timer(false));
-        document.getElementById('btn-r3-2p-win').addEventListener('click', () => {
-          addScore(host.id, 2);
-          advanceRound3Turn();
-        });
-        document.getElementById('btn-r3-2p-fail').addEventListener('click', () => {
-          addScore(host.id, -1);
-          advanceRound3Turn();
-        });
-        document.getElementById('btn-r3-2p-skip').addEventListener('click', () => advanceRound3Turn());
+        document.getElementById('btn-r3-2p-win').addEventListener('click', () => { addScore(host.id, 2); advanceRound3Turn(); });
+        document.getElementById('btn-r3-2p-fail').addEventListener('click', () => { addScore(host.id, -1); advanceRound3Turn(); });
+        document.getElementById('btn-r3-2p-skip').addEventListener('click', advanceRound3Turn);
       } else {
         document.querySelectorAll('.btn-r3-3p-win').forEach(btn => {
           btn.addEventListener('click', (e) => {
-            const pid = Number(e.currentTarget.dataset.r3Winner);
-            addScore(pid, 2);
+            addScore(Number(e.currentTarget.dataset.r3Winner), 2);
             advanceRound3Turn();
           });
         });
-        document.getElementById('btn-r3-3p-nobody').addEventListener('click', () => advanceRound3Turn());
+        document.getElementById('btn-r3-3p-nobody').addEventListener('click', advanceRound3Turn);
       }
     }
 
     /* ==========================================================================
-       13. ROUND 4 — QUIZ (A, B, C) — 3 GIRI A CATEGORIA UNICA PER TUTTO IL GIRO
+       12. ROUND 4 — QUIZ (A, B, C) — 3 GIRI A CATEGORIA UNICA PER TUTTO IL GIRO
     ========================================================================== */
     function startRound4() {
       clearAllTimers();
@@ -3187,8 +3049,8 @@
       setupRound4Turn();
     }
 
-    function generateQuizQuestionForCategory(cat) {
-      if (cat === 'feat') {
+    function generateQuizQuestionForCategory(catId) {
+      if (catId === 'feat') {
         const songsWithFeat = SONGS_DB.filter(s => s.feats.length > 0);
         const target = pickRandom(songsWithFeat);
         const correctFeat = target.feats[0];
@@ -3200,8 +3062,7 @@
           correctIndex: options.indexOf(correctFeat)
         };
       }
-
-      if (cat === 'exactName') {
+      if (catId === 'exactName') {
         const target = pickRandom(SONGS_DB);
         const correct = target.fullTitle;
         const fake1 = `${target.title} (Pt. 2)`;
@@ -3210,13 +3071,12 @@
           : `${target.title} Freestyle`;
         const options = shuffle([correct, fake1, fake2]);
         return {
-          prompt: `Qual è il titolo ufficiale esatto del brano di ${target.artist} pubblicato nel ${target.year} (${target.album})?`,
+          prompt: `Qual è il titolo esatto della traccia #${target.id} di ${target.artist} (${target.album}, ${target.year})?`,
           options,
           correctIndex: options.indexOf(correct)
         };
       }
-
-      if (cat === 'albumTrack') {
+      if (catId === 'albumTrack') {
         const albumSongs = SONGS_DB.filter(s => s.album.toLowerCase() !== 'singolo');
         const target = pickRandom(albumSongs);
         const otherAlbums = shuffle(ALBUMS_QUIZ_334.filter(a => a.title !== target.album)).slice(0, 2).map(a => `${a.title} (${a.artist})`);
@@ -3228,8 +3088,6 @@
           correctIndex: options.indexOf(correct)
         };
       }
-
-      // 'ageYears'
       const target = pickRandom(SONGS_DB);
       const artistObj = ARTISTS_126.find(a => a.name.toLowerCase() === target.artist.toLowerCase()) || pickRandom(TOP_ARTISTS_39);
       const exactAge = Math.max(15, target.year - artistObj.birthYear);
@@ -3251,7 +3109,6 @@
         { id: 'albumTrack', label: '💿 TRACCIA NELL\'ALBUM' },
         { id: 'ageYears', label: '🎂 ETÀ & ANNI DI USCITA' }
       ];
-      // Categoria unica per tutto il giro corrente
       const chosenCat = categories[(state.r4.turn - 1) % categories.length];
       state.r4.category = chosenCat;
       state.r4.questions = state.players.map(() => generateQuizQuestionForCategory(chosenCat.id));
@@ -3284,46 +3141,34 @@
 
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272e47] pb-4">
+        <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262d47] pb-4">
             <div>
               <span class="text-[11px] font-black uppercase tracking-wider text-purple-400">Round 4 di 6 • Giro ${state.r4.turn} di ${state.r4.maxTurns}</span>
               <h2 class="font-display text-2xl font-bold uppercase text-white">🧠 Quiz Rap (A, B, C)</h2>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-[#ff6b00]/20 border border-[#ff6b00]/40 text-[#ff6b00] text-xs font-extrabold">
+            <span class="px-3 py-1.5 rounded-xl bg-[#ff8a00]/20 border border-[#ff8a00]/40 text-[#ff8a00] text-xs font-extrabold">
               Categoria Giro: ${state.r4.category.label}
             </span>
           </div>
 
-          <div class="bg-[#090a0f] border border-[#272e47] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold uppercase text-gray-400">Turno di:</span>
-              <span class="px-3 py-1 rounded-full bg-[#8a2be2] text-white font-black text-xs uppercase">
-                🎤 ${escapeHtml(currentPlayer.name)}
-              </span>
+              <span class="px-3 py-1 rounded-full bg-[#8a2be2] text-white font-black text-xs uppercase">🎤 ${escapeHtml(currentPlayer.name)}</span>
             </div>
-
-            <div class="text-base sm:text-lg font-bold text-white leading-snug">
-              ${escapeHtml(q.prompt)}
-            </div>
-
+            <div class="text-base sm:text-lg font-bold text-white leading-snug">${escapeHtml(q.prompt)}</div>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => {
-                let btnStyle = 'bg-[#131622] hover:bg-[#1b2032] border-[#272e47] text-gray-100';
+                let btnStyle = 'bg-[#121521] hover:bg-[#191e30] border-[#262d47] text-gray-100';
                 if (state.r4.answered) {
-                  if (idx === q.correctIndex) {
-                    btnStyle = 'bg-emerald-500/25 border-emerald-500 text-emerald-200';
-                  } else if (idx === state.r4.selectedOption) {
-                    btnStyle = 'bg-red-500/25 border-red-500 text-red-200';
-                  } else {
-                    btnStyle = 'bg-[#131622]/60 border-[#272e47] text-gray-500';
-                  }
+                  if (idx === q.correctIndex) btnStyle = 'bg-emerald-500/25 border-emerald-500 text-emerald-200';
+                  else if (idx === state.r4.selectedOption) btnStyle = 'bg-red-500/25 border-red-500 text-red-200';
+                  else btnStyle = 'bg-[#121521]/60 border-[#262d47] text-gray-500';
                 }
                 return `
                   <button type="button" data-opt-idx="${idx}" ${state.r4.answered ? 'disabled' : ''} class="btn-r4-option w-full text-left p-3.5 rounded-2xl border ${btnStyle} flex items-center gap-3 transition">
-                    <span class="w-8 h-8 rounded-xl bg-[#090a0f] border border-[#272e47] flex items-center justify-center font-display font-bold text-sm text-[#ff6b00] shrink-0">
-                      ${letters[idx]}
-                    </span>
+                    <span class="w-8 h-8 rounded-xl bg-[#08090e] border border-[#262d47] flex items-center justify-center font-display font-bold text-sm text-[#ff8a00] shrink-0">${letters[idx]}</span>
                     <span class="text-sm font-semibold">${escapeHtml(opt)}</span>
                   </button>
                 `;
@@ -3331,14 +3176,9 @@
             </div>
           </div>
 
-          <!-- Pulsanti SALTO e PROSSIMO GIOCATORE -->
           <div class="flex items-center justify-between gap-2 pt-1">
-            <button type="button" id="btn-r4-skip" class="px-4 py-2.5 rounded-xl bg-[#1b2032] hover:bg-[#272e47] border border-[#272e47] text-xs font-extrabold text-gray-300 uppercase">
-              ⏭ SALTO (0 PT)
-            </button>
-            <button type="button" id="btn-r4-next" class="px-5 py-2.5 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase shadow-neonOrange">
-              PROSSIMO GIOCATORE →
-            </button>
+            <button type="button" id="btn-r4-skip" class="px-4 py-2.5 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-extrabold text-gray-300 uppercase">⏭ SALTO (0 PT)</button>
+            <button type="button" id="btn-r4-next" class="px-5 py-2.5 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase shadow-neonGold">PROSSIMO GIOCATORE →</button>
           </div>
         </div>
       `;
@@ -3359,13 +3199,12 @@
           renderRound4();
         });
       });
-
-      document.getElementById('btn-r4-skip').addEventListener('click', () => advanceRound4Player());
-      document.getElementById('btn-r4-next').addEventListener('click', () => advanceRound4Player());
+      document.getElementById('btn-r4-skip').addEventListener('click', advanceRound4Player);
+      document.getElementById('btn-r4-next').addEventListener('click', advanceRound4Player);
     }
 
     /* ==========================================================================
-       14. ROUND 5 — VELOCITÀ (5 BARRE TTS ITALIANE, INDIZIO SOLO BIOGRAFICO)
+       13. ROUND 5 — VELOCITÀ (5 BARRE TTS ITALIANE, INDIZIO SOLO BIOGRAFICO)
     ========================================================================== */
     function startRound5() {
       clearAllTimers();
@@ -3384,46 +3223,35 @@
       state.r5.buzzedPlayerId = null;
       state.r5.buzzRemaining = 10;
       renderRound5();
-      startR5HelpTimer();
-    }
+      speakRound5Bar();
 
-    function speakItalianBar(text) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Sintesi vocale TTS non supportata su questo browser.', 'warning');
-        return;
-      }
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'it-IT';
-        utter.rate = 1.05;
-        utter.pitch = 0.95;
-        const voices = window.speechSynthesis.getVoices();
-        const itVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('it'));
-        if (itVoice) utter.voice = itVoice;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
-    }
-
-    function startR5HelpTimer() {
-      if (state.r5.helpInterval) clearInterval(state.r5.helpInterval);
       state.r5.helpInterval = setInterval(() => {
         if (state.r5.revealed || state.r5.buzzedPlayerId !== null) return;
         state.r5.helpRemaining--;
         const node = document.getElementById('r5-help-timer-val');
         if (node) node.textContent = formatSeconds(state.r5.helpRemaining);
-
         if (state.r5.helpRemaining <= 0) {
           clearInterval(state.r5.helpInterval);
           state.r5.helpInterval = null;
           state.r5.hintShown = true;
           SoundFX.timeout();
-          const hBox = document.getElementById('r5-bio-hint-box');
-          if (hBox) hBox.classList.remove('hidden');
-          const ptsNode = document.getElementById('r5-points-badge');
-          if (ptsNode) ptsNode.textContent = '+1.5 PT (Con Aiuto Bio)';
+          document.getElementById('r5-hint-box').classList.remove('hidden');
+          document.getElementById('r5-points-badge').textContent = '+1 PT (Con Indizio)';
         }
       }, 1000);
+    }
+
+    function speakRound5Bar() {
+      const current = state.r5.bars[state.r5.barIndex];
+      if (!current || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(current.bar);
+        utter.lang = 'it-IT';
+        utter.rate = 0.96;
+        utter.pitch = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
     }
 
     function buzzRound5(playerId) {
@@ -3434,15 +3262,16 @@
       state.r5.buzzRemaining = 10;
 
       const player = state.players.find(p => p.id === playerId);
-      document.getElementById('r5-buzz-grid').classList.add('hidden');
-      document.getElementById('r5-buzz-panel').classList.remove('hidden');
       document.getElementById('r5-buzzed-name').textContent = player ? player.name : 'Giocatore';
       document.getElementById('r5-buzz-timer-val').textContent = '10s';
+      document.getElementById('r5-buzz-buttons').classList.add('hidden');
+      document.getElementById('r5-buzz-panel').classList.remove('hidden');
 
       state.r5.buzzInterval = setInterval(() => {
         state.r5.buzzRemaining--;
         const tNode = document.getElementById('r5-buzz-timer-val');
         if (tNode) tNode.textContent = `${Math.max(0, state.r5.buzzRemaining)}s`;
+        if (state.r5.buzzRemaining <= 3 && state.r5.buzzRemaining > 0) SoundFX.tick();
         if (state.r5.buzzRemaining <= 0) {
           clearInterval(state.r5.buzzInterval);
           state.r5.buzzInterval = null;
@@ -3455,16 +3284,14 @@
     function resolveRound5Answer(isCorrect) {
       const pid = state.r5.buzzedPlayerId;
       if (state.r5.buzzInterval) { clearInterval(state.r5.buzzInterval); state.r5.buzzInterval = null; }
-
       if (isCorrect && pid !== null) {
-        const pts = state.r5.hintShown ? 1.5 : 3;
-        addScore(pid, pts);
+        addScore(pid, state.r5.hintShown ? 1 : 2);
         revealRound5Solution();
       } else {
         if (pid !== null) addScore(pid, -0.5);
         state.r5.buzzedPlayerId = null;
         document.getElementById('r5-buzz-panel').classList.add('hidden');
-        document.getElementById('r5-buzz-grid').classList.remove('hidden');
+        document.getElementById('r5-buzz-buttons').classList.remove('hidden');
       }
     }
 
@@ -3472,117 +3299,100 @@
       clearAllTimers();
       state.r5.revealed = true;
       document.getElementById('r5-solution-box').classList.remove('hidden');
-      document.getElementById('r5-buzz-grid').classList.add('hidden');
+      document.getElementById('r5-buzz-buttons').classList.add('hidden');
       document.getElementById('r5-buzz-panel').classList.add('hidden');
       document.getElementById('btn-r5-next').classList.remove('hidden');
     }
 
     function renderRound5() {
-      const item = state.r5.bars[state.r5.barIndex];
-      const barNum = state.r5.barIndex + 1;
-
+      const b = state.r5.bars[state.r5.barIndex];
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272e47] pb-4">
+        <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262d47] pb-4">
             <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff6b00]">Round 5 di 6 • Chi È Il Rapper?</span>
-              <h2 class="font-display text-2xl font-bold uppercase text-white">⚡ Velocità & Sintesi Vocale</h2>
+              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff8a00]">Round 5 di 6 • Barra ${state.r5.barIndex + 1} di 5</span>
+              <h2 class="font-display text-2xl font-bold uppercase text-white">⚡ Velocità — Riconosci lo Stile</h2>
             </div>
             <span id="r5-points-badge" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
-              +3 PT (Senza Aiuto)
+              +2 PT (Senza Indizio)
             </span>
           </div>
 
-          <!-- Card Ascolto Barra TTS con Badge sopra ASCOLTA LA BARRA -->
-          <div class="bg-[#090a0f] border border-[#272e47] rounded-2xl p-5 text-center space-y-3">
-            <div>
-              <span class="inline-block px-3.5 py-1 rounded-full bg-[#ff6b00]/20 border border-[#ff6b00]/50 text-[#ff6b00] font-black text-xs uppercase tracking-wider">
-                🔥 BARRA ${barNum} DI 5
-              </span>
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase text-purple-400">🎙️ Strofa Inedita Recitata</span>
+              <button type="button" id="btn-r5-replay-tts" class="px-3 py-1.5 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-[#ff8a00]">
+                🔊 Riascolta Voce TTS
+              </button>
             </div>
-            <button type="button" id="btn-r5-speak" class="px-6 py-4 rounded-2xl bg-gradient-to-r from-[#ff6b00] to-orange-500 hover:from-orange-500 hover:to-[#ff6b00] text-black font-display text-lg font-bold uppercase tracking-wider shadow-neonOrange transition">
-              🔊 ASCOLTA LA BARRA
-            </button>
-            <p class="text-[11px] text-gray-400">Premi per far recitare la barra in italiano dal sintetizzatore vocale.</p>
+            <blockquote class="text-base sm:text-xl font-bold italic text-white leading-relaxed border-l-4 border-[#ff8a00] pl-4">
+              "${escapeHtml(b.bar)}"
+            </blockquote>
           </div>
 
-          <!-- Timer Aiuto 01:00 -->
-          <div class="bg-[#1b2032] border border-[#272e47] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <span class="text-lg">⏱️</span>
               <div>
-                <div class="text-[11px] uppercase font-bold text-gray-400">Aiuto Biografico tra</div>
-                <div id="r5-help-timer-val" class="font-mono text-lg font-black text-[#ff6b00]">01:00</div>
+                <div class="text-[11px] uppercase font-bold text-gray-400">Indizio Biografico tra</div>
+                <div id="r5-help-timer-val" class="font-mono text-lg font-black text-[#ff8a00]">01:00</div>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="btn-r5-force-hint" class="px-3 py-2 rounded-xl bg-[#090a0f] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-purple-300">
-                💡 Aiuto Bio (+1.5 pt)
-              </button>
-              <button type="button" id="btn-r5-reveal" class="px-3 py-2 rounded-xl bg-[#090a0f] hover:bg-[#272e47] border border-[#272e47] text-xs font-bold text-gray-300">
-                👁️ Svela Rapper
-              </button>
+              <button type="button" id="btn-r5-force-hint" class="px-3 py-2 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-purple-300">💡 Indizio Ora (+1 pt)</button>
+              <button type="button" id="btn-r5-reveal" class="px-3 py-2 rounded-xl bg-[#191e30] hover:bg-[#262d47] border border-[#262d47] text-xs font-bold text-gray-300">👁️ Svela Rapper</button>
             </div>
           </div>
 
-          <!-- Indizio Esclusivamente Biografico -->
-          <div id="r5-bio-hint-box" class="hidden bg-[#8a2be2]/15 border border-[#8a2be2]/50 rounded-2xl p-3.5">
-            <div class="text-[11px] font-black uppercase text-purple-300 mb-1">🧬 Indizio Biografico (Vale +1.5 Punti)</div>
-            <div class="text-sm font-semibold text-white">${escapeHtml(item.bioClue)}</div>
+          <div id="r5-hint-box" class="hidden bg-[#8a2be2]/15 border border-[#8a2be2]/50 rounded-2xl p-3.5">
+            <div class="text-[11px] font-black uppercase text-purple-300 mb-1">💡 Indizio Biografico (Vale +1 Punto)</div>
+            <div class="text-sm font-bold text-white">${escapeHtml(b.bioClue)}</div>
           </div>
 
-          <!-- Prenotazione Giocatori -->
-          <div id="r5-buzz-grid" class="space-y-2">
+          <div id="r5-buzz-buttons" class="space-y-2">
             <div class="text-xs font-extrabold uppercase text-gray-400">🔔 Prenotazione Rapida (10 secondi)</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               ${state.players.map(p => `
-                <button type="button" onclick="buzzRound5(${p.id})" class="p-3 rounded-2xl bg-[#1b2032] hover:bg-[#ff6b00] hover:text-black border border-[#272e47] font-extrabold text-sm text-white transition">
+                <button type="button" onclick="buzzRound5(${p.id})" class="p-3 rounded-2xl bg-[#191e30] hover:bg-[#ff8a00] hover:text-black border border-[#262d47] hover:border-[#ff8a00] font-extrabold text-sm text-white transition">
                   🔔 ${escapeHtml(p.name)}
                 </button>
               `).join('')}
             </div>
           </div>
 
-          <!-- Pannello Risposta Prenotato -->
-          <div id="r5-buzz-panel" class="hidden bg-[#ff6b00]/15 border border-[#ff6b00] rounded-2xl p-4 space-y-3">
+          <div id="r5-buzz-panel" class="hidden bg-[#ff8a00]/15 border border-[#ff8a00] rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="text-sm font-extrabold text-white">🎤 Risponde: <span id="r5-buzzed-name" class="text-[#ff6b00]"></span></div>
-              <span id="r5-buzz-timer-val" class="font-mono text-xl font-black text-[#ff6b00]">10s</span>
+              <div class="text-sm font-extrabold text-white">🎤 Risponde: <span id="r5-buzzed-name" class="text-[#ff8a00]"></span></div>
+              <span id="r5-buzz-timer-val" class="font-mono text-xl font-black text-[#ff8a00]">10s</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" onclick="resolveRound5Answer(true)" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase">
-                ✅ INDOVINATO
-              </button>
-              <button type="button" onclick="resolveRound5Answer(false)" class="py-3 rounded-xl bg-red-500 hover:bg-red-400 text-white font-black text-xs uppercase">
-                ❌ SBAGLIATO (-0.5 PT)
-              </button>
+              <button type="button" onclick="resolveRound5Answer(true)" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs uppercase">✅ ESATTO</button>
+              <button type="button" onclick="resolveRound5Answer(false)" class="py-3 rounded-xl bg-red-500 hover:bg-red-400 text-white font-black text-xs uppercase">❌ SBAGLIATO (-0.5 PT)</button>
             </div>
           </div>
 
-          <!-- Soluzione -->
-          <div id="r5-solution-box" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-4 space-y-1">
-            <div class="text-[11px] font-black uppercase text-emerald-400">✅ Il Rapper era:</div>
-            <div class="font-display text-2xl font-bold uppercase text-white">${escapeHtml(item.rapper)}</div>
-            <div class="text-xs italic text-gray-300 mt-1">"${escapeHtml(item.bar)}"</div>
+          <div id="r5-solution-box" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-4">
+            <div class="text-[11px] font-black uppercase text-emerald-400">✅ Rapper della Strofa</div>
+            <div class="text-xl font-display font-bold text-white">${escapeHtml(b.rapper)}</div>
           </div>
 
-          <div class="flex justify-end pt-2 border-t border-[#272e47]">
-            <button type="button" id="btn-r5-next" class="hidden px-5 py-2.5 rounded-xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase">
-              ${barNum < 5 ? 'PROSSIMA BARRA →' : 'VAI AL ROUND 6 (METTI IN ORDINE) →'}
+          <div class="flex justify-end pt-2 border-t border-[#262d47]">
+            <button type="button" id="btn-r5-next" class="hidden px-5 py-2.5 rounded-xl bg-[#ff8a00] hover:bg-amber-500 text-black font-extrabold text-xs uppercase shadow-neonGold">
+              ${state.r5.barIndex < 4 ? 'PROSSIMA BARRA →' : 'VAI AL ROUND 6 (FINALE) →'}
             </button>
           </div>
         </div>
       `;
 
-      document.getElementById('btn-r5-speak').addEventListener('click', () => speakItalianBar(item.bar));
+      document.getElementById('btn-r5-replay-tts').addEventListener('click', speakRound5Bar);
       document.getElementById('btn-r5-force-hint').addEventListener('click', () => {
         if (state.r5.helpInterval) { clearInterval(state.r5.helpInterval); state.r5.helpInterval = null; }
         state.r5.hintShown = true;
-        document.getElementById('r5-bio-hint-box').classList.remove('hidden');
-        document.getElementById('r5-points-badge').textContent = '+1.5 PT (Con Aiuto Bio)';
+        document.getElementById('r5-hint-box').classList.remove('hidden');
+        document.getElementById('r5-points-badge').textContent = '+1 PT (Con Indizio)';
       });
-      document.getElementById('btn-r5-reveal').addEventListener('click', () => revealRound5Solution());
+      document.getElementById('btn-r5-reveal').addEventListener('click', revealRound5Solution);
       document.getElementById('btn-r5-next').addEventListener('click', () => {
         if (state.r5.barIndex < 4) {
           state.r5.barIndex++;
@@ -3594,7 +3404,7 @@
     }
 
     /* ==========================================================================
-       15. ROUND 6 — METTI IN ORDINE (2 GIRI SULLE 8 CATEGORIE REALI)
+       14. ROUND 6 — METTI IN ORDINE (2 MANCHE • 8 CATEGORIE REALI)
     ========================================================================== */
     function startRound6() {
       clearAllTimers();
@@ -3604,224 +3414,214 @@
       setupRound6Turn();
     }
 
-    function generateOrderChallenge() {
-      const catIndex = Math.floor(Math.random() * 8);
+    function buildRound6Challenge() {
+      const catPool = ['songYears', 'albumYears', 'artistBirth', 'artistTracks', 'albumCount', 'artistFeats', 'northSouth', 'alphabetical'];
+      const chosen = pickRandom(catPool);
 
-      // 1. 4 Album reali dal più vecchio al più recente (ALBUM QUIZ)
-      if (catIndex === 0) {
-        const picked = shuffle(ALBUMS_QUIZ_334).filter((v, i, a) => a.findIndex(x => x.year === v.year) === i).slice(0, 4);
-        const correct = [...picked].sort((a, b) => a.year - b.year).map(a => ({
-          id: `${a.title}-${a.year}`,
-          label: `${a.title} — ${a.artist}`,
-          reveal: `Anno ${a.year}`
-        }));
-        return {
-          title: "💿 Ordina questi 4 Album dal più VECCHIO al più RECENTE",
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+      if (chosen === 'songYears') {
+        const picked = [];
+        const usedYears = new Set();
+        for (const s of shuffle(SONGS_DB)) {
+          if (!usedYears.has(s.year)) {
+            usedYears.add(s.year);
+            picked.push({ id: `s_${s.id}`, label: `${s.artist} — "${s.fullTitle}"`, metricLabel: `Anno ${s.year}`, value: s.year });
+            if (picked.length === 5) break;
+          }
+        }
+        return { title: '📅 Anno di pubblicazione delle canzoni (dal più vecchio al più recente)', items: picked };
       }
-
-      // 2. 4 Canzoni reali dalla più vecchia alla più recente (CANZONI QUIZ)
-      if (catIndex === 1) {
-        const picked = shuffle(SONGS_DB).filter((v, i, a) => a.findIndex(x => x.year === v.year) === i).slice(0, 4);
-        const correct = [...picked].sort((a, b) => a.year - b.year).map(s => ({
-          id: `s-${s.id}`,
-          label: `${s.artist} — ${s.title}`,
-          reveal: `Anno ${s.year}`
-        }));
-        return {
-          title: "🎵 Ordina queste 4 Canzoni dalla più VECCHIA alla più RECENTE",
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+      if (chosen === 'albumYears') {
+        const picked = [];
+        const usedYears = new Set();
+        for (const a of shuffle(ALBUMS_QUIZ_334)) {
+          if (!usedYears.has(a.year)) {
+            usedYears.add(a.year);
+            picked.push({ id: `a_${a.title}`, label: `${a.artist} — "${a.title}"`, metricLabel: `Uscita ${a.year}`, value: a.year });
+            if (picked.length === 5) break;
+          }
+        }
+        return { title: '💿 Anno di uscita degli album ufficiali (dal meno recente al più recente)', items: picked };
       }
-
-      // 3. 4 Artisti Top dal più anziano al più giovane (ARTISTI TOP)
-      if (catIndex === 2) {
-        const picked = shuffle(TOP_ARTISTS_39).filter((v, i, a) => a.findIndex(x => x.birthYear === v.birthYear) === i).slice(0, 4);
-        const correct = [...picked].sort((a, b) => a.birthYear - b.birthYear).map(a => ({
-          id: `top-${a.name}`,
-          label: a.name,
-          reveal: `Nato nel ${a.birthYear}`
-        }));
-        return {
-          title: "👑 Ordina questi 4 Artisti Top dal più ANZIANO al più GIOVANE",
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+      if (chosen === 'artistBirth') {
+        const picked = [];
+        const usedYears = new Set();
+        for (const a of shuffle(ARTISTS_126)) {
+          if (!usedYears.has(a.birthYear)) {
+            usedYears.add(a.birthYear);
+            picked.push({ id: `b_${a.name}`, label: `${a.name} (${a.city})`, metricLabel: `Nato nel ${a.birthYear}`, value: a.birthYear });
+            if (picked.length === 5) break;
+          }
+        }
+        return { title: '🎂 Anno di nascita degli artisti (dal più grande al più giovane)', items: picked };
       }
-
-      // 4. 4 Artisti dal database generale per anno di nascita (ARTISTI)
-      if (catIndex === 3) {
-        const picked = shuffle(ARTISTS_126).filter((v, i, a) => a.findIndex(x => x.birthYear === v.birthYear) === i).slice(0, 4);
-        const correct = [...picked].sort((a, b) => a.birthYear - b.birthYear).map(a => ({
-          id: `art-${a.name}`,
-          label: a.name,
-          reveal: `Classe ${a.birthYear} (${a.city})`
+      if (chosen === 'artistTracks') {
+        const counts = {};
+        SONGS_DB.forEach(s => { counts[s.artist] = (counts[s.artist] || 0) + 1; });
+        const entries = Object.entries(counts).map(([artist, count]) => ({
+          id: `c_${artist}`, label: artist, metricLabel: `${count} tracce in archivio`, value: count
         }));
-        return {
-          title: "🎤 Ordina questi 4 Artisti dal più ANZIANO al più GIOVANE",
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+        const picked = [];
+        const usedVals = new Set();
+        for (const e of shuffle(entries)) {
+          if (!usedVals.has(e.value)) {
+            usedVals.add(e.value);
+            picked.push(e);
+            if (picked.length === 5) break;
+          }
+        }
+        return { title: '📊 Numero di tracce nell\'archivio ufficiale (dal minore al maggiore)', items: picked };
       }
-
-      // 5. 4 Canzoni dello stesso artista in ordine cronologico (CANZONI QUIZ)
-      if (catIndex === 4) {
-        const bigArtists = ["Fabri Fibra", "Marracash", "Guè", "Sfera Ebbasta", "Lazza", "Salmo", "Tedua", "Geolier"];
-        const chosenArtist = pickRandom(bigArtists);
-        const artistSongs = shuffle(SONGS_DB.filter(s => s.artist === chosenArtist))
-          .filter((v, i, a) => a.findIndex(x => x.year === v.year) === i)
-          .slice(0, 4);
-        const correct = [...artistSongs].sort((a, b) => a.year - b.year).map(s => ({
-          id: `as-${s.id}`,
-          label: s.title,
-          reveal: `${s.album} (${s.year})`
+      if (chosen === 'albumCount') {
+        const albumMap = {};
+        SONGS_DB.forEach(s => {
+          if (s.album.toLowerCase() !== 'singolo') {
+            if (!albumMap[s.artist]) albumMap[s.artist] = new Set();
+            albumMap[s.artist].add(s.album);
+          }
+        });
+        const entries = Object.entries(albumMap).map(([artist, set]) => ({
+          id: `alb_${artist}`, label: artist, metricLabel: `${set.size} album/progetti`, value: set.size
         }));
-        return {
-          title: `📀 Ordina cronologicamente questi 4 brani di ${chosenArtist}`,
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+        const picked = [];
+        const usedVals = new Set();
+        for (const e of shuffle(entries)) {
+          if (!usedVals.has(e.value)) {
+            usedVals.add(e.value);
+            picked.push(e);
+            if (picked.length === 5) break;
+          }
+        }
+        return { title: '💽 Numero di progetti discografici rappresentati (dal minore al maggiore)', items: picked };
       }
-
-      // 6. 4 Album dello stesso artista dal primo all'ultimo (ALBUM QUIZ)
-      if (catIndex === 5) {
-        const chosenArtist = pickRandom(["Fabri Fibra", "Marracash", "Guè", "Sfera Ebbasta", "Salmo", "Lazza"]);
-        const artAlbums = shuffle(ALBUMS_QUIZ_334.filter(a => a.artist === chosenArtist))
-          .filter((v, i, a) => a.findIndex(x => x.year === v.year) === i)
-          .slice(0, 4);
-        const correct = [...artAlbums].sort((a, b) => a.year - b.year).map(a => ({
-          id: `aa-${a.title}`,
-          label: a.title,
-          reveal: `Anno ${a.year}`
+      if (chosen === 'artistFeats') {
+        const featCount = {};
+        SONGS_DB.forEach(s => {
+          if (s.feats.length > 0) featCount[s.artist] = (featCount[s.artist] || 0) + 1;
+        });
+        const entries = Object.entries(featCount).map(([artist, cnt]) => ({
+          id: `ft_${artist}`, label: artist, metricLabel: `${cnt} brani con featuring`, value: cnt
         }));
-        return {
-          title: `📚 Ordina la discografia di ${chosenArtist} dal primo all'ultimo album`,
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+        const picked = [];
+        const usedVals = new Set();
+        for (const e of shuffle(entries)) {
+          if (!usedVals.has(e.value)) {
+            usedVals.add(e.value);
+            picked.push(e);
+            if (picked.length === 5) break;
+          }
+        }
+        return { title: '🤝 Quantità di collaborazioni/featuring in archivio (dal minore al maggiore)', items: picked };
       }
-
-      // 7. 4 Artisti in ordine alfabetico inverso Z → A (ARTISTI TOP)
-      if (catIndex === 6) {
-        const picked = shuffle(TOP_ARTISTS_39).slice(0, 4);
-        const correct = [...picked].sort((a, b) => b.name.localeCompare(a.name, 'it')).map(a => ({
-          id: `za-${a.name}`,
-          label: a.name,
-          reveal: `Iniziale "${a.name[0].toUpperCase()}"`
+      if (chosen === 'northSouth') {
+        const geoPool = [
+          { name: "Massimo Pericolo", city: "Gallarate / Brebbia (VA)", lat: 45.83 },
+          { name: "Artie 5ive", city: "Milano", lat: 45.46 },
+          { name: "Tony Boy", city: "Padova", lat: 45.41 },
+          { name: "Tedua", city: "Genova / Cogoleto", lat: 44.39 },
+          { name: "Fabri Fibra", city: "Senigallia (AN)", lat: 43.71 },
+          { name: "Noyz Narcos", city: "Roma", lat: 41.90 },
+          { name: "Geolier", city: "Napoli", lat: 40.85 },
+          { name: "Salmo", city: "Olbia (SS)", lat: 40.92 },
+          { name: "Kid Yugi", city: "Massafra (TA)", lat: 40.59 },
+          { name: "Marracash", city: "Nicosia (EN)", lat: 37.75 }
+        ];
+        const picked = shuffle(geoPool).slice(0, 5).map(g => ({
+          id: `geo_${g.name}`, label: g.name, metricLabel: g.city, value: -g.lat
         }));
-        return {
-          title: "🔤 Ordina questi 4 Rapper in ordine alfabetico INVERSO (Z → A)",
-          items: shuffle(correct),
-          correctOrder: correct
-        };
+        return { title: '🧭 Città d\'origine dei rapper (da Nord a Sud)', items: picked };
       }
-
-      // 8. 4 Brani per numero di featuring crescenti (CANZONI QUIZ)
-      const solo = pickRandom(SONGS_DB.filter(s => s.feats.length === 0));
-      const oneFeat = pickRandom(SONGS_DB.filter(s => s.feats.length === 1));
-      const twoFeats = pickRandom(SONGS_DB.filter(s => s.feats.length === 2));
-      const threePlus = pickRandom(SONGS_DB.filter(s => s.feats.length >= 3));
-      const correct = [solo, oneFeat, twoFeats, threePlus].map(s => ({
-        id: `fc-${s.id}`,
-        label: `${s.artist} — ${s.title}`,
-        reveal: `${s.feats.length} featuring`
+      const picked = shuffle(SONGS_DB).slice(0, 5).map(s => ({
+        id: `alpha_${s.id}`, label: `"${s.title}" (${s.artist})`, metricLabel: `Iniziale "${s.title[0].toUpperCase()}"`, value: s.title.toLowerCase()
       }));
-      return {
-        title: "🤝 Ordina questi 4 brani dal MINOR al MAGGIOR numero di featuring",
-        items: shuffle(correct),
-        correctOrder: correct
-      };
+      return { title: '🔤 Ordine alfabetico A → Z del titolo della traccia', items: picked };
     }
 
     function setupRound6Turn() {
-      const ch = generateOrderChallenge();
-      state.r6.challenge = ch;
-      state.r6.userOrder = [...ch.items];
+      const challenge = buildRound6Challenge();
+      state.r6.challenge = challenge;
+      state.r6.userOrder = shuffle([...challenge.items]);
       state.r6.verified = false;
       renderRound6();
     }
 
-    function moveOrderItem(index, dir) {
+    function moveRound6Item(index, dir) {
       if (state.r6.verified) return;
-      const targetIdx = index + dir;
-      if (targetIdx < 0 || targetIdx >= state.r6.userOrder.length) return;
-      const arr = state.r6.userOrder;
-      [arr[index], arr[targetIdx]] = [arr[targetIdx], arr[index]];
+      const target = index + dir;
+      if (target < 0 || target >= state.r6.userOrder.length) return;
+      const arr = [...state.r6.userOrder];
+      [arr[index], arr[target]] = [arr[target], arr[index]];
+      state.r6.userOrder = arr;
       renderRound6();
     }
 
     function renderRound6() {
       const ch = state.r6.challenge;
+      const expectedSorted = [...ch.items].sort((a, b) => (typeof a.value === 'string' ? a.value.localeCompare(b.value) : a.value - b.value));
+
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border border-[#272e47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272e47] pb-4">
+        <div class="bg-[#121521] border border-[#262d47] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262d47] pb-4">
             <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-purple-400">Round 6 di 6 • Finale Tattica</span>
-              <h2 class="font-display text-2xl font-bold uppercase text-white">📊 Metti in Ordine (Giro ${state.r6.turn} di ${state.r6.maxTurns})</h2>
+              <span class="text-[11px] font-black uppercase tracking-wider text-purple-400">Round 6 di 6 • Manche ${state.r6.turn} di ${state.r6.maxTurns}</span>
+              <h2 class="font-display text-2xl font-bold uppercase text-white">🔢 Metti in Ordine (5 Elementi)</h2>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-[#ff6b00]/20 border border-[#ff6b00]/40 text-[#ff6b00] text-xs font-extrabold">
-              +3 PT Ordine Perfetto
+            <span class="px-3 py-1.5 rounded-xl bg-[#ff8a00]/20 border border-[#ff8a00]/40 text-[#ff8a00] text-xs font-extrabold">
+              +1 PT ogni posizione esatta (Max +5 PT)
             </span>
           </div>
 
-          <div class="bg-[#090a0f] border border-[#272e47] rounded-2xl p-4 space-y-3">
-            <div class="text-sm sm:text-base font-bold text-white">${escapeHtml(ch.title)}</div>
+          <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-4">
+            <div class="text-xs font-black uppercase text-gray-400 mb-1">Criterio di Ordinamento:</div>
+            <div class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(ch.title)}</div>
+          </div>
 
-            <div class="space-y-2">
-              ${state.r6.userOrder.map((item, idx) => {
-                const isRightPos = state.r6.verified && item.id === ch.correctOrder[idx].id;
-                const borderClass = state.r6.verified
-                  ? (isRightPos ? 'border-emerald-500 bg-emerald-500/15' : 'border-red-500 bg-red-500/15')
-                  : 'border-[#272e47] bg-[#131622]';
-                return `
-                  <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${borderClass}">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-7 h-7 rounded-lg bg-[#090a0f] border border-[#272e47] flex items-center justify-center font-display font-bold text-xs text-[#ff6b00] shrink-0">
-                        ${idx + 1}°
-                      </span>
-                      <div class="min-w-0">
-                        <div class="text-sm font-bold text-white truncate">${escapeHtml(item.label)}</div>
-                        ${state.r6.verified ? `<div class="text-[11px] text-gray-300">${escapeHtml(item.reveal)}</div>` : ''}
-                      </div>
+          <div class="space-y-2">
+            ${state.r6.userOrder.map((item, idx) => {
+              const isExact = state.r6.verified && expectedSorted[idx].id === item.id;
+              const borderClass = state.r6.verified
+                ? (isExact ? 'border-emerald-500 bg-emerald-950/35' : 'border-red-500/60 bg-red-950/30')
+                : 'border-[#262d47] bg-[#191e30]';
+              return `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${borderClass}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-[#08090e] border border-[#262d47] flex items-center justify-center font-display font-bold text-sm text-[#ff8a00] shrink-0">${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-bold text-white truncate">${escapeHtml(item.label)}</div>
+                      ${state.r6.verified ? `<div class="text-xs font-semibold ${isExact ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(item.metricLabel)} • Posizione reale: #${expectedSorted.findIndex(x => x.id === item.id) + 1}</div>` : ''}
                     </div>
-                    ${!state.r6.verified ? `
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#1b2032] hover:bg-[#272e47] disabled:opacity-30 text-white font-bold text-sm">↑</button>
-                        <button type="button" onclick="moveOrderItem(${idx}, 1)" ${idx === 3 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#1b2032] hover:bg-[#272e47] disabled:opacity-30 text-white font-bold text-sm">↓</button>
-                      </div>
-                    ` : ''}
                   </div>
-                `;
-              }).join('')}
-            </div>
+                  ${!state.r6.verified ? `
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="moveRound6Item(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#08090e] hover:bg-[#ff8a00] hover:text-black disabled:opacity-30 border border-[#262d47] font-black text-sm">▲</button>
+                      <button type="button" onclick="moveRound6Item(${idx}, 1)" ${idx === state.r6.userOrder.length - 1 ? 'disabled' : ''} class="w-9 h-9 rounded-xl bg-[#08090e] hover:bg-[#ff8a00] hover:text-black disabled:opacity-30 border border-[#262d47] font-black text-sm">▼</button>
+                    </div>
+                  ` : `<span class="text-base shrink-0">${isExact ? '✅' : '❌'}</span>`}
+                </div>
+              `;
+            }).join('')}
           </div>
 
           ${!state.r6.verified ? `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" id="btn-r6-reroll" class="px-3.5 py-2.5 rounded-xl bg-[#1b2032] hover:bg-[#272e47] text-xs font-bold text-gray-300">
-                🔀 Cambia Categoria
-              </button>
-              <button type="button" id="btn-r6-verify" class="px-5 py-3 rounded-2xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase shadow-neonOrange">
+            <div class="flex justify-end">
+              <button type="button" id="btn-r6-verify" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#ff8a00] to-amber-500 text-black font-extrabold text-xs sm:text-sm uppercase shadow-neonGold">
                 ✅ VERIFICA SEQUENZA
               </button>
             </div>
           ` : `
-            <div class="space-y-3">
-              <div class="text-xs font-extrabold uppercase text-gray-400">Assegna +3 Punti a chi ha indovinato la sequenza:</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                ${state.players.map(p => `
-                  <button type="button" data-r6-win="${p.id}" class="btn-r6-award p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-200 font-extrabold text-xs uppercase">
-                    +3 PT • ${escapeHtml(p.name)}
-                  </button>
-                `).join('')}
+            <div class="bg-[#08090e] border border-[#262d47] rounded-2xl p-4 space-y-3">
+              <div class="text-xs font-extrabold uppercase text-[#ff8a00]">
+                Risultato: ${state.r6.userOrder.filter((it, i) => expectedSorted[i].id === it.id).length} / 5 posizioni corrette! Assegna i punti:
               </div>
-              <div class="flex justify-end pt-2 border-t border-[#272e47]">
-                <button type="button" id="btn-r6-next" class="px-5 py-2.5 rounded-xl bg-[#8a2be2] hover:bg-purple-600 text-white font-extrabold text-xs uppercase">
-                  ${state.r6.turn < state.r6.maxTurns ? 'SECONDO GIRO ORDINE →' : 'CALCOLA CLASSIFICA FINALE 🏆'}
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${state.players.map(p => {
+                  const pts = state.r6.userOrder.filter((it, i) => expectedSorted[i].id === it.id).length;
+                  return `<button type="button" onclick="addScore(${p.id}, ${pts}); showToast('+${pts} PT a ${escapeHtml(p.name)}', 'success');" class="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-200 font-extrabold text-xs">+${pts} PT • ${escapeHtml(p.name)}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex justify-end pt-2">
+                <button type="button" id="btn-r6-next-stage" class="px-5 py-2.5 rounded-xl bg-[#8a2be2] hover:bg-purple-600 text-white font-extrabold text-xs uppercase">
+                  ${state.r6.turn < state.r6.maxTurns ? 'MANCHE 2 DEL ROUND 6 →' : 'CALCOLA CLASSIFICA FINALE 🏆'}
                 </button>
               </div>
             </div>
@@ -3829,94 +3629,76 @@
         </div>
       `;
 
-      const rerollBtn = document.getElementById('btn-r6-reroll');
-      if (rerollBtn) rerollBtn.addEventListener('click', () => setupRound6Turn());
-
       const verifyBtn = document.getElementById('btn-r6-verify');
       if (verifyBtn) {
         verifyBtn.addEventListener('click', () => {
           state.r6.verified = true;
-          const allOk = state.r6.userOrder.every((it, idx) => it.id === ch.correctOrder[idx].id);
-          if (allOk) SoundFX.point();
-          else SoundFX.penalty();
           renderRound6();
         });
       }
-
-      document.querySelectorAll('.btn-r6-award').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const pid = Number(e.currentTarget.dataset.r6Win);
-          addScore(pid, 3);
-        });
-      });
-
-      const nextBtn = document.getElementById('btn-r6-next');
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
+      const nextStageBtn = document.getElementById('btn-r6-next-stage');
+      if (nextStageBtn) {
+        nextStageBtn.addEventListener('click', () => {
           if (state.r6.turn < state.r6.maxTurns) {
             state.r6.turn++;
             setupRound6Turn();
           } else {
-            checkEndOrTiebreaker();
+            checkTieOrFinish();
           }
         });
       }
     }
 
     /* ==========================================================================
-       16. SPAREGGIO STILE TENNIS (VANTAGGI A 2 CANZONI CONSECUTIVE SU YOUTUBE)
+       15. SPAREGGIO STILE TENNIS (2 CANZONI CONSECUTIVE) & PODIO FINALE
     ========================================================================== */
-    function checkEndOrTiebreaker() {
+    function checkTieOrFinish() {
+      clearAllTimers();
+      YouTubeSyncEngine.stop();
       const sorted = [...state.players].sort((a, b) => b.score - a.score);
       const topScore = sorted[0].score;
       const tied = sorted.filter(p => p.score === topScore);
-
-      if (tied.length > 1) {
-        startTiebreaker(tied);
-      } else {
-        renderPodium();
-      }
+      if (tied.length > 1) startTieBreaker(tied);
+      else showFinalPodium();
     }
 
-    function startTiebreaker(contenders) {
-      clearAllTimers();
+    function startTieBreaker(contenders) {
       state.phase = 'tiebreaker';
       state.tb.contenders = contenders;
       state.tb.streakPlayerId = null;
       state.tb.streakCount = 0;
       renderLeaderboard();
-      loadNextTiebreakerTrack();
+      loadNextTieBreakerTrack();
     }
 
-    function loadNextTiebreakerTrack() {
+    function loadNextTieBreakerTrack() {
       clearAllTimers();
-      const track = getNextAvailableTrack();
+      const track = pickExactTrackFromArchive();
       state.tb.currentTrack = track;
       state.tb.revealed = false;
       state.tb.buzzedPlayerId = null;
       state.tb.buzzRemaining = 10;
-
-      renderTiebreaker();
-      YouTubeAudioEngine.playTrack(track);
+      renderTieBreaker();
+      YouTubeSyncEngine.playTrack(track);
     }
 
-    function buzzTiebreaker(playerId) {
+    function buzzTieBreaker(playerId) {
       if (state.tb.revealed || state.tb.buzzedPlayerId !== null) return;
       SoundFX.buzz();
-      YouTubeAudioEngine.stop();
+      YouTubeSyncEngine.stop();
       state.tb.buzzedPlayerId = playerId;
       state.tb.buzzRemaining = 10;
 
-      const p = state.tb.contenders.find(pl => pl.id === playerId);
-      document.getElementById('tb-buzz-grid').classList.add('hidden');
+      const player = state.tb.contenders.find(p => p.id === playerId);
+      document.getElementById('tb-buzzed-name').textContent = player ? player.name : 'Finalista';
+      document.getElementById('tb-buzz-timer-val').textContent = '10s';
+      document.getElementById('tb-buzz-buttons').classList.add('hidden');
       document.getElementById('tb-buzz-panel').classList.remove('hidden');
-      document.getElementById('tb-buzzed-name').textContent = p ? p.name : 'Finalista';
-      document.getElementById('tb-buzz-timer').textContent = '10s';
 
       state.tb.buzzInterval = setInterval(() => {
         state.tb.buzzRemaining--;
-        const n = document.getElementById('tb-buzz-timer');
-        if (n) n.textContent = `${Math.max(0, state.tb.buzzRemaining)}s`;
+        const node = document.getElementById('tb-buzz-timer-val');
+        if (node) node.textContent = `${Math.max(0, state.tb.buzzRemaining)}s`;
         if (state.tb.buzzRemaining <= 0) {
           clearInterval(state.tb.buzzInterval);
           state.tb.buzzInterval = null;
@@ -3925,261 +3707,229 @@
       }, 1000);
     }
 
-    function resolveTiebreakerAnswer(isCorrect) {
+    function resolveTieBreakerAnswer(isCorrect) {
       const pid = state.tb.buzzedPlayerId;
       if (state.tb.buzzInterval) { clearInterval(state.tb.buzzInterval); state.tb.buzzInterval = null; }
-
       if (isCorrect && pid !== null) {
-        if (state.tb.streakPlayerId === pid) {
-          state.tb.streakCount++;
-        } else {
-          state.tb.streakPlayerId = pid;
-          state.tb.streakCount = 1;
-        }
-        SoundFX.point();
+        if (state.tb.streakPlayerId === pid) state.tb.streakCount++;
+        else { state.tb.streakPlayerId = pid; state.tb.streakCount = 1; }
+        state.tb.revealed = true;
+        document.getElementById('tb-solution-box').classList.remove('hidden');
+        document.getElementById('tb-buzz-panel').classList.add('hidden');
 
         if (state.tb.streakCount >= 2) {
           addScore(pid, 1);
-          YouTubeAudioEngine.stop();
-          renderPodium();
-          return;
+          setTimeout(showFinalPodium, 1400);
         } else {
-          state.tb.revealed = true;
-          renderTiebreaker();
+          document.getElementById('tb-streak-status').textContent = `⚡ VANTAGGIO! ${state.tb.contenders.find(c => c.id === pid)?.name} è a 1/2 — serve il match point!`;
+          document.getElementById('btn-tb-next-track').classList.remove('hidden');
         }
       } else {
-        SoundFX.penalty();
+        state.tb.streakPlayerId = null;
+        state.tb.streakCount = 0;
         state.tb.buzzedPlayerId = null;
+        document.getElementById('tb-streak-status').textContent = 'Parità 0/2! Servono 2 canzoni consecutive.';
         document.getElementById('tb-buzz-panel').classList.add('hidden');
-        document.getElementById('tb-buzz-grid').classList.remove('hidden');
-        YouTubeAudioEngine.togglePlayPause();
+        document.getElementById('tb-buzz-buttons').classList.remove('hidden');
+        YouTubeSyncEngine.togglePlayPause();
       }
     }
 
-    function renderTiebreaker() {
+    function renderTieBreaker() {
       const t = state.tb.currentTrack;
-      const advantagePlayer = state.tb.streakPlayerId
-        ? state.tb.contenders.find(p => p.id === state.tb.streakPlayerId)
-        : null;
+      const streakName = state.tb.streakPlayerId ? state.tb.contenders.find(c => c.id === state.tb.streakPlayerId)?.name : null;
 
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="bg-[#131622] border-2 border-[#ff6b00] rounded-3xl p-4 sm:p-6 shadow-neonOrange space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#272e47] pb-4">
-            <div>
-              <span class="text-[11px] font-black uppercase tracking-wider text-[#ff6b00]">Parità al Vertice • Sudden Death</span>
-              <h2 class="font-display text-2xl font-bold uppercase text-white">⚡ Spareggio Stile Tennis (Vantaggi)</h2>
-            </div>
-            <span class="px-3 py-1.5 rounded-xl bg-[#ff6b00] text-black text-xs font-black uppercase">
-              ${advantagePlayer ? `🎾 VANTAGGIO: ${escapeHtml(advantagePlayer.name)} (1/2)` : '⚖️ PARITÀ (0/2)'}
-            </span>
+        <div class="bg-[#121521] border-2 border-[#ff8a00] rounded-3xl p-4 sm:p-6 shadow-neonGold space-y-5">
+          <div class="border-b border-[#262d47] pb-4">
+            <span class="text-[11px] font-black uppercase tracking-wider text-[#ff8a00]">⚡ Spareggio Ufficiale Stile Tennis</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">2 Canzoni Consecutive per la Vittoria</h2>
+            <p id="tb-streak-status" class="text-xs sm:text-sm font-bold text-amber-300 mt-1">
+              ${streakName ? `⚡ VANTAGGIO: ${escapeHtml(streakName)} (1/2) — match point!` : 'Nessun vantaggio attivo (0/2).'}
+            </p>
           </div>
 
-          <p class="text-xs text-gray-300">
-            Serve indovinare <strong>2 canzoni consecutive</strong> su YouTube per chiudere il match e conquistare la vittoria finale!
-          </p>
+          ${getYouTubeShieldHTML(t)}
 
-          ${getYouTubeShieldHTML()}
-
-          ${!state.tb.revealed ? `
-            <div id="tb-buzz-grid" class="grid grid-cols-2 gap-2.5">
-              ${state.tb.contenders.map(p => `
-                <button type="button" onclick="buzzTiebreaker(${p.id})" class="p-3.5 rounded-2xl bg-[#1b2032] hover:bg-[#ff6b00] hover:text-black border border-[#272e47] font-extrabold text-sm text-white transition">
-                  🔔 ${escapeHtml(p.name)}
-                </button>
-              `).join('')}
-            </div>
-
-            <div id="tb-buzz-panel" class="hidden bg-[#ff6b00]/15 border border-[#ff6b00] rounded-2xl p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-extrabold text-white">🎤 Risponde: <strong id="tb-buzzed-name" class="text-[#ff6b00]"></strong></span>
-                <span id="tb-buzz-timer" class="font-mono text-xl font-black text-[#ff6b00]">10s</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" onclick="resolveTiebreakerAnswer(true)" class="py-3 rounded-xl bg-emerald-500 text-black font-black text-xs uppercase">✅ PUNTO / VANTAGGIO</button>
-                <button type="button" onclick="resolveTiebreakerAnswer(false)" class="py-3 rounded-xl bg-red-500 text-white font-black text-xs uppercase">❌ SBAGLIATA</button>
-              </div>
-            </div>
-          ` : `
-            <div class="bg-emerald-950/60 border border-emerald-500/50 rounded-2xl p-4 space-y-2">
-              <div class="text-xs font-black uppercase text-emerald-400">🎾 Vantaggio conquistato! Brano:</div>
-              <div class="font-display text-xl font-bold text-white">${escapeHtml(t.artist)} — ${escapeHtml(t.fullTitle)}</div>
-              <button type="button" id="btn-tb-next-song" class="mt-2 px-5 py-2.5 rounded-xl bg-[#ff6b00] text-black font-extrabold text-xs uppercase">
-                MATCH POINT • PROSSIMA CANZONE →
+          <div id="tb-buzz-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${state.tb.contenders.map(p => `
+              <button type="button" onclick="buzzTieBreaker(${p.id})" class="p-3.5 rounded-2xl bg-[#191e30] hover:bg-[#ff8a00] hover:text-black border border-[#ff8a00]/50 font-extrabold text-sm text-white transition">
+                🔔 ${escapeHtml(p.name)}
               </button>
+            `).join('')}
+          </div>
+
+          <div id="tb-buzz-panel" class="hidden bg-[#ff8a00]/15 border border-[#ff8a00] rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-white">🎤 Risponde: <span id="tb-buzzed-name" class="text-[#ff8a00]"></span></span>
+              <span id="tb-buzz-timer-val" class="font-mono text-xl font-black text-[#ff8a00]">10s</span>
             </div>
-          `}
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="resolveTieBreakerAnswer(true)" class="py-3 rounded-xl bg-emerald-500 text-black font-black text-xs uppercase">✅ PUNTO TENNIS</button>
+              <button type="button" onclick="resolveTieBreakerAnswer(false)" class="py-3 rounded-xl bg-red-500 text-white font-black text-xs uppercase">❌ ERRORE (AZZERA VANTAGGIO)</button>
+            </div>
+          </div>
+
+          <div id="tb-solution-box" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-4">
+            <div class="text-[11px] font-black uppercase text-emerald-400">✅ Brano Spareggio (#${t.id})</div>
+            <div class="text-lg font-display font-bold text-white">${escapeHtml(t.artist)} — ${escapeHtml(t.fullTitle)}</div>
+          </div>
+
+          <div class="flex justify-between items-center pt-2 border-t border-[#262d47]">
+            <button type="button" id="btn-tb-skip" class="px-3.5 py-2 rounded-xl bg-[#191e30] text-xs font-bold text-gray-300">⏭ Salta Brano</button>
+            <button type="button" id="btn-tb-next-track" class="hidden px-4 py-2.5 rounded-xl bg-[#ff8a00] text-black font-extrabold text-xs uppercase">PROSSIMA CANZONE SPAREGGIO →</button>
+          </div>
         </div>
       `;
 
-      bindYouTubeShieldEvents(() => {
+      bindYouTubeShieldEvents(t, () => {
         state.blockedTrackIds.add(t.id);
-        loadNextTiebreakerTrack();
+        loadNextTieBreakerTrack();
       });
-
-      const nextTbBtn = document.getElementById('btn-tb-next-song');
-      if (nextTbBtn) nextTbBtn.addEventListener('click', () => loadNextTiebreakerTrack());
+      document.getElementById('btn-tb-skip').addEventListener('click', loadNextTieBreakerTrack);
+      document.getElementById('btn-tb-next-track').addEventListener('click', loadNextTieBreakerTrack);
     }
 
-    /* ==========================================================================
-       17. PODIO FINALE CON CORIANDOLI
-    ========================================================================== */
     function launchConfetti() {
-      const colors = ['#ff6b00', '#8a2be2', '#10b981', '#facc15', '#ec4899'];
+      const colors = ['#ff8a00', '#8a2be2', '#06b6d4', '#10b981', '#fde047'];
       for (let i = 0; i < 65; i++) {
         const piece = document.createElement('div');
         piece.className = 'confetti-piece';
         piece.style.left = `${Math.random() * 100}vw`;
         piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.animationDuration = `${2.2 + Math.random() * 2.5}s`;
+        piece.style.animationDuration = `${2.2 + Math.random() * 2.2}s`;
         piece.style.animationDelay = `${Math.random() * 0.6}s`;
         document.body.appendChild(piece);
         setTimeout(() => piece.remove(), 5000);
       }
     }
 
-    function renderPodium() {
+    function showFinalPodium() {
       clearAllTimers();
-      YouTubeAudioEngine.stop();
+      YouTubeSyncEngine.stop();
       state.phase = 'podium';
       renderLeaderboard();
       SoundFX.victory();
       launchConfetti();
 
       const sorted = [...state.players].sort((a, b) => b.score - a.score);
-      const champion = sorted[0];
+      const winner = sorted[0];
 
       const main = document.getElementById('app-main');
       main.innerHTML = `
-        <div class="max-w-2xl mx-auto bg-[#131622] border border-[#272e47] rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-6">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ff6b00]/20 border border-[#ff6b00]/50 text-[#ff6b00] text-xs font-black uppercase">
-            🏆 TORNEO COMPLETATO
+        <div class="max-w-2xl mx-auto bg-[#121521] border-2 border-[#ff8a00] rounded-3xl p-6 sm:p-8 text-center shadow-neonGold space-y-6">
+          <div class="text-5xl">🏆</div>
+          <div>
+            <div class="text-xs font-black uppercase tracking-widest text-[#ff8a00]">Campione Assoluto Rap Battle Quiz Italia</div>
+            <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white mt-1">${escapeHtml(winner.name)}</h2>
+            <div class="text-sm font-bold text-purple-300 mt-1">Punteggio Finale: ${winner.score} Punti</div>
           </div>
 
-          <div class="space-y-1">
-            <div class="text-5xl">👑</div>
-            <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-white">
-              ${escapeHtml(champion.name)}
-            </h2>
-            <p class="text-sm font-bold text-[#ff6b00]">
-              Campione di Rap Battle Quiz Italia con ${champion.score} Punti!
-            </p>
-          </div>
-
-          <!-- Classifica Finale -->
           <div class="space-y-2 text-left">
-            ${sorted.map((p, idx) => {
-              const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-              return `
-                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#090a0f] border ${idx === 0 ? 'border-[#ff6b00]' : 'border-[#272e47]'}">
-                  <div class="flex items-center gap-3">
-                    <span class="text-xl">${medal}</span>
-                    <span class="font-bold text-white">${escapeHtml(p.name)}</span>
-                  </div>
-                  <span class="font-display text-xl font-bold text-[#ff6b00]">${p.score} PT</span>
+            ${sorted.map((p, idx) => `
+              <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#08090e] border ${idx === 0 ? 'border-[#ff8a00]' : 'border-[#262d47]'}">
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}</span>
+                  <span class="font-bold text-white">${escapeHtml(p.name)}</span>
                 </div>
-              `;
-            }).join('')}
+                <span class="font-display text-lg font-bold text-[#ff8a00]">${p.score} PT</span>
+              </div>
+            `).join('')}
           </div>
 
-          <div class="flex flex-wrap justify-center gap-3 pt-2">
-            <button type="button" id="btn-podium-confetti" class="px-5 py-3 rounded-2xl bg-[#8a2be2]/20 hover:bg-[#8a2be2]/35 border border-[#8a2be2]/50 text-purple-200 font-extrabold text-xs uppercase">
-              🎉 Altri Coriandoli
-            </button>
-            <button type="button" id="btn-podium-restart" class="px-6 py-3 rounded-2xl bg-[#ff6b00] hover:bg-orange-500 text-black font-extrabold text-xs uppercase shadow-neonOrange">
-              ↺ NUOVA PARTITA
-            </button>
-          </div>
+          <button type="button" onclick="renderSetup()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ff8a00] to-amber-500 text-black font-display text-lg font-bold uppercase shadow-neonGold">
+            🔄 NUOVA PARTITA
+          </button>
         </div>
       `;
-
-      document.getElementById('btn-podium-confetti').addEventListener('click', launchConfetti);
-      document.getElementById('btn-podium-restart').addEventListener('click', renderSetup);
     }
 
     /* ==========================================================================
-       18. GESTIONE MODALI DATABASE & LOGO SVG + INIZIALIZZAZIONE
+       16. MODALE ARCHIVIO 1.024 TRACCE & PERSONALIZZAZIONE LOGO
     ========================================================================== */
-    function renderDatabaseModalList(filterText = '') {
+    function renderDatabaseModal(filterText = '') {
       const listEl = document.getElementById('db-tracks-list');
       const blockedBadge = document.getElementById('blocked-count-badge');
-      if (blockedBadge) blockedBadge.textContent = state.blockedTrackIds.size;
+      if (blockedBadge) blockedBadge.textContent = String(state.blockedTrackIds.size);
 
       const q = filterText.trim().toLowerCase();
       const filtered = q
-        ? SONGS_DB.filter(s =>
-            s.artist.toLowerCase().includes(q) ||
-            s.fullTitle.toLowerCase().includes(q) ||
-            s.album.toLowerCase().includes(q) ||
-            String(s.year).includes(q) ||
-            String(s.id) === q
+        ? SONGS_DB.filter(t =>
+            String(t.id) === q ||
+            `#${t.id}` === q ||
+            t.artist.toLowerCase().includes(q) ||
+            t.fullTitle.toLowerCase().includes(q) ||
+            t.album.toLowerCase().includes(q) ||
+            String(t.year).includes(q)
           )
         : SONGS_DB.slice(0, 120);
 
-      listEl.innerHTML = filtered.map(s => {
-        const isBlocked = state.blockedTrackIds.has(s.id);
+      listEl.innerHTML = filtered.map(t => {
+        const blocked = state.blockedTrackIds.has(t.id);
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#090a0f] border ${isBlocked ? 'border-red-500/40 opacity-60' : 'border-[#272e47]'}">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#08090e] border ${blocked ? 'border-red-500/40 opacity-60' : 'border-[#262d47]'}">
             <div class="min-w-0">
               <div class="font-bold text-white truncate">
-                <span class="text-[#ff6b00] font-mono">#${s.id}</span> • ${escapeHtml(s.artist)} — ${escapeHtml(s.fullTitle)}
+                <span class="text-[#ff8a00] font-mono">#${t.id}</span> <span class="text-[10px] font-mono text-cyan-400">[idx:${t.origIdx}]</span> (${escapeHtml(t.artist)}) ${escapeHtml(t.fullTitle)}
               </div>
-              <div class="text-[11px] text-gray-400 truncate">
-                ${escapeHtml(s.album)} (${s.year}) • YouTube Index: <code>${s.ytIndex}</code>
-              </div>
+              <div class="text-[11px] text-gray-400">${escapeHtml(t.album)} • ${t.year}</div>
             </div>
-            <span class="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold ${isBlocked ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/15 text-emerald-300'}">
-              ${isBlocked ? 'Bloccata YT' : 'Attiva'}
-            </span>
+            <button type="button" data-toggle-block="${t.id}" class="btn-toggle-block shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${blocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/15 text-red-300'}">
+              ${blocked ? 'Riabilita' : 'Salta'}
+            </button>
           </div>
         `;
-      }).join('') + (!q ? `<div class="text-center text-gray-500 py-2">Digita nella barra sopra per cercare tra tutte le 1.024 tracce...</div>` : '');
+      }).join('') + (!q ? `<div class="text-center text-gray-500 py-2">Mostrate le prime 120 di ${SONGS_DB.length} tracce esatte. Usa la barra di ricerca per filtrare tutte le 1.024 tracce.</div>` : '');
+
+      document.querySelectorAll('.btn-toggle-block').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.currentTarget.dataset.toggleBlock);
+          if (state.blockedTrackIds.has(id)) state.blockedTrackIds.delete(id);
+          else state.blockedTrackIds.add(id);
+          renderDatabaseModal(document.getElementById('db-search-input').value);
+        });
+      });
     }
 
+    /* ==========================================================================
+       17. INIZIALIZZAZIONE DOM
+    ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       renderLogo();
-      renderSetup();
+      document.getElementById('header-track-count').textContent = `${SONGS_DB.length} Tracce Esatte`;
+      document.getElementById('db-modal-count').textContent = String(SONGS_DB.length);
 
-      // Mostra avviso se aperto localmente con file://
       if (window.location.protocol === 'file:') {
-        const banner = document.getElementById('local-file-banner');
-        if (banner) banner.classList.remove('hidden');
+        document.getElementById('local-file-banner').classList.remove('hidden');
       }
 
-      // Toggle SFX
       document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
         const active = SoundFX.toggle();
         document.getElementById('sfx-icon').textContent = active ? '🔊' : '🔇';
-        showToast(active ? 'Effetti sonori attivati' : 'Effetti sonori disattivati');
+        showToast(active ? 'Effetti sonori attivati' : 'Effetti sonori disattivati', 'info');
       });
 
-      // Reset partita
       document.getElementById('btn-reset-game').addEventListener('click', () => {
+        showToast('Tornato alla schermata iniziale', 'info');
         renderSetup();
-        showToast('Partita resettata al Setup iniziale.');
       });
 
-      // Modale Database 1.024 tracce
       const dbModal = document.getElementById('modal-database');
       document.getElementById('btn-open-db').addEventListener('click', () => {
         dbModal.classList.remove('hidden');
-        renderDatabaseModalList(document.getElementById('db-search-input').value);
+        renderDatabaseModal('');
       });
       document.getElementById('btn-close-db').addEventListener('click', () => dbModal.classList.add('hidden'));
-      document.getElementById('db-search-input').addEventListener('input', (e) => {
-        renderDatabaseModalList(e.target.value);
-      });
+      document.getElementById('db-search-input').addEventListener('input', (e) => renderDatabaseModal(e.target.value));
       document.getElementById('btn-unblock-all-tracks').addEventListener('click', () => {
         state.blockedTrackIds.clear();
-        renderDatabaseModalList(document.getElementById('db-search-input').value);
-        showToast('Tutte le tracce bloccate sono state riabilitate.', 'success');
+        renderDatabaseModal(document.getElementById('db-search-input').value);
+        showToast('Tutte le tracce sono state riabilitate.', 'success');
       });
 
-      // Modale Logo SVG
       const logoModal = document.getElementById('modal-logo');
-      document.getElementById('btn-logo-modal').addEventListener('click', () => {
-        logoModal.classList.remove('hidden');
-      });
+      document.getElementById('btn-logo-modal').addEventListener('click', () => logoModal.classList.remove('hidden'));
       document.getElementById('btn-close-logo').addEventListener('click', () => logoModal.classList.add('hidden'));
       document.querySelectorAll('.preset-logo-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -4188,21 +3938,22 @@
             localStorage.setItem('rbqi_custom_logo_svg', PRESET_LOGOS[key]);
             renderLogo();
             logoModal.classList.add('hidden');
-            showToast('Stemma aggiornato!', 'success');
           }
         });
       });
       document.getElementById('btn-save-custom-svg').addEventListener('click', () => {
-        const val = document.getElementById('custom-svg-input').value.trim();
-        if (!val.includes('<svg')) {
-          showToast('Incolla un tag <svg>...</svg> valido.', 'warning');
-          return;
+        const raw = document.getElementById('custom-svg-input').value.trim();
+        if (raw.includes('<svg')) {
+          localStorage.setItem('rbqi_custom_logo_svg', raw);
+          renderLogo();
+          logoModal.classList.add('hidden');
+          showToast('Logo SVG personalizzato salvato!', 'success');
+        } else {
+          showToast('Inserisci un tag <svg> valido.', 'warning');
         }
-        localStorage.setItem('rbqi_custom_logo_svg', val);
-        renderLogo();
-        logoModal.classList.add('hidden');
-        showToast('Logo SVG personalizzato salvato!', 'success');
       });
+
+      renderSetup();
     });
   </script>
 </body>
