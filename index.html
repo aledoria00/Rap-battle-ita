@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rap Battle Quiz Italia — 6 Round & YouTube Sync 1:1</title>
+  <title>Rap Battle Quiz Italia — Sync 1:1 CANZONI QUIZ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,220 +24,339 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.14), transparent 38%),
-                  radial-gradient(circle at 85% 5%, rgba(168, 85, 247, 0.16), transparent 40%),
-                  #090a0f;
-      color: #f3f4f6;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(239, 68, 68, 0.15), transparent 38%),
+        #0b0b10;
+      color: #f4f4f5;
       font-family: 'Inter', sans-serif;
       min-height: 100vh;
     }
-    @keyframes eqPulse {
-      0%, 100% { transform: scaleY(0.2); }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.22); }
       50% { transform: scaleY(1); }
     }
-    .eq-bar { transform-origin: bottom; animation: eqPulse 0.65s ease-in-out infinite; }
-    .eq-paused .eq-bar { animation-play-state: paused; transform: scaleY(0.2); }
-    .yt-hidden-frame {
-      position: absolute;
-      width: 240px;
-      height: 135px;
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.6s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.22);
+    }
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: vinylSpin 4s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+    /* Copertura anti-spoiler: iframe attivo ma fuori vista finché non si svela la risposta */
+    .yt-masked-stage {
+      position: fixed;
       left: -9999px;
       top: -9999px;
+      width: 320px;
+      height: 180px;
       opacity: 0.01;
       pointer-events: none;
     }
+    .yt-revealed-stage {
+      position: relative;
+      left: 0;
+      top: 0;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      opacity: 1;
+      pointer-events: auto;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
   </style>
 </head>
-<body class="pb-14">
+<body class="pb-16">
 
-  <!-- HEADER PERSISTENTE -->
-  <header class="sticky top-0 z-40 bg-[#090a0f]/95 backdrop-blur-md border-b border-zinc-800">
+  <!-- HEADER FISSO -->
+  <header class="sticky top-0 z-40 bg-[#0b0b10]/95 backdrop-blur-md border-b border-zinc-800/90">
     <div class="max-w-3xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-purple-600 flex items-center justify-center text-black font-black text-lg shrink-0 shadow-lg">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-red-600 flex items-center justify-center text-black font-black text-lg shrink-0 shadow-lg shadow-amber-500/20">
           🎤
         </div>
         <div class="min-w-0">
           <h1 class="font-display text-lg sm:text-2xl font-bold uppercase tracking-wide text-white truncate">
-            RAP BATTLE <span class="text-amber-400">QUIZ</span> <span class="text-purple-400">ITALIA</span>
+            RAP BATTLE <span class="text-amber-400">QUIZ</span> <span class="text-red-500">ITALIA</span>
           </h1>
           <div class="flex items-center gap-2 text-[11px] text-zinc-400">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-bold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-extrabold">
               <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-              YOUTUBE SYNC 1:1
+              SYNC 1:1 PLAYLIST
             </span>
-            <span id="db-badge-count">1.024 Tracce • 6 Round</span>
+            <span id="header-tracks-badge" class="truncate">0 tracce caricate</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-open-archive" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-purple-300 transition">
-          📀 Lista
+        <button id="btn-open-archive" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-amber-300 transition">
+          📀 Lista 1:1
         </button>
-        <button id="btn-home-setup" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-red-950/60 border border-zinc-700 text-xs font-bold text-red-400 transition" title="Torna alla configurazione">
-          ↺ Setup
+        <button id="btn-nav-setup" type="button" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-red-950/60 border border-zinc-700 text-xs font-bold text-red-400 transition">
+          ⚙️ Setup
         </button>
       </div>
     </div>
   </header>
 
-  <!-- DIAGNOSTICA ERRORI (VISIBILE SOLO IN CASO DI ECCEZIONE) -->
-  <div id="error-box" class="hidden max-w-3xl mx-auto px-3 sm:px-5 pt-4">
+  <!-- BANNER DIAGNOSTICO ERRORI -->
+  <div id="fatal-error-box" class="hidden max-w-3xl mx-auto px-3 sm:px-5 pt-4">
     <div class="bg-red-950/90 border border-red-500 rounded-2xl p-4 text-xs text-red-100">
-      <div class="font-black uppercase text-red-300 mb-1">⚠️ Avviso Diagnostico Script</div>
-      <div id="error-text" class="font-mono break-all"></div>
+      <div class="font-black uppercase text-red-300 mb-1">⚠️ Errore Applicazione</div>
+      <div id="fatal-error-msg" class="font-mono break-all"></div>
     </div>
   </div>
 
   <!-- CLASSIFICA RAPIDA IN PARTITA -->
-  <section id="scoreboard-section" class="hidden max-w-3xl mx-auto px-3 sm:px-5 pt-4">
+  <section id="hud-scoreboard" class="hidden max-w-3xl mx-auto px-3 sm:px-5 pt-4">
     <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3">
       <div class="flex items-center justify-between gap-2 mb-2">
         <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400">🏆 Classifica & Punti Rapidi</span>
-        <span id="hud-round-label" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+        <span id="hud-round-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
           ROUND 1 • TITOLO & ARTISTA
         </span>
       </div>
-      <div id="scoreboard-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div id="hud-players-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
     </div>
   </section>
 
-  <!-- CONTENITORE PRINCIPALE (GIÀ RENDERIZZATO NELL'HTML STATICO PER EVITARE SCHERMATE VUOTE) -->
+  <!-- CONTENITORE PRINCIPALE -->
   <main class="max-w-3xl mx-auto px-3 sm:px-5 pt-5">
 
-    <!-- SCHERMATA 1: SETUP INIZIALE (VISIBILE SUBITO ALL'APERTURA) -->
-    <section id="view-setup" class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
-      <div class="space-y-1.5">
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold uppercase">
-          Playlist Ufficiale PLSPt7M8qqLFY • Solo Audio
-        </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
-          Configura la Sfida Rap (6 Round)
-        </h2>
-        <p class="text-xs sm:text-sm text-zinc-400">
-          Scegli il Torneo Completo su tutti e 6 i round oppure avvia direttamente il round che preferisci.
-        </p>
-      </div>
+    <!-- ======================================================================
+         SCHERMATA 1: SETUP & ARCHIVIO CANZONI QUIZ (1:1 CON PLAYLIST)
+    ====================================================================== -->
+    <section id="view-setup" class="space-y-5">
 
-      <!-- Gestione Giocatori (2 - 8) -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">
-            Giocatori / Squadre (<span id="setup-player-count">2</span>/8)
+      <!-- CARD ARCHIVIO CANZONI QUIZ (1:1 CON PLAYLIST) -->
+      <div class="bg-zinc-900/95 border-2 border-amber-500/50 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-black uppercase">
+              Mappatura Esatta Riga N = Video N
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-1">
+              ARCHIVIO CANZONI QUIZ (1:1 CON PLAYLIST)
+            </h2>
+          </div>
+        </div>
+
+        <!-- Stato Caricamento File -->
+        <div id="archive-status-card" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-start gap-3">
+          <span id="archive-status-icon" class="text-xl shrink-0">⏳</span>
+          <div class="min-w-0 flex-1">
+            <div id="archive-status-title" class="text-xs sm:text-sm font-extrabold text-amber-300">
+              Verifica file CANZONI QUIZ.txt in corso...
+            </div>
+            <p id="archive-status-desc" class="text-xs text-zinc-400 mt-0.5">
+              Carica il tuo file <strong>CANZONI QUIZ</strong> dal telefono oppure incolla l'elenco: la riga 1 verrà associata al 1° video della playlist YouTube, la riga 2 al 2° video, fino all'ultima.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pulsanti Carica File .txt / Incolla Lista -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label for="input-file-canzoni" class="cursor-pointer flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-extrabold text-xs sm:text-sm uppercase shadow-lg shadow-amber-500/20 active:scale-[0.99] transition text-center">
+            📂 CARICA FILE CANZONI QUIZ (.txt)
           </label>
-          <button id="btn-add-player" type="button" class="px-3 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-xs font-bold transition">
-            + Aggiungi Giocatore
+          <input id="input-file-canzoni" type="file" accept=".txt,text/plain" class="hidden" />
+
+          <button id="btn-open-paste-modal" type="button" class="py-3.5 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-extrabold text-xs sm:text-sm uppercase transition">
+            📋 INCOLLA LISTA
           </button>
         </div>
 
-        <div id="setup-players-list" class="space-y-2">
-          <div class="flex items-center gap-2 player-row">
-            <span class="w-8 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs font-black text-amber-400">#1</span>
-            <input type="text" data-pid="1" value="Giocatore 1" placeholder="Nome giocatore 1" class="player-name-input flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none" />
+        <!-- Anteprima Prime 3 Righe Mappate -->
+        <div id="archive-preview-box" class="hidden bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-zinc-400">
+            <span>✅ Anteprima Associazione 1:1 (Riga File → Posizione YouTube)</span>
+            <button id="btn-clear-saved-tracks" type="button" class="text-red-400 hover:text-red-300 underline">
+              Svuota lista
+            </button>
           </div>
-          <div class="flex items-center gap-2 player-row">
-            <span class="w-8 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs font-black text-amber-400">#2</span>
-            <input type="text" data-pid="2" value="Giocatore 2" placeholder="Nome giocatore 2" class="player-name-input flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none" />
+          <div id="archive-preview-lines" class="space-y-1 text-xs font-mono text-zinc-300"></div>
+        </div>
+
+        <!-- ID Playlist YouTube + Ordine Riproduzione -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="input-playlist-id" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
+              🎬 ID Playlist YouTube
+            </label>
+            <input id="input-playlist-id" type="text" value="PLSPt7M8qqLFY" placeholder="Es. PLSPt7M8qqLFY" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono text-white font-bold outline-none" />
+          </div>
+
+          <div>
+            <label for="select-playback-order" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
+              🔀 Ordine Estrazione Tracce
+            </label>
+            <select id="select-playback-order" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
+              <option value="random" selected>Casuale (1 → N)</option>
+              <option value="sequential">In Ordine Sequenziale (1, 2, 3...)</option>
+            </select>
           </div>
         </div>
       </div>
 
-      <!-- Riepilogo Visivo dei 6 Round -->
-      <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
-          📋 Struttura dei 6 Round Ufficiali
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-zinc-300">
-          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800/80"><strong class="text-amber-300">R1 • Titolo & Artista:</strong> Classico da 00:00 (+2 PT)</div>
-          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800/80"><strong class="text-amber-300">R2 • Indovina l'Anno:</strong> Anno esatto o ±1 anno (+2 PT)</div>
-          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800/80"><strong class="text-amber-300">R3 • Indovina l'Album:</strong> Disco o Mixtape (+2 PT)</div>
-          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800/80"><strong class="text-amber-300">R4 • Chi Canta / Feat:</strong> Artista & Ospiti (+3 PT)</div>
-          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800/80"><strong class="text-purple-300">R5 • Flash 5 Secondi:</strong> Stop auto dopo 5s (+3 PT)</div>
-          <div class="p-2 rounded-xl bg-zinc-900 border border-zinc-800/80"><strong class="text-red-400">R6 • Final Battle x2:</strong> Sfida decisiva doppio punteggio (+4 PT)</div>
-        </div>
-      </div>
-
-      <!-- Impostazioni Modalità / Round, Brani per Round e Timer -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- CARD CONFIGURAZIONE GIOCATORI E 6 ROUND -->
+      <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
         <div>
-          <label for="select-start-round" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
-            🎯 Modalità / Round
-          </label>
-          <select id="select-start-round" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
-            <option value="all" selected>Torneo Completo (Tutti e 6 i Round)</option>
-            <option value="1">Solo Round 1 • Titolo & Artista</option>
-            <option value="2">Solo Round 2 • Indovina l'Anno</option>
-            <option value="3">Solo Round 3 • Indovina l'Album</option>
-            <option value="4">Solo Round 4 • Chi Canta / Feat</option>
-            <option value="5">Solo Round 5 • Flash 5 Secondi</option>
-            <option value="6">Solo Round 6 • Final Battle x2</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="select-songs-per-round" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
-            🎵 Brani per Round
-          </label>
-          <select id="select-songs-per-round" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
-            <option value="2">2 Brani per Round</option>
-            <option value="3" selected>3 Brani per Round</option>
-            <option value="5">5 Brani per Round</option>
-            <option value="8">8 Brani per Round</option>
-            <option value="10">10 Brani per Round</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="select-timer-sec" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
-            ⏱️ Timer Risposta
-          </label>
-          <select id="select-timer-sec" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
-            <option value="15">15 Secondi</option>
-            <option value="20">20 Secondi</option>
-            <option value="30" selected>30 Secondi</option>
-            <option value="45">45 Secondi</option>
-            <option value="60">60 Secondi</option>
-          </select>
-        </div>
-      </div>
-
-      <button id="btn-start-game" type="button" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-display text-xl font-bold uppercase tracking-wider shadow-lg shadow-amber-500/20 active:scale-[0.99] transition">
-        🔥 AVVIA PARTITA
-      </button>
-    </section>
-
-    <!-- SCHERMATA 2: ARENA DI GIOCO -->
-    <section id="view-game" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-      <!-- Selettore Rapido Round in Partita -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-        <button type="button" data-jump-round="1" class="btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition">R1 Titolo</button>
-        <button type="button" data-jump-round="2" class="btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition">R2 Anno</button>
-        <button type="button" data-jump-round="3" class="btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition">R3 Album</button>
-        <button type="button" data-jump-round="4" class="btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition">R4 Feat/Crew</button>
-        <button type="button" data-jump-round="5" class="btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition">R5 Flash 5s</button>
-        <button type="button" data-jump-round="6" class="btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition">R6 Finale x2</button>
-      </div>
-
-      <!-- Barra Superiore Round -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3.5">
-        <div>
-          <div id="game-round-subtitle" class="text-[11px] font-black uppercase tracking-wider text-amber-400">
-            ROUND 1 DI 6 • TITOLO & ARTISTA
-          </div>
-          <h2 id="game-round-title" class="font-display text-xl sm:text-2xl font-bold uppercase text-white">
-            Brano 1 di 3 • Vale +2 Punti
+          <h2 class="font-display text-xl sm:text-2xl font-bold uppercase text-white">
+            Impostazioni Partita & 6 Round
           </h2>
-          <p id="game-round-mission" class="text-xs text-zinc-400 mt-0.5">
-            Indovina il titolo esatto della traccia e l'artista principale.
+          <p class="text-xs text-zinc-400 mt-0.5">
+            Configura i giocatori/squadre e scegli se giocare tutti e 6 i round in torneo o un round singolo.
           </p>
         </div>
+
+        <!-- Giocatori -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">
+              Giocatori / Squadre (<span id="setup-player-count">2</span>/8)
+            </label>
+            <button id="btn-add-player" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition">
+              + Aggiungi Giocatore
+            </button>
+          </div>
+
+          <div id="setup-players-container" class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs font-black text-amber-400">#1</span>
+              <input type="text" data-pid="1" value="Giocatore 1" class="player-name-input flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs font-black text-amber-400">#2</span>
+              <input type="text" data-pid="2" value="Giocatore 2" class="player-name-input flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Griglia Informativa dei 6 Round -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <span class="font-black text-amber-400">ROUND 1 • Titolo & Artista (+2 PT)</span>
+            <p class="text-zinc-400 mt-0.5">Ascolto classico da 00:00: indovina brano e artista.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <span class="font-black text-amber-400">ROUND 2 • Indovina l'Anno (+2 PT)</span>
+            <p class="text-zinc-400 mt-0.5">Focus sull'anno di uscita o decennio della traccia.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <span class="font-black text-amber-400">ROUND 3 • Album / Progetto (+2 PT)</span>
+            <p class="text-zinc-400 mt-0.5">Indovina disco ufficiale, mixtape o EP.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <span class="font-black text-amber-400">ROUND 4 • Chi Canta / Feat & Crew (+3 PT)</span>
+            <p class="text-zinc-400 mt-0.5">Identifica artista principale, featuring o collettivo.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <span class="font-black text-red-400">ROUND 5 • Flash 5 Secondi (+3 PT)</span>
+            <p class="text-zinc-400 mt-0.5">Pausa automatica dopo 5s per sfide di riflessi.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
+            <span class="font-black text-red-400">ROUND 6 • Final Battle x2 (+4 PT)</span>
+            <p class="text-zinc-400 mt-0.5">Manche decisiva a punteggio raddoppiato.</p>
+          </div>
+        </div>
+
+        <!-- Selettori Modalità Round, Numero Brani, Timer -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="select-round-mode" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
+              🎯 Modalità / Round
+            </label>
+            <select id="select-round-mode" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
+              <option value="all" selected>Torneo Completo (Tutti e 6 i Round)</option>
+              <option value="1">Solo Round 1 • Titolo & Artista</option>
+              <option value="2">Solo Round 2 • Indovina l'Anno</option>
+              <option value="3">Solo Round 3 • Album / Progetto</option>
+              <option value="4">Solo Round 4 • Chi Canta / Feat & Crew</option>
+              <option value="5">Solo Round 5 • Flash 5 Secondi</option>
+              <option value="6">Solo Round 6 • Final Battle x2</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="select-songs-per-round" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
+              🎵 Brani per Round
+            </label>
+            <select id="select-songs-per-round" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
+              <option value="2">2 Brani per Round</option>
+              <option value="3" selected>3 Brani per Round</option>
+              <option value="5">5 Brani per Round</option>
+              <option value="8">8 Brani per Round</option>
+              <option value="10">10 Brani per Round</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="select-timer-seconds" class="block text-[11px] font-extrabold uppercase text-zinc-400 mb-1">
+              ⏱️ Timer Risposta
+            </label>
+            <select id="select-timer-seconds" class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-bold outline-none">
+              <option value="15">15 Secondi</option>
+              <option value="20">20 Secondi</option>
+              <option value="30" selected>30 Secondi</option>
+              <option value="45">45 Secondi</option>
+              <option value="60">60 Secondi</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-start-game" type="button" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 hover:from-amber-400 hover:to-red-500 text-black font-display text-xl font-bold uppercase tracking-wider shadow-xl shadow-red-600/20 active:scale-[0.99] transition">
+          🔥 AVVIA SFIDA RAP (SYNC 1:1)
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCHERMATA 2: ARENA DI GIOCO
+    ====================================================================== -->
+    <section id="view-game" class="hidden bg-zinc-900/95 border border-zinc-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
+
+      <!-- Tab Rapidi dei 6 Round -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button type="button" data-jump-round="1" class="btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border transition">R1 Titolo</button>
+        <button type="button" data-jump-round="2" class="btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border transition">R2 Anno</button>
+        <button type="button" data-jump-round="3" class="btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border transition">R3 Album</button>
+        <button type="button" data-jump-round="4" class="btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border transition">R4 Feat/Crew</button>
+        <button type="button" data-jump-round="5" class="btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border transition">R5 Flash 5s</button>
+        <button type="button" data-jump-round="6" class="btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border transition">R6 Finale x2</button>
+      </div>
+
+      <!-- Intestazione Round e Timer -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3.5">
+        <div>
+          <div id="game-round-kicker" class="text-[11px] font-black uppercase tracking-wider text-amber-400">
+            ROUND 1 DI 6 • TITOLO & ARTISTA
+          </div>
+          <h2 id="game-round-heading" class="font-display text-xl sm:text-2xl font-bold uppercase text-white">
+            Brano 1 di 3 • Vale +2 PT
+          </h2>
+          <p id="game-round-instruction" class="text-xs text-zinc-400 mt-0.5">
+            Ascolta la base da 00:00 e indovina titolo e artista.
+          </p>
+        </div>
+
         <div class="flex items-center gap-2">
-          <span id="game-flash-badge" class="hidden px-2.5 py-1 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-extrabold">
+          <span id="badge-flash-5s" class="hidden px-2.5 py-1 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-extrabold">
             ⚡ FLASH 5s
           </span>
-          <div class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-base font-black text-amber-400">
-            ⏱️ <span id="game-timer-display">30</span>s
+          <div class="px-3.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-base font-black text-amber-400">
+            ⏱️ <span id="game-timer-text">30</span>s
           </div>
         </div>
       </div>
@@ -247,117 +366,140 @@
         <div id="game-timer-bar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 transition-all duration-300" style="width: 100%"></div>
       </div>
 
-      <!-- PLAYER AUDIO ANTI-SPOILER 100% YOUTUBE -->
-      <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3">
-        <!-- Iframe YouTube fuori schermo per copertura totale anti-spoiler -->
-        <div class="yt-hidden-frame" aria-hidden="true">
-          <div id="yt-iframe-host"></div>
+      <!-- PLAYER YOUTUBE ANTI-SPOILER CON SINCRONIZZAZIONE 1:1 -->
+      <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3.5">
+
+        <!-- Stage Iframe YouTube (mascherato finché non si clicca 'Mostra Video YouTube') -->
+        <div id="yt-player-wrapper" class="yt-masked-stage">
+          <div id="yt-player-mount"></div>
         </div>
 
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div id="audio-eq" class="eq-paused flex items-end gap-1 h-6 shrink-0">
-              <span class="eq-bar w-1.5 h-full bg-amber-400 rounded-full" style="animation-delay: 0s"></span>
-              <span class="eq-bar w-1.5 h-full bg-purple-500 rounded-full" style="animation-delay: 0.15s"></span>
-              <span class="eq-bar w-1.5 h-full bg-red-500 rounded-full" style="animation-delay: 0.3s"></span>
-              <span class="eq-bar w-1.5 h-full bg-amber-400 rounded-full" style="animation-delay: 0.1s"></span>
+            <!-- Vinile rotante anti-spoiler -->
+            <div id="vinyl-disc" class="vinyl-spinning vinyl-paused w-12 h-12 rounded-full bg-gradient-to-tr from-zinc-900 via-zinc-800 to-amber-500/30 border-2 border-amber-500/60 flex items-center justify-center shrink-0 shadow-inner">
+              <div class="w-4 h-4 rounded-full bg-amber-400 border-2 border-black"></div>
             </div>
+
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-black uppercase text-white">🔒 AUDIO PROTETTO</span>
-                <span id="yt-sync-pill" class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-cyan-300">
-                  Traccia #1 • Idx 0
+                <span id="live-sync-pill" class="text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-300">
+                  Traccia Playlist #1 / 0
                 </span>
+                <div id="eq-bars-box" class="eq-paused flex items-end gap-1 h-4">
+                  <span class="eq-bar w-1 h-full bg-amber-400 rounded-full" style="animation-delay: 0s"></span>
+                  <span class="eq-bar w-1 h-full bg-orange-500 rounded-full" style="animation-delay: 0.15s"></span>
+                  <span class="eq-bar w-1 h-full bg-red-500 rounded-full" style="animation-delay: 0.3s"></span>
+                  <span class="eq-bar w-1 h-full bg-amber-400 rounded-full" style="animation-delay: 0.1s"></span>
+                </div>
               </div>
-              <p id="yt-status-msg" class="text-xs text-zinc-400 truncate mt-0.5">
-                Pronto per sincronizzare la traccia...
+              <p id="yt-live-status" class="text-xs text-zinc-400 truncate mt-1">
+                In attesa di avviare la traccia...
               </p>
             </div>
           </div>
 
-          <span id="yt-clock-display" class="font-mono text-xs font-bold text-amber-400 bg-zinc-900 px-2.5 py-1.5 rounded-xl border border-zinc-800 shrink-0">
+          <span id="yt-time-readout" class="font-mono text-xs font-bold text-amber-400 bg-zinc-900 px-2.5 py-1.5 rounded-xl border border-zinc-800 shrink-0">
             00:00
           </span>
         </div>
 
-        <!-- Controlli Audio & Sync 1:1 -->
+        <!-- Pulsanti Controllo Audio & Riallineamento 1:1 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btn-yt-playpause" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs uppercase transition">
+            <button id="btn-audio-toggle" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs uppercase transition">
               ⏯ Play / Pausa
             </button>
-            <button id="btn-yt-restart" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs transition">
+            <button id="btn-audio-restart" type="button" class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs transition">
               ⏮ Da 00:00
             </button>
-            <button id="btn-force-sync" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-extrabold text-xs uppercase transition">
-              🎯 FORZA SYNC TRACCIA
+            <button id="btn-replay-5s" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 font-extrabold text-xs uppercase transition">
+              ⚡ Riascolta 5s
+            </button>
+            <button id="btn-realign-track" type="button" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-extrabold text-xs uppercase transition">
+              🎯 Riallinea #1
             </button>
           </div>
 
-          <div class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5">
+          <div class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2">
             <span class="text-xs">🔊</span>
-            <input id="volume-slider" type="range" min="0" max="100" value="85" class="w-20 accent-amber-500 cursor-pointer" />
-            <span id="volume-label" class="text-[11px] font-mono text-zinc-300 w-8 text-right">85%</span>
+            <input id="input-volume" type="range" min="0" max="100" value="85" class="w-20 accent-amber-500 cursor-pointer" />
+            <span id="label-volume" class="text-[11px] font-mono text-zinc-300 w-8 text-right">85%</span>
           </div>
         </div>
 
-        <!-- Avviso Errore / Traccia Bloccata YouTube -->
-        <div id="yt-blocked-alert" class="hidden bg-red-950/80 border border-red-500/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- Avviso Video Bloccato / Errore Embed -->
+        <div id="yt-error-banner" class="hidden bg-red-950/85 border border-red-500/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="text-xs text-red-200">
-            <div class="font-extrabold text-red-300">⚠️ Traccia YouTube non riproducibile</div>
-            <div id="yt-blocked-reason" class="text-[11px] text-red-200/90">Video bloccato o non disponibile per l'embed.</div>
+            <div class="font-extrabold text-red-300">⚠️ Video YouTube non riproducibile</div>
+            <div id="yt-error-detail" class="text-[11px] text-red-200/90">Questa traccia della playlist ha l'embed disabilitato o non è disponibile.</div>
           </div>
-          <button id="btn-skip-blocked" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-black font-black text-xs uppercase">
-            SALTA TRACCIA BLOCCATA →
+          <button id="btn-skip-unavailable" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-black font-black text-xs uppercase">
+            ⏭️ Prossima Traccia
           </button>
         </div>
       </div>
 
-      <!-- Indizio Rapido -->
-      <div id="hint-container" class="hidden bg-purple-950/40 border border-purple-500/40 rounded-2xl p-3.5">
-        <div class="text-[11px] font-black uppercase text-purple-300">💡 Indizio Mirato del Round</div>
-        <div id="hint-text" class="text-sm font-bold text-white mt-0.5"></div>
+      <!-- Indizio -->
+      <div id="box-hint" class="hidden bg-amber-950/35 border border-amber-500/40 rounded-2xl p-3.5">
+        <div class="text-[11px] font-black uppercase text-amber-300">💡 Indizio sul Brano</div>
+        <div id="text-hint" class="text-xs sm:text-sm font-bold text-white mt-0.5"></div>
       </div>
 
-      <!-- Pulsanti Azione Risposta -->
+      <!-- Azioni Indizio / Rivela Risposta -->
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-show-hint" type="button" class="py-3 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-purple-300 font-extrabold text-xs sm:text-sm uppercase transition">
-          💡 Mostra Indizio
+        <button id="btn-hint" type="button" class="py-3.5 px-4 rounded-2xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-extrabold text-xs sm:text-sm uppercase transition">
+          💡 Indizio
         </button>
-        <button id="btn-reveal-answer" type="button" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm uppercase shadow-lg transition">
+        <button id="btn-reveal" type="button" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm uppercase shadow-lg shadow-red-600/20 transition">
           👁️ Rivela Risposta
         </button>
       </div>
 
-      <!-- Box Soluzione Rivelata -->
-      <div id="answer-box" class="hidden bg-emerald-950/50 border border-emerald-500/50 rounded-2xl p-4 space-y-1.5">
-        <div class="text-[11px] font-black uppercase text-emerald-400" id="answer-meta-badge">✅ Soluzione Ufficiale</div>
-        <div id="answer-focus-banner" class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black uppercase"></div>
-        <div id="answer-title" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight"></div>
-        <div id="answer-artist" class="text-sm sm:text-base font-extrabold text-amber-400"></div>
-        <div id="answer-extra" class="text-xs text-zinc-300"></div>
+      <!-- SCHEDA RISPOSTA UFFICIALE (1:1 CON RIGA DI CANZONI QUIZ) -->
+      <div id="box-answer" class="hidden bg-emerald-950/45 border-2 border-emerald-500/50 rounded-2xl p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="answer-line-badge" class="text-[11px] font-mono font-black uppercase px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            ✅ RIGA #1 DI CANZONI QUIZ
+          </span>
+          <button id="btn-toggle-video" type="button" class="px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-amber-300 transition">
+            📺 Mostra Video YouTube
+          </button>
+        </div>
+
+        <div id="answer-round-focus" class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black uppercase"></div>
+
+        <!-- Riga esatta originale dal file CANZONI QUIZ -->
+        <div class="p-3 rounded-xl bg-zinc-950/90 border border-zinc-800">
+          <div class="text-[10px] font-bold uppercase text-zinc-400">Riga esatta nel file CANZONI QUIZ:</div>
+          <div id="answer-raw-line" class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5 leading-snug"></div>
+        </div>
+
+        <div id="answer-parsed-details" class="text-xs text-zinc-300"></div>
       </div>
 
       <!-- Assegnazione Punti Rapida -->
       <div class="space-y-2">
         <div class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">
-          🏅 Assegna Punti al Giocatore che ha indovinato (<span id="points-worth-label">+2 PT</span>):
+          🏅 Assegna Punti (<span id="label-round-points">+2 PT</span>) a chi ha indovinato:
         </div>
-        <div id="award-players-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="award-buttons-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
 
-      <!-- Navigazione Brano Successivo / Fine Round -->
+      <!-- Navigazione Brani -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
-        <button id="btn-skip-song" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 uppercase">
-          ⏭ Salta Brano
+        <button id="btn-next-track-skip" type="button" class="px-4 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 uppercase">
+          ⏭️ Prossima Traccia
         </button>
-        <button id="btn-next-song" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase shadow-md">
-          PROSSIMO BRANO →
+        <button id="btn-next-turn" type="button" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase shadow-md">
+          AVANTI / PROSSIMO BRANO →
         </button>
       </div>
     </section>
 
-    <!-- SCHERMATA 3: PODIO FINALE -->
+    <!-- ======================================================================
+         SCHERMATA 3: PODIO FINALE
+    ====================================================================== -->
     <section id="view-podium" class="hidden bg-zinc-900/95 border-2 border-amber-500 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
       <div class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500 text-amber-300 text-xs font-black uppercase">
         🏆 CLASSIFICA FINALE TORNEO
@@ -365,1223 +507,293 @@
       <div class="space-y-1">
         <div class="text-5xl">👑</div>
         <h2 id="podium-winner-name" class="font-display text-3xl sm:text-5xl font-bold uppercase text-white">Vincitore</h2>
-        <div id="podium-winner-score" class="font-display text-2xl font-bold text-amber-400">0 PUNTI</div>
+        <div id="podium-winner-points" class="font-display text-2xl font-bold text-amber-400">0 PUNTI</div>
       </div>
-      <div id="podium-ranking-list" class="space-y-2 text-left"></div>
-      <button id="btn-restart-tournament" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-display text-lg font-bold uppercase">
+      <div id="podium-standings" class="space-y-2 text-left"></div>
+      <button id="btn-new-match" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-red-600 text-black font-display text-lg font-bold uppercase">
         🔄 NUOVA PARTITA
       </button>
     </section>
 
   </main>
 
-  <!-- MODALE ARCHIVIO 1.024 TRACCE -->
+  <!-- ========================================================================
+       MODALE 1: INCOLLA LISTA CANZONI QUIZ
+  ======================================================================== -->
+  <div id="modal-paste" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-lg font-bold uppercase text-white">📋 Incolla Lista CANZONI QUIZ</h3>
+          <p class="text-[11px] text-zinc-400">1 canzone per riga, nello stesso identico ordine della playlist YouTube.</p>
+        </div>
+        <button id="btn-close-paste" type="button" class="w-9 h-9 rounded-xl bg-zinc-800 text-zinc-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <textarea id="textarea-paste-tracks" rows="10" placeholder="1. Applausi Per Fibra - Fabri Fibra&#10;2. Le Donne - Fabri Fibra&#10;3. Bugiardo - Fabri Fibra&#10;..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-2xl p-3 text-xs font-mono text-white outline-none"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btn-cancel-paste" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold uppercase">
+            Annulla
+          </button>
+          <button id="btn-save-paste" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black uppercase">
+            ✅ Salva Lista 1:1
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODALE 2: ISPEZIONA LISTA 1:1 CARICATA
+  ======================================================================== -->
   <div id="modal-archive" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-display text-lg font-bold uppercase text-white">📀 Archivio Canonico 1.024 Tracce (PLSPt7M8qqLFY)</h3>
-          <p class="text-[11px] text-zinc-400">Ordine esatto 1..1024 corrispondente agli indici YouTube 0..1023</p>
+          <h3 class="font-display text-lg font-bold uppercase text-white">📀 Mappatura 1:1 CANZONI QUIZ ↔ YouTube</h3>
+          <p class="text-[11px] text-zinc-400">Riga #N corrisponde all'indice playlist YouTube (N - 1)</p>
         </div>
         <button id="btn-close-archive" type="button" class="w-9 h-9 rounded-xl bg-zinc-800 text-zinc-300 hover:text-white font-bold">✕</button>
       </div>
       <div class="p-3 border-b border-zinc-800">
-        <input id="archive-search" type="text" placeholder="Cerca numero (#1..#1024), artista, titolo, album o anno..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none" />
+        <input id="input-archive-search" type="text" placeholder="Cerca numero (#1, #50...), titolo o artista..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none" />
       </div>
-      <div id="archive-list" class="p-3 overflow-y-auto space-y-1.5 flex-1 text-xs"></div>
+      <div id="archive-modal-list" class="p-3 overflow-y-auto space-y-1.5 flex-1 text-xs"></div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICHE -->
-  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
-
-  <!-- ARCHIVIO CANONICO INTEGRALE 1.024 TRACCE (1..1024 = INDEX 0..1023) -->
-  <script id="tracks-db" type="text/plain">
-1. Applausi Per Fibra - Fabri Fibra [Tradimento, 2006]
-2. Le Donne - Fabri Fibra [Controcultura, 2010]
-3. Bugiardo - Fabri Fibra [Bugiardo, 2007]
-4. La Soluzione - Fabri Fibra [Bugiardo, 2007]
-5. In Italia (Feat. Gianna Nannini) - Fabri Fibra [Bugiardo, 2007]
-6. Tranne Te - Fabri Fibra [Controcultura, 2010]
-7. Vip In Trip - Fabri Fibra [Controcultura, 2010]
-8. Pronti, Partenza, Via! - Fabri Fibra [Guerra E Pace, 2013]
-9. Panico (Feat. Neffa) - Fabri Fibra [Guerra E Pace, 2013]
-10. Il Rap Nel Mio Paese - Fabri Fibra [Squallor, 2015]
-11. Fenomeno - Fabri Fibra [Fenomeno, 2017]
-12. Pamplona (Feat. Thegiornalisti) - Fabri Fibra [Fenomeno, 2017]
-13. Stavo Pensando A Te - Fabri Fibra [Fenomeno, 2017]
-14. Propaganda (Feat. Colapesce & Dimartino) - Fabri Fibra [Caos, 2022]
-15. Stelle (Feat. Maurizio Carucci) - Fabri Fibra [Caos, 2022]
-16. Caos (Feat. Lazza & Madame) - Fabri Fibra [Caos, 2022]
-17. Che Gusto C'è (Feat. Tredici Pietro) - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-18. L'Avvelenata - Fabri Fibra [Singolo, 2025]
-19. Milano Baby (Feat. Joan Thiele) - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-20. Vivo - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-21. Russian Roulette (Feat. Ernia, Lazza & Tony Boy) - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-22. Karma Ok - Fabri Fibra [Singolo, 2024]
-23. In Italia 2024 (Feat. Emma & Baby Gang) - Fabri Fibra [Singolo, 2024]
-24. Nessuno - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-25. Tutto Andrà Bene (Feat. Neffa) - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-26. Sbang - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-27. Figlio Di - Fabri Fibra [Mentre Los Angeles Brucia, 2025]
-28. Come La Deejay - Fabri Fibra [Chi Vuole Essere Fabri Fibra?, 2009]
-29. Speak English - Fabri Fibra [Chi Vuole Essere Fabri Fibra?, 2009]
-30. Su Le Mani - Fabri Fibra [Tradimento, 2006]
-31. Mal Di Stomaco - Fabri Fibra [Tradimento, 2006]
-32. Idee Stupide (Feat. Diego Mancino) - Fabri Fibra [Tradimento, 2006]
-33. Ogni Donna - Fabri Fibra [Tradimento, 2006]
-34. Vaffanculo Scemo - Fabri Fibra [Tradimento, 2006]
-35. Un'Altra Chance (Feat. Alborosie) - Fabri Fibra [Bugiardo, 2007]
-36. Non Fare La Puttana - Fabri Fibra [Bugiardo, 2007]
-37. Questo È Il Nuovo Singolo - Fabri Fibra [Bugiardo, 2007]
-38. Andiamo A Sanremo - Fabri Fibra [Bugiardo, 2007]
-39. Qualcuno Normale - Fabri Fibra [Controcultura, 2010]
-40. Troppo Famoso (Feat. Entics) - Fabri Fibra [Controcultura, 2010]
-41. In Alto (Feat. Simona Boo) - Fabri Fibra [Controcultura, 2010]
-42. Bisogna Scrivere - Fabri Fibra [Controcultura, 2010]
-43. Soli - Fabri Fibra [Guerra E Pace, 2013]
-44. Ring Ring - Fabri Fibra [Guerra E Pace, 2013]
-45. Bisogna Scrivere - Fabri Fibra [Guerra E Pace, 2013]
-46. Guerra E Pace - Fabri Fibra [Guerra E Pace, 2013]
-47. Alieno - Fabri Fibra [Squallor, 2015]
-48. Playboy (Feat. Marracash) - Fabri Fibra [Squallor, 2015]
-49. Come Vasco - Fabri Fibra [Squallor, 2015]
-50. Amnesia - Fabri Fibra [Squallor, 2015]
-51. E Tu Ci Convivi (Feat. Guè Pequeno) - Fabri Fibra [Squallor, 2015]
-52. Troi* - Fabri Fibra [Squallor, 2015]
-53. Cosa Avevi Capito? - Fabri Fibra [Squallor, 2015]
-54. Le Vacanze - Fabri Fibra [Fenomeno, 2017]
-55. Red Carpet - Fabri Fibra [Fenomeno, 2017]
-56. Equilibrio - Fabri Fibra [Fenomeno, 2017]
-57. Nessun Aiuto - Fabri Fibra [Fenomeno, 2017]
-58. Dipinto Di Blu (Feat. Laioung) - Fabri Fibra [Fenomeno, 2017]
-59. Intro - Fabri Fibra [Caos, 2022]
-60. Goodfellas (Feat. Rose Villain) - Fabri Fibra [Caos, 2022]
-61. Brutto Figlio Di - Fabri Fibra [Caos, 2022]
-62. Sulla Giostra (Feat. Neffa) - Fabri Fibra [Caos, 2022]
-63. Cocaine (Feat. Guè & Salmo) - Fabri Fibra [Caos, 2022]
-64. Fumo Erba - Fabri Fibra [Caos, 2022]
-65. Demo N.1 - Fabri Fibra [Caos, 2022]
-66. La Pula Bussò - Fabri Fibra [Mr. Simpatia, 2004]
-67. Non Crollo - Fabri Fibra [Mr. Simpatia, 2004]
-68. Io Non Ti Invidio - Fabri Fibra [Mr. Simpatia, 2004]
-69. Rap In Vena - Fabri Fibra [Mr. Simpatia, 2004]
-70. Venerdì 17 - Fabri Fibra [Mr. Simpatia, 2004]
-71. Solo Una Botta - Fabri Fibra [Mr. Simpatia, 2004]
-72. Mr. Simpatia - Fabri Fibra [Mr. Simpatia, 2004]
-73. Gonfiate La Barca - Fabri Fibra [Mr. Simpatia, 2004]
-74. Andale - Fabri Fibra [Mr. Simpatia, 2004]
-75. Faccio La Mia Cosa - Fabri Fibra [Mr. Simpatia, 2004]
-76. Non Fare La Puttana - Fabri Fibra [Mr. Simpatia, 2004]
-77. Bonus Track - Fabri Fibra [Mr. Simpatia, 2004]
-78. Turbe Giovanili - Fabri Fibra [Turbe Giovanili, 2002]
-79. Dalla A Alla Z - Fabri Fibra [Turbe Giovanili, 2002]
-80. Ma Che Persona - Fabri Fibra [Turbe Giovanili, 2002]
-81. Luna Piena - Fabri Fibra [Turbe Giovanili, 2002]
-82. Scemi - Fabri Fibra [Turbe Giovanili, 2002]
-83. Fuori Norma - Fabri Fibra [Turbe Giovanili, 2002]
-84. Dove Fuggi - Fabri Fibra [Turbe Giovanili, 2002]
-85. Mi Stai Uccidendo - Fabri Fibra [Turbe Giovanili, 2002]
-86. Chi C'è - Fabri Fibra [Turbe Giovanili, 2002]
-87. Se Non Dai Il Meglio - Fabri Fibra [Turbe Giovanili, 2002]
-88. Invidia - Fabri Fibra [Turbe Giovanili, 2002]
-89. Di Noi - Fabri Fibra [Turbe Giovanili, 2002]
-90. Come Te - Fabri Fibra [Turbe Giovanili, 2002]
-91. Per Me - Fabri Fibra [Turbe Giovanili, 2002]
-92. Cui Prodest - Fabri Fibra [Turbe Giovanili, 2002]
-93. Felice Per Me - Fabri Fibra [Turbe Giovanili, 2002]
-94. 64 Bars - Fabri Fibra [Red Bull 64 Bars, 2021]
-95. Badabum Cha Cha - Marracash [Marracash, 2008]
-96. Estate In Città - Marracash [Marracash, 2008]
-97. Non Confondermi - Marracash [Marracash, 2008]
-98. Tutto Questo - Marracash [Marracash, 2008]
-99. Fino A Qui Tutto Bene - Marracash [Fino A Qui Tutto Bene, 2010]
-100. Rivincita (Feat. Giusy Ferreri) - Marracash [Fino A Qui Tutto Bene, 2010]
-101. Stupido - Marracash [Fino A Qui Tutto Bene, 2010]
-102. Parole Chiave - Marracash [Fino A Qui Tutto Bene, 2010]
-103. King Del Rap - Marracash [King Del Rap, 2011]
-104. Didinò - Marracash [King Del Rap, 2011]
-105. S.E.N.I.C.A.R. (Feat. Guè Pequeno) - Marracash [King Del Rap, 2011]
-106. Giusto Un Giro (Feat. Emis Killa) - Marracash [King Del Rap, 2011]
-107. Status - Marracash [Status, 2015]
-108. In Radio - Marracash [Status, 2015]
-109. Nella Macchina (Feat. Neffa) - Marracash [Status, 2015]
-110. Vita Da Star (Feat. Fabri Fibra) - Marracash [Status, 2015]
-111. Senza Un Posto Nel Mondo (Feat. Tiziano Ferro) - Marracash [Status, 2015]
-112. Vendetta - Marracash [Status, 2015]
-113. 20 Anni (Peso) - Marracash [Status, 2015]
-114. A Volte Esagero (Feat. Salmo & Coez) - Marracash [Status, 2015]
-115. Catatonica - Marracash [Status, 2015]
-116. Di Nascosto (Feat. Guè Pequeno) - Marracash [Status, 2015]
-117. Il Nostro Tempo - Marracash [Status, 2015]
-118. Bruce Willis - Marracash [Status, 2015]
-119. Sushi & Cocaina (Feat. Luchè) - Marracash [Status, 2015]
-120. Crack - Marracash [Status, 2015]
-121. Nulla Accade (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-122. Salvador Dalì (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-123. Insta Lova (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-124. Scooteroni (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-125. Purdi (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-126. Cashmere (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-127. Cosa Avevi Capito? (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-128. Money (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-129. Senza Dio (Feat. Guè Pequeno) - Marracash [Santeria, 2016]
-130. Bravi A Cadere - I Polmoni - Marracash [Persona, 2019]
-131. Crudelia - I Nervi - Marracash [Persona, 2019]
-132. Quelli Che Non Pensano - Il Cervello (Feat. Coez) - Marracash [Persona, 2019]
-133. Supreme - L'Ego (Feat. Tha Supreme & Sfera Ebbasta) - Marracash [Persona, 2019]
-134. G.O.A.T - Il Cuore - Marracash [Persona, 2019]
-135. Madame - L'Anima (Feat. Madame) - Marracash [Persona, 2019]
-136. Tutto Questo Niente - Gli Occhi - Marracash [Persona, 2019]
-137. Sport - I Muscoli (Feat. Luchè) - Marracash [Persona, 2019]
-138. Body Parts - I Denti - Marracash [Persona, 2019]
-139. Qualcosa In Cui Credere - Lo Scheletro (Feat. Guè Pequeno) - Marracash [Persona, 2019]
-140. Appartengo - Il Sangue (Feat. Massimo Pericolo) - Marracash [Persona, 2019]
-141. Poco Di Buono - Il Fegato - Marracash [Persona, 2019]
-142. Da Buttarelle - Il Cazzo - Marracash [Persona, 2019]
-143. Greto - La Pelle (Feat. Cosmo) - Marracash [Persona, 2019]
-144. Neon - Le Ali (Feat. Elisa) - Marracash [Persona, 2019]
-145. Crazy Love - Marracash [Noi, Loro, Gli Altri, 2021]
-146. Laurea Ad Honorem (Feat. Calcutta) - Marracash [Noi, Loro, Gli Altri, 2021]
-147. Pagliaccio - Marracash [Noi, Loro, Gli Altri, 2021]
-148. Io - Marracash [Noi, Loro, Gli Altri, 2021]
-149. Love (Feat. Guè) - Marracash [Noi, Loro, Gli Altri, 2021]
-150. Dubbi - Marracash [Noi, Loro, Gli Altri, 2021]
-151. Nemesi (Feat. Blanco) - Marracash [Noi, Loro, Gli Altri, 2021]
-152. Cosplayer - Marracash [Noi, Loro, Gli Altri, 2021]
-153. Noi - Marracash [Noi, Loro, Gli Altri, 2021]
-154. Loro - Marracash [Noi, Loro, Gli Altri, 2021]
-155. Gli Altri (Giorni Stupidi) - Marracash [Noi, Loro, Gli Altri, 2021]
-156. Cliffhanger - Marracash [Noi, Loro, Gli Altri, 2021]
-157. Importante - Marracash [Noi, Loro, Gli Altri Deluxe, 2022]
-158. Vittima - Marracash [È Finita La Pace, 2024]
-159. Gli Sbandati Hanno Perso - Marracash [È Finita La Pace, 2024]
-160. Power Slap - Marracash [È Finita La Pace, 2024]
-161. Crash - Marracash [È Finita La Pace, 2024]
-162. Lei - Marracash [È Finita La Pace, 2024]
-163. È Finita La Pace - Marracash [È Finita La Pace, 2024]
-164. Detto Fatto - Marracash [È Finita La Pace, 2024]
-165. Troi* - Marracash [È Finita La Pace, 2024]
-166. Pentothal - Marracash [È Finita La Pace, 2024]
-167. Mi Sono Innamorato Di Un AI - Marracash [È Finita La Pace, 2024]
-168. Factotum - Marracash [È Finita La Pace, 2024]
-169. Soli - Marracash [È Finita La Pace, 2024]
-170. Happy End - Marracash [È Finita La Pace, 2024]
-171. 64 Bars - Marracash [Red Bull 64 Bars, 2020]
-172. Un Altro Giorno - Marracash [Roccia Music II, 2011]
-173. Bastavano Le Briciole - Marracash [Marracash, 2008]
-174. Triste Ma Vero - Marracash [Marracash, 2008]
-175. Chiedi Alla Polvere - Marracash [Marracash, 2008]
-176. Popolare - Marracash [Marracash, 2008]
-177. L'Ultima Settimana - Marracash [Fino A Qui Tutto Bene, 2010]
-178. Canguro - Marracash [Fino A Qui Tutto Bene, 2010]
-179. Mixtape - Marracash [King Del Rap, 2011]
-180. Quando Sarò Morto... - Marracash [King Del Rap, 2011]
-181. Il Ragazzo D'Oro - Guè [Il Ragazzo D'Oro, 2011]
-182. Ultimi Giorni - Guè [Il Ragazzo D'Oro, 2011]
-183. Non Lo Spegnere (Feat. Entics) - Guè [Il Ragazzo D'Oro, 2011]
-184. XXX Pt. 1 - Guè [Il Ragazzo D'Oro, 2011]
-185. Big! (Feat. Entics) - Guè [Il Ragazzo D'Oro, 2011]
-186. Dichiarazione - Guè [Il Ragazzo D'Oro, 2011]
-187. Business - Guè [Bravo Ragazzo, 2013]
-188. Rose Nere - Guè [Bravo Ragazzo, 2013]
-189. Bravo Ragazzo - Guè [Bravo Ragazzo, 2013]
-190. Brivido (Feat. Marracash) - Guè [Bravo Ragazzo, 2013]
-191. Tornare Indietro (Feat. Arlissa) - Guè [Bravo Ragazzo, 2013]
-192. R.E.B. - Guè [Bravo Ragazzo, 2013]
-193. Scappati Di Casa - Guè [Bravo Ragazzo, 2013]
-194. Quei Bravi Ragazzi (Feat. Clementino) - Guè [Bravo Ragazzo, 2013]
-195. Amore O Soldi (Feat. Daniele Vit) - Guè [Bravo Ragazzo, 2013]
-196. In Orbita (Feat. Fabri Fibra) - Guè [Bravo Ragazzo, 2013]
-197. La Mia Ragazza È Gangsta - Guè [Bravo Ragazzo, 2013]
-198. Easy - Guè [Vero, 2015]
-199. Le Bimbe Piangono - Guè [Vero, 2015]
-200. Interstellar (Feat. Akon) - Guè [Vero, 2015]
-201. Squalo - Guè [Vero, 2015]
-202. Bosseggiando - Guè [Vero, 2015]
-203. Nou Camp - Guè [Vero, 2015]
-204. Puro Bogotà (Feat. Marracash) - Guè [Vero, 2015]
-205. Tu Non Sai (Feat. Maruego) - Guè [Vero, 2015]
-206. Eravamo Re - Guè [Vero, 2015]
-207. Fuori Orario - Guè [Vero, 2015]
-208. Mollami - Guè [Vero, 2015]
-209. Oro Giallo (Feat. Luchè) - Guè [Gentleman, 2017]
-210. Lamborghini (Feat. Sfera Ebbasta & Elettra Lamborghini) - Guè [Gentleman, 2017]
-211. Trinità - Guè [Gentleman, 2017]
-212. Milionario (Feat. El Micha) - Guè [Gentleman, 2017]
-213. Scarafaggio (Feat. Tony Effe & Frank White) - Guè [Gentleman, 2017]
-214. Mimmo Flow - Guè [Gentleman, 2017]
-215. Relaxxx (Feat. Marracash) - Guè [Gentleman, 2017]
-216. Guersace - Guè [Gentleman, 2017]
-217. Non Ci Sei Tu - Guè [Gentleman, 2017]
-218. T'Appost - Guè [Gentleman, 2017]
-219. Punto Debole - Guè [Gentleman, 2017]
-220. La G La U La E - Guè [Sinatra, 2018]
-221. Bling Bling (Oro) - Guè [Sinatra, 2018]
-222. Borsello (Feat. Sfera Ebbasta & DrefGold) - Guè [Sinatra, 2018]
-223. Trap Phone (Feat. Capo Plaza) - Guè [Sinatra, 2018]
-224. Sobrio (Feat. Elodie) - Guè [Sinatra, 2018]
-225. Claro (Feat. Tony Effe & Prynce) - Guè [Sinatra, 2018]
-226. 2% (Feat. Frah Quintale) - Guè [Sinatra, 2018]
-227. Modalità Aereo (Feat. Luchè & Marracash) - Guè [Sinatra, 2018]
-228. Bastardi Senza Gloria (Feat. Noyz Narcos) - Guè [Sinatra, 2018]
-229. Hugh Hefner - Guè [Sinatra, 2018]
-230. Chico (Feat. Rose Villain & Luchè) - Guè [Mr. Fini, 2020]
-231. Saigon - Guè [Mr. Fini, 2020]
-232. Partenope - Guè [Mr. Fini, 2020]
-233. Immortale (Feat. Sfera Ebbasta) - Guè [Mr. Fini, 2020]
-234. Treadstone (Feat. Paky) - Guè [Mr. Fini, 2020]
-235. 25 Ore (Feat. Ernia & Shablo) - Guè [Mr. Fini, 2020]
-236. Ti Levo Le Collane (Feat. Paky) - Guè [Mr. Fini, 2020]
-237. Stanza 106 - Guè [Mr. Fini, 2020]
-238. Ti Ricordi? - Guè [Mr. Fini, 2020]
-239. L'Amico Degli Amici - Guè [Mr. Fini, 2020]
-240. Vela Bianca (Feat. Luchè) - Guè [Guesus, 2021]
-241. Piango Sulla Lambo (Feat. Rose Villain) - Guè [Guesus, 2021]
-242. Senza Sogni (Feat. Elisa) - Guè [Guesus, 2021]
-243. La G La U La E Pt. 2 - Guè [Guesus, 2021]
-244. Futura Ex (Feat. Ernia) - Guè [Guesus, 2021]
-245. Blitz! - Guè [Guesus, 2021]
-246. Nessuno Vuole Essere Robin - Guè [Guesus, 2021]
-247. Gangster Of Love (Feat. Rick Ross) - Guè [Guesus, 2021]
-248. Daytona - Guè [Guesus, 2021]
-249. Too Old To Die Young - Guè [Guesus, 2021]
-250. Cookies N' Cream (Feat. Anna & Sfera Ebbasta) - Guè [Madreperla, 2023]
-251. Mollami Pt. 2 - Guè [Madreperla, 2023]
-252. Need U 2Nite (Feat. Massimo Pericolo) - Guè [Madreperla, 2023]
-253. Leon (The Professional) - Guè [Madreperla, 2023]
-254. Prefissi - Guè [Madreperla, 2023]
-255. Free (Feat. Marracash & Rkomi) - Guè [Madreperla, 2023]
-256. Mi Hai Capito O No? - Guè [Madreperla, 2023]
-257. Capa Tosta (Feat. Paky) - Guè [Madreperla, 2023]
-258. Chiudi Gli Occhi - Guè [Madreperla, 2023]
-259. Oh Mamma Mia (Feat. Rose Villain) - Guè [Tropico Del Capricorno, 2025]
-260. Vibe - Guè [Tropico Del Capricorno, 2025]
-261. Da 0 A 100 (Feat. Shiva) - Guè [Tropico Del Capricorno, 2025]
-262. Meravigliosa (Feat. Stadio) - Guè [Tropico Del Capricorno, 2025]
-263. La G La U La E Pt. 3 - Guè [Tropico Del Capricorno, 2025]
-264. Akrapovic (Feat. Artie 5ive) - Guè [Tropico Del Capricorno, 2025]
-265. Gazelle (Feat. Ele A) - Guè [Tropico Del Capricorno, 2025]
-266. Kriminal (Feat. Geolier) - Guè [Tropico Del Capricorno, 2025]
-267. Nei Tuoi Panni (Feat. Frah Quintale) - Guè [Tropico Del Capricorno, 2025]
-268. Pain Is Love (Feat. Lazza & Chiello) - Guè [Tropico Del Capricorno, 2025]
-269. Movie - Guè [Tropico Del Capricorno, 2025]
-270. Non Lo So (Feat. Chiello) - Guè [Tropico Del Capricorno, 2025]
-271. Il Tipo (Feat. Tony Effe) - Guè [Tropico Del Capricorno, 2025]
-272. Astronave (Feat. Ernia) - Guè [Tropico Del Capricorno, 2025]
-273. Le Onde - Guè [Tropico Del Capricorno, 2025]
-274. 64 Bars - Guè [Red Bull 64 Bars, 2020]
-275. Brivido - Guè [Fastlife 4, 2021]
-276. Champagneria (Feat. Gemitaiz & MadMan) - Guè [Fastlife 4, 2021]
-277. Baby (Feat. Rkomi) - Guè [Fastlife 4, 2021]
-278. Alex - Guè [Fastlife 4, 2021]
-279. Lifestyle - Guè [Fastlife 4, 2021]
-280. Marco Polo - Guè [Fastlife 4, 2021]
-281. XDVR - Sfera Ebbasta [XDVR, 2015]
-282. Ciny - Sfera Ebbasta [XDVR, 2015]
-283. Panette - Sfera Ebbasta [XDVR, 2015]
-284. Mercedes Nero (Feat. Tedua & Izi) - Sfera Ebbasta [XDVR, 2015]
-285. Te Lo Do Io - Sfera Ebbasta [XDVR, 2015]
-286. No Champagne - Sfera Ebbasta [XDVR, 2015]
-287. SG4M1 - Sfera Ebbasta [XDVR, 2015]
-288. Più Forte - Sfera Ebbasta [XDVR, 2015]
-289. Brutti Sogni - Sfera Ebbasta [XDVR, 2015]
-290. XDVRMX (Feat. Marracash & Luchè) - Sfera Ebbasta [XDVR Reloaded, 2015]
-291. BRNBQ - Sfera Ebbasta [Sfera Ebbasta, 2016]
-292. Visiera A Becco - Sfera Ebbasta [Sfera Ebbasta, 2016]
-293. Figli Di Papà - Sfera Ebbasta [Sfera Ebbasta, 2016]
-294. Notti - Sfera Ebbasta [Sfera Ebbasta, 2016]
-295. Bang Bang - Sfera Ebbasta [Sfera Ebbasta, 2016]
-296. Equilibrio - Sfera Ebbasta [Sfera Ebbasta, 2016]
-297. Cartine Cartier (Feat. SCH) - Sfera Ebbasta [Sfera Ebbasta, 2016]
-298. Balenciaga (Feat. SCH) - Sfera Ebbasta [Sfera Ebbasta, 2016]
-299. Rockstar - Sfera Ebbasta [Rockstar, 2018]
-300. Cupido (Feat. Quavo) - Sfera Ebbasta [Rockstar, 2018]
-301. Tran Tran - Sfera Ebbasta [Rockstar, 2018]
-302. Ricchi X Sempre - Sfera Ebbasta [Rockstar, 2018]
-303. Sciroppo (Feat. DrefGold) - Sfera Ebbasta [Rockstar, 2018]
-304. Serpenti A Sonagli - Sfera Ebbasta [Rockstar, 2018]
-305. Uber - Sfera Ebbasta [Rockstar, 2018]
-306. Leggenda - Sfera Ebbasta [Rockstar, 2018]
-307. Bancomat - Sfera Ebbasta [Rockstar, 2018]
-308. 20 Collane - Sfera Ebbasta [Rockstar, 2018]
-309. XNX - Sfera Ebbasta [Rockstar, 2018]
-310. Pablo (Feat. Rvssian) - Sfera Ebbasta [Rockstar Popstar Edition, 2018]
-311. Happy Birthday - Sfera Ebbasta [Rockstar Popstar Edition, 2018]
-312. Uh Ah Hey - Sfera Ebbasta [Rockstar Popstar Edition, 2018]
-313. Bottiglie Privè - Sfera Ebbasta [Famoso, 2020]
-314. Baby (Feat. J Balvin) - Sfera Ebbasta [Famoso, 2020]
-315. Tik Tok (Feat. Marracash & Guè Pequeno) - Sfera Ebbasta [Famoso, 2020]
-316. Macarena (Feat. Offset) - Sfera Ebbasta [Famoso, 2020]
-317. Hollywood - Sfera Ebbasta [Famoso, 2020]
-318. Gelosi - Sfera Ebbasta [Famoso, 2020]
-319. Male - Sfera Ebbasta [Famoso, 2020]
-320. Giovani Re - Sfera Ebbasta [Famoso, 2020]
-321. Abril (Feat. Future) - Sfera Ebbasta [Famoso, 2020]
-322. Salam Aleikum (Feat. 7ari) - Sfera Ebbasta [Famoso, 2020]
-323. $€ Hits - Sfera Ebbasta [Famoso, 2020]
-324. Per La Mia Città - Sfera Ebbasta [Famoso, 2020]
-325. 15 Piani (Feat. Marracash) - Sfera Ebbasta [X2VR, 2023]
-326. Anche Stasera (Feat. Elodie) - Sfera Ebbasta [X2VR, 2023]
-327. VDLC - Sfera Ebbasta [X2VR, 2023]
-328. G63 (Feat. Lazza & Shiva) - Sfera Ebbasta [X2VR, 2023]
-329. Calcolatrici (Feat. Geolier, Simba La Rue & Baby Gang) - Sfera Ebbasta [X2VR, 2023]
-330. Complicato (Feat. Anna & Paky) - Sfera Ebbasta [X2VR, 2023]
-331. Ciao Bella (Feat. Anna) - Sfera Ebbasta [X2VR, 2023]
-332. Gol (Feat. Guè) - Sfera Ebbasta [X2VR, 2023]
-333. Fragile - Sfera Ebbasta [X2VR, 2023]
-334. Momenti No (Feat. Tedua) - Sfera Ebbasta [X2VR, 2023]
-335. Milano Bene - Sfera Ebbasta [X2VR, 2023]
-336. 3uphon (Feat. Thasup & Tony Effe) - Sfera Ebbasta [X2VR, 2023]
-337. Alleluia (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-338. VVS Cartier (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-339. Neon (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-340. Maybach (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-341. Sei Mia (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-342. Non Metterci Becco (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-343. Santana Money Gang (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-344. Over (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-345. L'Ultima Volta (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-346. D&G (Feat. Shiva) - Sfera Ebbasta [Santana Money Gang, 2025]
-347. Mamma Mia - Sfera Ebbasta [Singolo, 2020]
-348. Orange (Feat. Luciano) - Sfera Ebbasta [Singolo, 2022]
-349. Nuovo Range (Feat. Rkomi) - Sfera Ebbasta [Taxi Driver, 2021]
-350. Mi Fai Impazzire (Feat. Blanco) - Sfera Ebbasta [Singolo, 2021]
-351. Zzala - Lazza [Zzala, 2017]
-352. Mob (Feat. Salmo & Nitro) - Lazza [Zzala, 2017]
-353. DDA - Lazza [Zzala, 2017]
-354. Lario - Lazza [Zzala, 2017]
-355. Ouverture - Lazza [Zzala, 2017]
-356. Mmz - Lazza [Zzala, 2017]
-357. Porto Cervo - Lazza [Re Mida, 2019]
-358. Gucci Ski Mask (Feat. Guè Pequeno) - Lazza [Re Mida, 2019]
-359. Netflix - Lazza [Re Mida, 2019]
-360. Re Mida - Lazza [Re Mida, 2019]
-361. Morto Mai - Lazza [Re Mida, 2019]
-362. Catrame (Feat. Tedua) - Lazza [Re Mida, 2019]
-363. 24H - Lazza [Re Mida, 2019]
-364. Gigolò (Feat. Sfera Ebbasta & Capo Plaza) - Lazza [Re Mida Aurum, 2019]
-365. Ouverture 2 - Lazza [Re Mida, 2019]
-366. Box Office - Lazza [Re Mida, 2019]
-367. Desperado - Lazza [Re Mida, 2019]
-368. No Sense (Feat. Giaime) - Lazza [Re Mida, 2019]
-369. Cazal - Lazza [Re Mida, 2019]
-370. Iside - Lazza [Re Mida, 2019]
-371. Superman - Lazza [Re Mida, 2019]
-372. Alyx - Lazza [J, 2020]
-373. J - Lazza [J, 2020]
-374. Moncler (Feat. Pyrex & Shiva) - Lazza [J, 2020]
-375. Limbo (Feat. Gemitaiz) - Lazza [J, 2020]
-376. Slalom (Feat. Tha Supreme) - Lazza [J, 2020]
-377. Clean (Feat. Capo Plaza) - Lazza [J, 2020]
-378. 2 Cellulari (Feat. Guè Pequeno) - Lazza [J, 2020]
-379. Lario RMX (Feat. Fabri Fibra) - Lazza [J, 2020]
-380. Uscito Di Galera - Lazza [Sirio, 2022]
-381. Molotov - Lazza [Sirio, 2022]
-382. Panico (Feat. Takagi & Ketra) - Lazza [Sirio, 2022]
-383. Piove (Feat. Sfera Ebbasta) - Lazza [Sirio, 2022]
-384. Chiagne (Feat. Geolier) - Lazza [Sirio, 2022]
-385. Nessuno (Feat. Geolier) - Lazza [Sirio, 2022]
-386. Jefes - Lazza [Sirio, 2022]
-387. Topboy (Feat. Noyz Narcos) - Lazza [Sirio, 2022]
-388. Puto (Feat. French Montana) - Lazza [Sirio, 2022]
-389. Senza Rumore - Lazza [Sirio, 2022]
-390. Alibi - Lazza [Sirio, 2022]
-391. Replay - Lazza [Sirio, 2022]
-392. Cinema - Lazza [Sirio, 2022]
-393. Sogni D'Oro - Lazza [Sirio, 2022]
-394. Bugia (Feat. Tory Lanez) - Lazza [Sirio, 2022]
-395. Nullatenente - Lazza [Sirio, 2022]
-396. Ouv3rture - Lazza [Sirio, 2022]
-397. Cenere - Lazza [Sirio Concert Edition, 2023]
-398. 100 Messaggi - Lazza [Locura, 2024]
-399. Zeri In Più (Locura) (Feat. Laura Pausini) - Lazza [Locura, 2024]
-400. Abitudine - Lazza [Locura, 2024]
-401. Fentanyl (Feat. Sfera Ebbasta) - Lazza [Locura, 2024]
-402. Canzone D'Odio (Feat. Lil Baby) - Lazza [Locura, 2024]
-403. Mezcal - Lazza [Locura, 2024]
-404. Male Da Vendere - Lazza [Locura, 2024]
-405. Verdisio - Lazza [Locura, 2024]
-406. Certe Cose - Lazza [Locura, 2024]
-407. Dolcevita - Lazza [Locura, 2024]
-408. Casanova (Feat. Artie 5ive) - Lazza [Locura, 2024]
-409. Estraneo (Feat. Guè) - Lazza [Locura, 2024]
-410. Ghetto Superstar (Feat. Ghali) - Lazza [Locura, 2024]
-411. Safari - Lazza [Locura, 2024]
-412. Hot - Lazza [Locura, 2024]
-413. Buio Davanti - Lazza [Locura, 2024]
-414. Ouver2re - Lazza [Locura, 2024]
-415. Bella (Feat. Marracash) - Lazza [Locura, 2024]
-416. 64 Bars - Lazza [Red Bull 64 Bars, 2020]
-417. Ferrari RMX (Feat. James Hype & Miggy Dela Rosa) - Lazza [Singolo, 2022]
-418. Zonda - Lazza [Singolo, 2023]
-419. BBE (Feat. Anna) - Lazza [Vera Baddie, 2024]
-420. Amore Cieco - Lazza [Locura Jam + Opera, 2025]
-421. Il Senso Dell'Odio - Salmo [The Island Chainsaw Massacre, 2011]
-422. La Prima Volta - Salmo [The Island Chainsaw Massacre, 2011]
-423. Yoko Ono - Salmo [The Island Chainsaw Massacre, 2011]
-424. Un Dio Personale - Salmo [The Island Chainsaw Massacre, 2011]
-425. Death USB - Salmo [Death USB, 2012]
-426. Il Pentacolo - Salmo [Death USB, 2012]
-427. Negative Youth - Salmo [Death USB, 2012]
-428. L'Erba Di Grace - Salmo [Death USB, 2012]
-429. Russell Crowe - Salmo [Midnite, 2013]
-430. Killer Game (Feat. Gemitaiz & MadMan) - Salmo [Midnite, 2013]
-431. S.A.L.M.O. - Salmo [Midnite, 2013]
-432. Space Invaders (Feat. Nitro) - Salmo [Midnite, 2013]
-433. Rob Zombie (Feat. Noyz Narcos) - Salmo [Midnite, 2013]
-434. Faraway - Salmo [Midnite, 2013]
-435. Ordinaria Follia - Salmo [Midnite, 2013]
-436. 1984 - Salmo [Hellvisback, 2016]
-437. Mic Tyson - Salmo [Hellvisback, 2016]
-438. Giuda - Salmo [Hellvisback, 2016]
-439. Io Sono Qui - Salmo [Hellvisback, 2016]
-440. Il Messia (Feat. Victor Kwality & Travis Barker) - Salmo [Hellvisback, 2016]
-441. Daytona - Salmo [Hellvisback, 2016]
-442. L'Alba - Salmo [Hellvisback, 2016]
-443. 7 AM - Salmo [Hellvisback, 2016]
-444. Peyote (Feat. SBCR) - Salmo [Hellvisback, 2016]
-445. Bentornato - Salmo [Hellvisback, 2016]
-446. Perdonami - Salmo [Singolo, 2017]
-447. 90min - Salmo [Playlist, 2018]
-448. Il Cielo Nella Stanza (Feat. Nstasia) - Salmo [Playlist, 2018]
-449. Cabriolet (Feat. Sfera Ebbasta) - Salmo [Playlist, 2018]
-450. Stai Zitto (Feat. Fabri Fibra) - Salmo [Playlist, 2018]
-451. Ho Paura Di Uscire - Salmo [Playlist, 2018]
-452. Sparare Alla Luna (Feat. Coez) - Salmo [Playlist, 2018]
-453. Ricchi E Morti - Salmo [Playlist, 2018]
-454. PXM - Salmo [Playlist, 2018]
-455. Lunedì - Salmo [Playlist, 2018]
-456. Dispnea - Salmo [Playlist, 2018]
-457. Tiè - Salmo [Playlist, 2018]
-458. Ora Che Fai? - Salmo [Playlist, 2018]
-459. Criminale - Salmo [Flop, 2021]
-460. Kumite - Salmo [Flop, 2021]
-461. La Chiave (Feat. Marracash) - Salmo [Flop, 2021]
-462. Aldo Ritmo - Salmo [Flop, 2021]
-463. Ghigliottina (Feat. Noyz Narcos) - Salmo [Flop, 2021]
-464. Antipatico - Salmo [Flop, 2021]
-465. Mi Sento Bene - Salmo [Flop, 2021]
-466. A Dio - Salmo [Flop, 2021]
-467. Fuori Di Testa - Salmo [Flop, 2021]
-468. Che Ne So - Salmo [Flop, 2021]
-469. L'Angelo Caduto (Feat. Shari) - Salmo [Flop, 2021]
-470. Maradonas (Feat. Noyz Narcos) - Salmo [CVLT, 2023]
-471. Respira (Feat. Noyz Narcos & Marracash) - Salmo [CVLT, 2023]
-472. Cringe (Feat. Noyz Narcos) - Salmo [CVLT, 2023]
-473. Brujeria (Feat. Noyz Narcos) - Salmo [CVLT, 2023]
-474. Anthem (Feat. Noyz Narcos) - Salmo [CVLT, 2023]
-475. Incubi (Feat. Noyz Narcos) - Salmo [CVLT, 2023]
-476. On Fire - Salmo [Ranch, 2025]
-477. Crudele - Salmo [Ranch, 2025]
-478. Cartine Blanc - Salmo [Ranch, 2025]
-479. Bounce! - Salmo [Ranch, 2025]
-480. Sangue Amaro - Salmo [Ranch, 2025]
-481. Neurologia - Salmo [Ranch, 2025]
-482. Numeri Primi - Salmo [Ranch, 2025]
-483. Bye Bye (Feat. Kaos) - Salmo [Ranch, 2025]
-484. Fuori Controllo - Salmo [Ranch, 2025]
-485. Titoli Di Coda - Salmo [Ranch, 2025]
-486. Marylean (Feat. Nitro) - Salmo [Machete Mixtape 4, 2019]
-487. Ho Paura Di Uscire 2 (Feat. Lazza) - Salmo [Machete Mixtape 4, 2019]
-488. Yoshi (Feat. Dani Faiv, Tha Supreme, Fabri Fibra & J Balvin) - Salmo [Machete Mixtape 4, 2019]
-489. Star Wars (Feat. Fabri Fibra) - Salmo [Machete Mixtape 4, 2019]
-490. Charles Manson (Buon N***a) (Feat. Lazza, Dani Faiv & Nitro) - Salmo [Machete Mixtape 4, 2019]
-491. Wasabi 2.0 - Tedua [Orange County California, 2017]
-492. Pugile - Tedua [Orange County California, 2017]
-493. Buste Della Spesa - Tedua [Orange County California, 2017]
-494. Lingerie (Feat. Sfera Ebbasta) - Tedua [Orange County California, 2017]
-495. Circonferenzza - Tedua [Orange County California, 2017]
-496. Lezione - Tedua [Orange County California, 2017]
-497. No More - Tedua [Orange County California, 2017]
-498. Olio & Acqua - Tedua [Orange County California, 2017]
-499. Step By Step (Feat. Bresh) - Tedua [Orange County California, 2017]
-500. Fifty Fifty (Feat. Ghali) - Tedua [Orange County California, 2017]
-501. La Legge Del Più Forte - Tedua [Mowgli, 2018]
-502. Burnout - Tedua [Mowgli, 2018]
-503. Vertigini - Tedua [Mowgli, 2018]
-504. Acqua (Malamente) - Tedua [Mowgli, 2018]
-505. Jungle - Tedua [Mowgli, 2018]
-506. Sangue Misto - Tedua [Mowgli, 2018]
-507. Natura - Tedua [Mowgli, 2018]
-508. Ruggine - Tedua [Mowgli, 2018]
-509. Il Fabbricante Di Chiavi - Tedua [Mowgli, 2018]
-510. Cucciolo D'Uomo - Tedua [Mowgli, 2018]
-511. Fashion Week - Tedua [Mowgli, 2018]
-512. Al Pacino - Tedua [Mowgli, 2018]
-513. Dune - Tedua [Mowgli, 2018]
-514. 3 Chances - Tedua [Mowgli, 2018]
-515. Polvere - Tedua [Vita Vera Mixtape, 2020]
-516. Lo-Fi For U - Tedua [Vita Vera Mixtape, 2020]
-517. Purple - Tedua [Vita Vera Mixtape, 2020]
-518. Colori (Feat. Rkomi) - Tedua [Vita Vera Mixtape, 2020]
-519. Bro (Feat. Ernia) - Tedua [Vita Vera Mixtape, 2020]
-520. Rappers (Feat. Gemitaiz & MadMan) - Tedua [Vita Vera Mixtape, 2020]
-521. Mare Calmo - Tedua [Vita Vera Mixtape, 2020]
-522. Paradiso Artificiale (Feat. Baby Gang & Kid Yugi) - Tedua [La Divina Commedia, 2023]
-523. Hoe (Feat. Sfera Ebbasta) - Tedua [La Divina Commedia, 2023]
-524. Malamente - Tedua [La Divina Commedia, 2023]
-525. Red Light - Tedua [La Divina Commedia, 2023]
-526. Mancanze Affettive (Feat. Geolier) - Tedua [La Divina Commedia, 2023]
-527. Intro La Divina Commedia - Tedua [La Divina Commedia, 2023]
-528. Volgare (Feat. Lazza) - Tedua [La Divina Commedia, 2023]
-529. Scala Di Milano (Feat. Guè) - Tedua [La Divina Commedia, 2023]
-530. Bagagli (Improvvisazione) - Tedua [La Divina Commedia, 2023]
-531. Diluvio A Settembre - Tedua [La Divina Commedia, 2023]
-532. Soffierà - Tedua [La Divina Commedia, 2023]
-533. La Verità (Feat. Bnkr44) - Tedua [La Divina Commedia, 2023]
-534. Angelo All'Inferno (Feat. Salmo & Federica Abbate) - Tedua [La Divina Commedia, 2023]
-535. S Paradiso - Tedua [La Divina Commedia, 2023]
-536. Beatrice (Feat. Annalisa) - Tedua [La Divina Commedia Deluxe, 2024]
-537. Jole - Tedua [La Divina Commedia Deluxe, 2024]
-538. Kill Bill - Tedua [La Divina Commedia Deluxe, 2024]
-539. Jolly Roger (Feat. Izi, Vaz Tè, Disme & Bresh) - Tedua [La Divina Commedia Deluxe, 2024]
-540. Mare Mosso - Tedua [La Divina Commedia Deluxe, 2024]
-541. Lo-Fi For U 2 - Tedua [La Divina Commedia Deluxe, 2024]
-542. 64 Bars - Tedua [Red Bull 64 Bars, 2021]
-543. Wasabi Freestyle - Tedua [Singolo, 2016]
-544. El Dorado (Feat. Bresh) - Tedua [Singolo, 2017]
-545. La Story Infinita (Feat. Massimo Pericolo) - Tedua [Singolo, 2020]
-546. P Secondigliano - Geolier [Emanuele, 2019]
-547. Como Te - Geolier [Emanuele, 2019]
-548. Narcos - Geolier [Emanuele, 2019]
-549. Yacht (Feat. Luchè) - Geolier [Emanuele, 2019]
-550. Na Catena (Feat. Roshelle) - Geolier [Emanuele, 2019]
-551. Vieneme Nzuonno - Geolier [Emanuele, 2019]
-552. Amo Ma Chi T Sap (Feat. Guè Pequeno & MV Killa) - Geolier [Emanuele Marchio Registrato, 2020]
-553. M'Manc (Feat. Shablo & Sfera Ebbasta) - Geolier [Singolo, 2020]
-554. Fuego - Geolier [Singolo, 2020]
-555. Rap - Geolier [Singolo, 2021]
-556. Chiagne (Feat. Lazza & Takagi & Ketra) - Geolier [Il Coraggio Dei Bambini, 2023]
-557. Come Vuoi - Geolier [Il Coraggio Dei Bambini, 2023]
-558. X Caso (Feat. Sfera Ebbasta) - Geolier [Il Coraggio Dei Bambini, 2023]
-559. Monday (Feat. Shiva) - Geolier [Il Coraggio Dei Bambini, 2023]
-560. Money - Geolier [Il Coraggio Dei Bambini, 2023]
-561. Maradonapoli - Geolier [Il Coraggio Dei Bambini, 2023]
-562. Ricchezza - Geolier [Il Coraggio Dei Bambini, 2023]
-563. Capo - Geolier [Il Coraggio Dei Bambini, 2023]
-564. Già Lo Sai (Feat. Luchè) - Geolier [Il Coraggio Dei Bambini, 2023]
-565. Napoletano - Geolier [Il Coraggio Dei Bambini, 2023]
-566. So Fly - Geolier [Il Coraggio Dei Bambini, 2023]
-567. Me Vuo Bene - Geolier [Il Coraggio Dei Bambini, 2023]
-568. Il Male Che Mi Fai (Feat. Marracash) - Geolier [Il Coraggio Dei Bambini Atto II, 2023]
-569. Hermes - Geolier [Il Coraggio Dei Bambini Atto II, 2023]
-570. Campioni In Italia (Feat. Dat Boi Dee) - Geolier [Il Coraggio Dei Bambini Atto II, 2023]
-571. Insieme A Me - Geolier [Il Coraggio Dei Bambini Atto II, 2023]
-572. I P' Me, Tu P' Te - Geolier [Dio Lo Sa, 2024]
-573. L'Ultima Poesia (Feat. Ultimo) - Geolier [Dio Lo Sa, 2024]
-574. El Pibe De Oro - Geolier [Dio Lo Sa, 2024]
-575. Si Stat' Tu - Geolier [Dio Lo Sa, 2024]
-576. Episodio D'Amore - Geolier [Dio Lo Sa, 2024]
-577. Io T'O Giur' (Feat. Sfera Ebbasta) - Geolier [Dio Lo Sa, 2024]
-578. Presidente - Geolier [Dio Lo Sa, 2024]
-579. Una Come Te - Geolier [Dio Lo Sa, 2024]
-580. Emiri (Feat. Noyz Narcos) - Geolier [Dio Lo Sa, 2024]
-581. 357 (Feat. Guè) - Geolier [Dio Lo Sa, 2024]
-582. Dio Lo Sa - Geolier [Dio Lo Sa, 2024]
-583. Bella E Brutta Notizia (Feat. Maria Becerra) - Geolier [Dio Lo Sa, 2024]
-584. Per Sempre - Geolier [Dio Lo Sa, 2024]
-585. Ideale (Feat. Yung Snapp) - Geolier [Dio Lo Sa, 2024]
-586. Scinneme A Cuollo - Geolier [Dio Lo Sa, 2024]
-587. Finché Non Si Muore - Geolier [Dio Lo Sa, 2024]
-588. Mai Per Sempre - Geolier [Dio Lo Sa Atto II, 2024]
-589. Tu Ed Io (Feat. Rose Villain) - Geolier [Dio Lo Sa Atto II, 2024]
-590. Ferrari - Geolier [Dio Lo Sa Atto II, 2024]
-591. 64 Bars - Geolier [Red Bull 64 Bars, 2022]
-592. Cadillac (Feat. Artie 5ive & Bresh) - Geolier [Singolo, 2023]
-593. Everyday (Feat. Takagi & Ketra, Shiva & Anna) - Geolier [Singolo, 2023]
-594. Fotografia - Geolier [Tutto È Possibile, 2026]
-595. 081 - Geolier [Tutto È Possibile, 2026]
-596. Phantom (Feat. 50 Cent) - Geolier [Tutto È Possibile, 2026]
-597. Tutto È Possibile (Feat. Pino Daniele) - Geolier [Tutto È Possibile, 2026]
-598. Olè (Feat. Kid Yugi) - Geolier [Tutto È Possibile, 2026]
-599. Desiderio (Feat. Anna) - Geolier [Tutto È Possibile, 2026]
-600. Stupido Stupido (Feat. Sfera Ebbasta) - Geolier [Tutto È Possibile, 2026]
-601. Canzone D'Amore - Geolier [Tutto È Possibile, 2026]
-602. Un Ricordo - Geolier [Tutto È Possibile, 2026]
-603. Arcobaleno (Feat. Anuel AA) - Geolier [Tutto È Possibile, 2026]
-604. P' Semp - Geolier [Tutto È Possibile, 2026]
-605. A Napoli Non Piove - Geolier [Tutto È Possibile, 2026]
-606. 6itch - Tha Supreme [23 6451, 2019]
-607. 5olo - Tha Supreme [23 6451, 2019]
-608. Scuol4 - Tha Supreme [23 6451, 2019]
-609. Oh 9od (Feat. Nayt) - Tha Supreme [23 6451, 2019]
-610. Blun7 A Swishland - Tha Supreme [23 6451, 2019]
-611. M8nstar - Tha Supreme [23 6451, 2019]
-612. Fuck 3x - Tha Supreme [23 6451, 2019]
-613. Gua10 (Feat. Lazza) - Tha Supreme [23 6451, 2019]
-614. Parano1a - Tha Supreme [23 6451, 2019]
-615. 2ollipop - Tha Supreme [23 6451, 2019]
-616. Sw1n6o (Feat. Salmo) - Tha Supreme [23 6451, 2019]
-617. Come Fa1 - Tha Supreme [23 6451, 2019]
-618. Pers0na2 (Feat. Gemitaiz & MadMan) - Tha Supreme [23 6451, 2019]
-619. No14 (Feat. Dani Faiv) - Tha Supreme [23 6451, 2019]
-620. Ch1 5ei Te - Tha Supreme [23 6451, 2019]
-621. 7rap Kıd - Tha Supreme [23 6451, 2019]
-622. Occh1 Purp13 (Feat. Marracash) - Tha Supreme [23 6451, 2019]
-623. Burga - Tha Supreme [23 6451, 2019]
-624. 0ffline (Feat. Bbno$) - Tha Supreme [23 6451, 2019]
-625. Sp1golo (Feat. Carl Brave & Mara Sattei) - Tha Supreme [Singolo, 2020]
-626. Altalene (Feat. Mara Sattei & Coez) - Tha Supreme [Singolo, 2020]
-627. M%n - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-628. S!r! (Feat. Lazza & Sfera Ebbasta) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-629. !ly (Feat. Coez) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-630. Okk@pp@ - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-631. R()t()nda (Feat. Tiziano Ferro) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-632. B@by U M@d - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-633. 2ollipop 2 - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-634. W()ah - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-635. C!ao (Feat. Rondodasosa) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-636. +Pr!ma (Feat. Mara Sattei) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-637. Ye@h (Feat. Shiva) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-638. Come T! Pare - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-639. Rock & Roll@ (Feat. Rkomi) - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-640. L%v - Tha Supreme [C@ra++ere S?ec!@le, 2022]
-641. Dimmi Che C'è (Feat. Tedua) - Tha Supreme [Singolo, 2023]
-642. Selezione Naturale - Tha Supreme [Sfaciolate Mixtape, 2024]
-643. Bla Bla - Tha Supreme [Sfaciolate Mixtape, 2024]
-644. Oh Veleno (Feat. Artie 5ive) - Tha Supreme [Sfaciolate Mixtape, 2024]
-645. Squad (Feat. Papa V & Nerissima Serpe) - Tha Supreme [Sfaciolate Mixtape, 2024]
-646. Posto - Tha Supreme [Sfaciolate Mixtape, 2024]
-647. Casa Nostra (Feat. Mara Sattei) - Tha Supreme [Casa Gospel, 2024]
-648. Posto Mio (Feat. Mara Sattei) - Tha Supreme [Casa Gospel, 2024]
-649. Come Va (Feat. Mara Sattei) - Tha Supreme [Casa Gospel, 2024]
-650. Soffitto (Feat. Mara Sattei) - Tha Supreme [Casa Gospel, 2024]
-651. On The Corner - Gemitaiz [Quello Che Vi Consiglio Vol. 2, 2010]
-652. Out Of My Way - Gemitaiz [Quello Che Vi Consiglio Vol. 3, 2012]
-653. Pistorius - Gemitaiz [L'Unico Compromesso, 2013]
-654. Quando Pai - Gemitaiz [L'Unico Compromesso, 2013]
-655. Forever True (Feat. Bassi Maestro & Ensi) - Gemitaiz [L'Unico Compromesso, 2013]
-656. K-Hole - Gemitaiz [L'Unico Compromesso, 2013]
-657. Lo Sai Che Ci Penso - Gemitaiz [L'Unico Compromesso, 2013]
-658. Haterproof 2 (Feat. MadMan) - Gemitaiz [Kepler, 2014]
-659. Non Se Ne Parla (Feat. MadMan) - Gemitaiz [Kepler, 2014]
-660. Blue Sky (Feat. MadMan) - Gemitaiz [Kepler, 2014]
-661. Instagrammo (Feat. MadMan & Coez) - Gemitaiz [Kepler, 2014]
-662. Zompa La Massa (Feat. MadMan) - Gemitaiz [Kepler, 2014]
-663. Bene - Gemitaiz [Nonostante Tutto, 2016]
-664. Scusa - Gemitaiz [Nonostante Tutto, 2016]
-665. Forte - Gemitaiz [Nonostante Tutto, 2016]
-666. Rap Doom - Gemitaiz [Nonostante Tutto, 2016]
-667. Coma (Feat. Victor Kwality) - Gemitaiz [Nonostante Tutto, 2016]
-668. Non Lo So - Gemitaiz [Nonostante Tutto, 2016]
-669. Davide (Feat. Coez) - Gemitaiz [Davide, 2018]
-670. Fuori - Gemitaiz [Davide, 2018]
-671. Oro E Argento - Gemitaiz [Davide, 2018]
-672. Tanta Roba Anthem (Feat. Guè Pequeno) - Gemitaiz [Davide, 2018]
-673. Keanu Reeves (Feat. Achille Lauro) - Gemitaiz [Davide, 2018]
-674. Lo Fai Bene - Gemitaiz [Davide, 2018]
-675. Chiamate Perse - Gemitaiz [Davide, 2018]
-676. Paradise Lost - Gemitaiz [Davide, 2018]
-677. Veleno 6 (Feat. MadMan) - Gemitaiz [Quello Che Vi Consiglio Vol. 7, 2016]
-678. Veleno 7 (Feat. MadMan) - Gemitaiz [Scatola Nera, 2019]
-679. Fuori E Dentro (Feat. MadMan & Tha Supreme) - Gemitaiz [Scatola Nera, 2019]
-680. Karateli (Feat. MadMan & Mahmood) - Gemitaiz [Scatola Nera, 2019]
-681. Che Ci Faccio (Feat. MadMan) - Gemitaiz [Scatola Nera, 2019]
-682. Esagono (Feat. MadMan & Salmo) - Gemitaiz [Scatola Nera, 2019]
-683. Calipso (Feat. MadMan) - Gemitaiz [Scatola Nera, 2019]
-684. Senza Di Me (Feat. Venerus & Franco126) - Gemitaiz [Quello Che Vi Consiglio Vol. 8, 2018]
-685. Rollin' - Gemitaiz [Quello Che Vi Consiglio Vol. 8, 2018]
-686. Torcicollo - Gemitaiz [Quello Che Vi Consiglio Vol. 8, 2018]
-687. Trap Emozione - Gemitaiz [Quello Che Vi Consiglio Vol. 9, 2020]
-688. Rollercoaster - Gemitaiz [Quello Che Vi Consiglio Vol. 9, 2020]
-689. Pochette - Gemitaiz [Eclissi, 2022]
-690. Roma - Gemitaiz [Eclissi, 2022]
-691. Eclissi (Feat. Neffa) - Gemitaiz [Eclissi, 2022]
-692. Top (Feat. MadMan) - Gemitaiz [Eclissi, 2022]
-693. Silenzio - Gemitaiz [Eclissi, 2022]
-694. Qua Con Me (Feat. Coez) - Gemitaiz [Eclissi, 2022]
-695. 64 Bars - Gemitaiz [Red Bull 64 Bars, 2021]
-696. Escape From Heart - MadMan [Escape From Heart, 2010]
-697. Rambo - MadMan [MM Vol. 1, 2013]
-698. Come Ti Fa Mad - MadMan [MM Vol. 1, 2013]
-699. Bollicine - MadMan [Doppelganger, 2015]
-700. Tutto In Un Giorno - MadMan [Doppelganger, 2015]
-701. Rambo 2 - MadMan [Doppelganger, 2015]
-702. Devi Stare Zitto - MadMan [Doppelganger, 2015]
-703. Bambolina - MadMan [Doppelganger, 2015]
-704. Centro - MadMan [Back Home, 2018]
-705. Trapano - MadMan [Back Home, 2018]
-706. Storie - MadMan [Back Home, 2018]
-707. Niente Proprio - MadMan [Back Home, 2018]
-708. Hollywood (Feat. Gemitaiz) - MadMan [Back Home, 2018]
-709. Dolce Vita - MadMan [Back Home, 2018]
-710. Mickey Rourke - MadMan [Back Home, 2018]
-711. Veleno 8 (Feat. Gemitaiz) - MadMan [MM Vol. 4, 2020]
-712. Supernova - MadMan [MM Vol. 4, 2020]
-713. Grande (Feat. Jack The Smoker) - MadMan [MM Vol. 4, 2020]
-714. 7/8 - MadMan [MM Vol. 3, 2019]
-715. F.I.$. - MadMan [MM Vol. 3, 2019]
-716. Blue Cheese - MadMan [Lone Wolf, 2025]
-717. 64 Bars - MadMan [Red Bull 64 Bars, 2021]
-718. Non Esiste - MadMan [MM Vol. 2, 2016]
-719. Il Momento - MadMan [Doppelganger, 2015]
-720. Mai Dire Mai - MadMan [Back Home, 2018]
-721. Esse - Shiva [Solo, 2018]
-722. Bossoli - Shiva [Solo, 2018]
-723. Guai - Shiva [Solo, 2018]
-724. Mon Fre (Feat. Emis Killa) - Shiva [Singolo, 2019]
-725. Soldi In Nero (Feat. Sfera Ebbasta) - Shiva [Singolo, 2019]
-726. Auto Blu (Feat. Eiffel 65) - Shiva [Routine, 2020]
-727. Calmo (Feat. Tha Supreme) - Shiva [Routine, 2020]
-728. La Mia Storia - Shiva [Dolce Vita, 2021]
-729. Non Lo Sai - Shiva [Dolce Vita, 2021]
-730. Fendi Belt (Feat. Paky) - Shiva [Dolce Vita, 2021]
-731. Pensando A Lei - Shiva [Milano Demons, 2022]
-732. Take 4 - Shiva [Milano Demons, 2022]
-733. Alleluia (Feat. Sfera Ebbasta) - Shiva [Milano Demons, 2022]
-734. Non È Easy - Shiva [Milano Demons, 2022]
-735. Se Fosse Per Me - Shiva [Milano Demons, 2022]
-736. Cupido (Feat. Geolier) - Shiva [Milano Demons, 2022]
-737. Diamanti - Shiva [Milano Demons, 2022]
-738. Un Milione Di Volte (Feat. Sfera Ebbasta) - Shiva [Milano Demons, 2022]
-739. 100 Opps - Shiva [Santana Season, 2023]
-740. Syphon - Shiva [Santana Season, 2023]
-741. Take 5 - Shiva [Milano Angels, 2024]
-742. Pluh (Feat. Kid Yugi) - Shiva [Milano Angels, 2024]
-743. Lettere D'Amore - Shiva [Milano Angels, 2024]
-744. First Day Out - Shiva [Milano Angels, 2024]
-745. Polvere (Feat. Tony Boy) - Shiva [Milano Angels, 2024]
-746. Gotham (Feat. Kid Yugi) - Shiva [Milano Angels, 2024]
-747. Sette - Shiva [Milano Angels, 2024]
-748. Milano Angels - Shiva [Milano Angels, 2024]
-749. 64 Bars - Shiva [Red Bull 64 Bars, 2023]
-750. Non Metterci Becco - Shiva [Santana Money Gang, 2025]
-751. Allenamento #1 - Capo Plaza [20, 2018]
-752. Allenamento #2 - Capo Plaza [20, 2018]
-753. Allenamento #3 - Capo Plaza [20, 2018]
-754. Giovane Fuoriclasse - Capo Plaza [20, 2018]
-755. Tesla (Feat. Sfera Ebbasta & DrefGold) - Capo Plaza [20, 2018]
-756. Non Cambierò Mai - Capo Plaza [20, 2018]
-757. Giù Da Me - Capo Plaza [20, 2018]
-758. Forte E Chiaro - Capo Plaza [20, 2018]
-759. Uno Squillo - Capo Plaza [20, 2018]
-760. Ne È Valsa La Pena (Feat. Ghali) - Capo Plaza [20, 2018]
-761. So Cosa Fare - Capo Plaza [20 Deluxe, 2018]
-762. Allenamento #4 - Capo Plaza [Plaza, 2021]
-763. Street - Capo Plaza [Plaza, 2021]
-764. Demonio (Feat. Sfera Ebbasta) - Capo Plaza [Plaza, 2021]
-765. No Stress - Capo Plaza [Plaza, 2021]
-766. Fiamme Alte - Capo Plaza [Plaza, 2021]
-767. Non Fare Così - Capo Plaza [Plaza, 2021]
-768. Capri Sun - Capo Plaza [Hustle Mixtape, 2022]
-769. Goyard - Capo Plaza [Hustle Mixtape, 2022]
-770. Acqua Passata - Capo Plaza [Ferite, 2024]
-771. Soldi Arrotolati (Feat. Anna) - Capo Plaza [Ferite, 2024]
-772. Nato Per Questo - Capo Plaza [Ferite, 2024]
-773. La Ca$a (Feat. Tedua) - Capo Plaza [Ferite, 2024]
-774. Ancora Qui - Capo Plaza [Ferite, 2024]
-775. Fino All'Alba - Capo Plaza [Ferite, 2024]
-776. Pookie RMX (Feat. Aya Nakamura) - Capo Plaza [Singolo, 2019]
-777. Ho Fatto Bene - Capo Plaza [Singolo, 2019]
-778. VVS - Capo Plaza [Hustle Mixtape, 2022]
-779. Money (Feat. Artie 5ive) - Capo Plaza [Ferite, 2024]
-780. Solo Un'Altra Volta - Capo Plaza [Ferite, 2024]
-781. Parole Di Ghiaccio - Emis Killa [L'Erba Cattiva, 2012]
-782. Cashflow - Emis Killa [L'Erba Cattiva, 2012]
-783. Il King - Emis Killa [L'Erba Cattiva, 2012]
-784. Ognuno Per Sé - Emis Killa [L'Erba Cattiva, 2012]
-785. Maracanã - Emis Killa [Mercurio, 2013]
-786. Scordarmi Chi Ero - Emis Killa [Mercurio, 2013]
-787. Essere Umano (Feat. Skin) - Emis Killa [Mercurio, 2013]
-788. A Cena Dai Tuoi (Feat. J-Ax) - Emis Killa [Mercurio, 2013]
-789. Soli (Assieme) - Emis Killa [Mercurio, 2013]
-790. Cult - Emis Killa [Terza Stagione, 2016]
-791. Dal Basso - Emis Killa [Terza Stagione, 2016]
-792. Quello Di Prima - Emis Killa [Terza Stagione, 2016]
-793. Rollercoaster - Emis Killa [Supereroe, 2018]
-794. Fuoco E Benzina - Emis Killa [Supereroe, 2018]
-795. Claro (Feat. Vegas Jones & Gemitaiz) - Emis Killa [Supereroe, 2018]
-796. Tiguana (Feat. Jake La Furia) - Emis Killa [17, 2020]
-797. Medellin (Feat. Jake La Furia & Lazza) - Emis Killa [17, 2020]
-798. Malandrini (Feat. Jake La Furia) - Emis Killa [17, 2020]
-799. L'Ultima Volta (Feat. Jake La Furia & Massimo Pericolo) - Emis Killa [17, 2020]
-800. No Insta (Feat. Jake La Furia & Lazza) - Emis Killa [17 Dark Edition, 2021]
-801. On Fire (Paura E Delirio A Milano) - Emis Killa [Effetto Notte, 2023]
-802. Sparami (Feat. Jake La Furia & Salmo) - Emis Killa [Effetto Notte, 2023]
-803. Pacino (The Godfather) - Emis Killa [Effetto Notte, 2023]
-804. Albicocca (Feat. Guè) - Emis Killa [Effetto Notte, 2023]
-805. 64 Bars - Emis Killa [Red Bull 64 Bars, 2021]
-806. Fenomeno - Ernia [Come Uccidere Un Usignolo, 2017]
-807. EGO - Ernia [Come Uccidere Un Usignolo, 2017]
-808. Bella - Ernia [Come Uccidere Un Usignolo, 2017]
-809. Noia - Ernia [Come Uccidere Un Usignolo, 2017]
-810. Simba - Ernia [68, 2018]
-811. Domani - Ernia [68, 2018]
-812. TMI - Ernia [68, 2018]
-813. Bro (Feat. Tedua) - Ernia [68, 2018]
-814. Certi Giorni (Feat. Nitro) - Ernia [68 Till The Death, 2019]
-815. Superclassico - Ernia [Gemelli, 2020]
-816. Ferma A Guardare (Feat. Pinguini Tattici Nucleari) - Ernia [Gemelli Ascendente, 2021]
-817. Vivo - Ernia [Gemelli, 2020]
-818. Morto Dentro - Ernia [Gemelli, 2020]
-819. Puro Sinaloa (Feat. Tedua, Rkomi & Lazza) - Ernia [Gemelli, 2020]
-820. Fuoriluogo (Feat. Madame) - Ernia [Gemelli, 2020]
-821. Bella Fregatura - Ernia [Io Non Ho Paura, 2022]
-822. Tutti Hanno Paura (Feat. Marco Mengoni) - Ernia [Io Non Ho Paura, 2022]
-823. Il Mio Nome - Ernia [Io Non Ho Paura, 2022]
-824. Qualcosa Che Manca (Feat. Rkomi) - Ernia [Io Non Ho Paura, 2022]
-825. Per Te - Ernia [Per Soldi E Per Amore, 2025]
-826. Aeroplanini Di Carta (Feat. Izi) - Rkomi [Dasein Sollen, 2016]
-827. Sul Serio - Rkomi [Dasein Sollen, 2016]
-828. Apnea - Rkomi [Io In Terra, 2017]
-829. Mai Più - Rkomi [Io In Terra, 2017]
-830. Milano Bachata (Feat. Marracash) - Rkomi [Io In Terra, 2017]
-831. Origami - Rkomi [Io In Terra, 2017]
-832. Acqua Calda E Limone (Feat. Ernia) - Rkomi [Ossigeno, 2018]
-833. Blu (Feat. Elisa) - Rkomi [Dove Gli Occhi Non Arrivano, 2019]
-834. Mon Cheri (Feat. Sfera Ebbasta) - Rkomi [Dove Gli Occhi Non Arrivano, 2019]
-835. Visti Dall'Alto (Feat. Dardust) - Rkomi [Dove Gli Occhi Non Arrivano, 2019]
-836. Partire Da Te - Rkomi [Taxi Driver, 2021]
-837. Luna Piena (Feat. Irama & Shablo) - Rkomi [Taxi Driver, 2021]
-838. La Coda Del Diavolo (Feat. Elodie) - Rkomi [Taxi Driver+, 2021]
-839. Insuperabile - Rkomi [Taxi Driver+, 2022]
-840. Ossa Rotte - Rkomi [Taxi Driver+, 2022]
-841. Il Ritmo Delle Cose - Rkomi [Decrescendo., 2025]
-842. Non C'è Più Musica - Rkomi [Decrescendo., 2025]
-843. Vorrei (Feat. Ernia) - Rkomi [Decrescendo., 2025]
-844. Canzone Senza Cuore - Rkomi [Decrescendo., 2025]
-845. 10 Ragazze (Feat. Ernia) - Rkomi [Taxi Driver, 2021]
-846. Ninna Nanna - Ghali [Album, 2017]
-847. Pizza Kebab - Ghali [Album, 2017]
-848. Happy Days - Ghali [Album, 2017]
-849. Habibi - Ghali [Album, 2017]
-850. Ricchi Dentro - Ghali [Album, 2017]
-851. Libertè - Ghali [Album, 2017]
-852. Cara Italia - Ghali [Singolo, 2018]
-853. Peace & Love (Feat. Charlie Charles & Sfera Ebbasta) - Ghali [Singolo, 2018]
-854. Zingarello (Feat. Sick Luke) - Ghali [Singolo, 2018]
-855. I Love You - Ghali [Singolo, 2019]
-856. Good Times - Ghali [DNA, 2020]
-857. Boogieman (Feat. Salmo) - Ghali [DNA, 2020]
-858. Barcellona - Ghali [DNA, 2020]
-859. Cacao (Feat. Pyrex) - Ghali [DNA, 2020]
-860. Fortuna - Ghali [Sensazione Ultra, 2022]
-861. Pare (Feat. Madame) - Ghali [Sensazione Ultra, 2022]
-862. Casa Mia - Ghali [Singolo, 2024]
-863. Paprika - Ghali [Singolo, 2024]
-864. Niente Panico - Ghali [Singolo, 2024]
-865. Chill - Ghali [Singolo, 2025]
-866. Grammelot - Kid Yugi [The Globe, 2022]
-867. Kabuki - Kid Yugi [The Globe, 2022]
-868. Il Filmografo - Kid Yugi [The Globe, 2022]
-869. Demone - Kid Yugi [The Globe, 2022]
-870. Sintetico (Feat. Tony Boy) - Kid Yugi [The Globe, 2022]
-871. Massafghanistan - Kid Yugi [Quarto Di Bue, 2023]
-872. Quello Che Voglio - Kid Yugi [Quarto Di Bue, 2023]
-873. Miniera D'Oro (Feat. Night Skinny) - Kid Yugi [Quarto Di Bue, 2023]
-874. Porto Il Cavallo A Bere - Kid Yugi [Quarto Di Bue, 2023]
-875. L'Anticristo - Kid Yugi [I Nomi Del Diavolo, 2024]
-876. Capra A Tre Teste (Feat. Tony Boy & Artie 5ive) - Kid Yugi [I Nomi Del Diavolo, 2024]
-877. Eva (Feat. Tedua) - Kid Yugi [I Nomi Del Diavolo, 2024]
-878. Servire Il Male - Kid Yugi [I Nomi Del Diavolo, 2024]
-879. Il Signore Delle Mosche - Kid Yugi [I Nomi Del Diavolo, 2024]
-880. Lilith - Kid Yugi [I Nomi Del Diavolo, 2024]
-881. Nemico (Feat. Ernia) - Kid Yugi [I Nomi Del Diavolo, 2024]
-882. Denaro (Feat. Simba La Rue) - Kid Yugi [I Nomi Del Diavolo, 2024]
-883. Terr1 (Feat. Geolier) - Kid Yugi [Tutti I Nomi Del Diavolo, 2024]
-884. S.X.S.I.C. - Kid Yugi [Tutti I Nomi Del Diavolo, 2024]
-885. 64 Bars - Kid Yugi [Red Bull 64 Bars, 2023]
-886. Hot - Tony Boy [Going Hard, 2020]
-887. Champ - Tony Boy [Going Hard, 2020]
-888. Jungla - Tony Boy [Going Hard 2, 2021]
-889. Seri - Tony Boy [Going Hard 2, 2021]
-890. Guai - Tony Boy [Umile, 2023]
-891. Progressi (Feat. Vale Pain) - Tony Boy [Umile, 2023]
-892. Diretto Al Top - Tony Boy [Umile, 2023]
-893. Victoria - Tony Boy [Umile, 2023]
-894. Come Mi Guardi - Tony Boy [Nostalgia (Export), 2024]
-895. Leanin' - Tony Boy [Nostalgia (Export), 2024]
-896. Respiro - Tony Boy [Going Hard 3, 2024]
-897. Il Tempo Cura - Tony Boy [Going Hard 3, 2024]
-898. Etc. (Feat. Nardo Wick) - Tony Boy [Going Hard 3, 2024]
-899. Codeina - Tony Boy [Uforia, 2025]
-900. Isola - Tony Boy [Uforia, 2025]
-901. Eyes Of The Tiger (Feat. Rondodasosa) - Artie 5ive [Aspettando La Bella Vita, 2023]
-902. ALBV - Artie 5ive [Aspettando La Bella Vita, 2023]
-903. Top G - Artie 5ive [Aspettando La Bella Vita, 2023]
-904. Tookie Williams - Artie 5ive [Aspettando La Bella Vita, 2023]
-905. Anelli E Collane (Feat. Anna) - Artie 5ive [Singolo, 2023]
-906. Cadillacs - Artie 5ive [Singolo, 2023]
-907. 00 (Feat. Rondodasosa) - Artie 5ive [Motivation 4 The Streetz, 2023]
-908. Hood (Feat. Rondodasosa) - Artie 5ive [Motivation 4 The Streetz, 2023]
-909. Milano Testarossa (Feat. Guè) - Artie 5ive [Singolo, 2024]
-910. Per Sempre (Feat. Bresh) - Artie 5ive [La Bellavita, 2025]
-911. Sogno Americano - Artie 5ive [La Bellavita, 2025]
-912. Baddie - Artie 5ive [La Bellavita, 2025]
-913. Pietà (Feat. Kid Yugi) - Artie 5ive [La Bellavita, 2025]
-914. 64 Bars - Artie 5ive [Red Bull 64 Bars, 2024]
-915. I Love It (Feat. Anna) - Artie 5ive [Singolo, 2024]
-916. Bando - Anna [Singolo, 2020]
-917. Drippin' In Milano - Anna [Singolo, 2021]
-918. Gasolina - Anna [Lista 47, 2022]
-919. 3 Di Cuori (Feat. Lazza) - Anna [Lista 47, 2022]
-920. Advice - Anna [Lista 47, 2022]
-921. Vetri Neri (Feat. Ava & Capo Plaza) - Anna [Singolo, 2023]
-922. Petit Fou Fou (Feat. Rhove) - Anna [Singolo, 2023]
-923. 30°C - Anna [Vera Baddie, 2024]
-924. Vieni Dalla Baddie (Interlude) - Anna [Vera Baddie, 2024]
-925. TT Le Girlz (Feat. Niky Savage) - Anna [Vera Baddie, 2024]
-926. Tonight - Anna [Vera Baddie, 2024]
-927. I Got It - Anna [Vera Baddie, 2024]
-928. Hello Kitty (Feat. Sillyelly) - Anna [Vera Baddie, 2024]
-929. Miss Impossible - Anna [Vera Baddie, 2024]
-930. Desolee - Anna [Singolo, 2025]
-931. Io No - Luchè [L1, 2012]
-932. Sporco Napoletano - Luchè [L2, 2014]
-933. O' Primmo Ammore - Luchè [Malammore, 2016]
-934. Che Dio Mi Benedica - Luchè [Malammore, 2016]
-935. Fin Qui (Feat. Coez) - Luchè [Malammore, 2016]
-936. Potere (Il Bello Di Essere Brutti) - Luchè [Potere, 2018]
-937. Je Ce Credevo - Luchè [Potere, 2018]
-938. Torna Da Me - Luchè [Potere, 2018]
-939. Non Abbiamo Età - Luchè [Potere Il Giorno Dopo, 2019]
-940. Stamm Fort (Feat. Sfera Ebbasta) - Luchè [Potere Il Giorno Dopo, 2019]
-941. Topless (Feat. Coco) - Luchè [Dove Volano Le Aquile, 2022]
-942. La Notte Di San Lorenzo - Luchè [Dove Volano Le Aquile, 2022]
-943. Le Pietre Non Volano (Feat. Marracash) - Luchè [Dove Volano Le Aquile, 2022]
-944. Liberami Da Te (Feat. Etta) - Luchè [Dove Volano Le Aquile, 2022]
-945. Ginevra (Feat. Geolier) - Luchè [Il Mio Lato Peggiore, 2025]
-946. Verano Zombie - Noyz Narcos [Verano Zombie, 2007]
-947. Zoo De Roma - Noyz Narcos [Guilty, 2010]
-948. M3 - Noyz Narcos [Guilty, 2010]
-949. Attica - Noyz Narcos [Monster, 2013]
-950. Drag You To Hell - Noyz Narcos [Monster, 2013]
-951. Lobo - Noyz Narcos [Enemy, 2018]
-952. Sinnò Me Moro - Noyz Narcos [Enemy, 2018]
-953. Casa Mia (Feat. Luchè & Capo Plaza) - Noyz Narcos [Enemy, 2018]
-954. Mic Check - Noyz Narcos [Enemy, 2018]
-955. Virus - Noyz Narcos [Virus, 2022]
-956. Spine (Feat. Coez) - Noyz Narcos [Virus, 2022]
-957. Cry Later (Feat. Sfera Ebbasta & Luchè) - Noyz Narcos [Virus, 2022]
-958. Victory Lap - Noyz Narcos [Virus, 2022]
-959. Uccidi Un Uomo - Noyz Narcos [Virus, 2022]
-960. 64 Bars - Noyz Narcos [Red Bull 64 Bars, 2021]
-961. 7 Miliardi - Massimo Pericolo [Scialla Semper, 2019]
-962. Sabbie D'Oro - Massimo Pericolo [Scialla Semper, 2019]
-963. Polo Nord - Massimo Pericolo [Scialla Semper, 2019]
-964. Ansia - Massimo Pericolo [Scialla Semper, 2019]
-965. Amici - Massimo Pericolo [Scialla Semper, 2019]
-966. Totò - Massimo Pericolo [Scialla Semper, 2019]
-967. Stupido - Massimo Pericolo [Solo Tutto, 2021]
-968. Beretta - Massimo Pericolo [Solo Tutto, 2021]
-969. Casa Mia - Massimo Pericolo [Solo Tutto, 2021]
-970. Come Si Fa - Massimo Pericolo [Le Cose Cambiano, 2023]
-971. Straniero (Feat. Tedua) - Massimo Pericolo [Le Cose Cambiano, 2023]
-972. Ancora Qui (Feat. Guè) - Massimo Pericolo [Le Cose Cambiano, 2023]
-973. Cosa Voglio Ancora - Bresh [Che Io Mi Aiuti, 2020]
-974. Angelina Jolie - Bresh [Oro Blu, 2022]
-975. Andrea - Bresh [Oro Blu, 2022]
-976. Parà - Bresh [Oro Blu, 2022]
-977. Alcool & Acqua - Bresh [Oro Blu, 2022]
-978. Guasto D'Amore - Bresh [Singolo, 2023]
-979. Altamente Mia - Bresh [Singolo, 2023]
-980. Nightmares (Feat. Pinguini Tattici Nucleari) - Bresh [Singolo, 2023]
-981. Torcida - Bresh [Singolo, 2024]
-982. La Tana Del Granchio - Bresh [Mediterraneo, 2025]
-983. Umore Marea - Bresh [Mediterraneo, 2025]
-984. Il Limitare - Bresh [Mediterraneo, 2025]
-985. Chic - Izi [Fenice, 2016]
-986. Scusa - Izi [Fenice, 2016]
-987. Tutto Torna - Izi [Fenice, 2016]
-988. Pizzicato - Izi [Pizzicato, 2017]
-989. Pianto - Izi [Pizzicato, 2017]
-990. Wild Bandana (Feat. Tedua & Vaz Tè) - Izi [Pizzicato, 2017]
-991. Volare - Izi [Pizzicato, 2017]
-992. Magico - Izi [Aletheia, 2019]
-993. Fumo Da Solo - Izi [Aletheia, 2019]
-994. Flauto - Izi [Riot, 2020]
-995. Rozzi - Paky [Salvatore, 2022]
-996. Blauer - Paky [Salvatore, 2022]
-997. Mama I'm A Criminal - Paky [Salvatore, 2022]
-998. Auto Tedesca - Paky [Salvatore, 2022]
-999. Vita Sbagliata - Paky [Salvatore, 2022]
-1000. Star (Feat. Shiva) - Paky [Salvatore, 2022]
-1001. Shaka Zulu - Paky [Salvatore Vive, 2023]
-1002. EFFE - Tony Effe [Untouchable, 2021]
-1003. Balenciaga (Feat. Guè Pequeno) - Tony Effe [Untouchable, 2021]
-1004. Escort Lover (Feat. Guè Pequeno) - Tony Effe [Untouchable, 2021]
-1005. Boss - Tony Effe [Icon, 2024]
-1006. Taxi Sulla Luna (Feat. Emma & Takagi & Ketra) - Tony Effe [Icon, 2024]
-1007. Miu Miu - Tony Effe [Icon, 2024]
-1008. Sesso E Samba (Feat. Gaia) - Tony Effe [Icon, 2024]
-1009. Dopo Le 4 (Feat. Bresh & Tedua) - Tony Effe [Icon, 2024]
-1010. Damme 'Na Mano - Tony Effe [Singolo, 2025]
-1011. Mentalità - Baby Gang [EP1, 2021]
-1012. Cella 4 - Baby Gang [Delinquente, 2021]
-1013. Casablanca - Baby Gang [Innocente, 2023]
-1014. Resto Qua - Baby Gang [Innocente, 2023]
-1015. Hebs - Baby Gang [L'Angelo Del Male, 2024]
-1016. Adrenalina (Feat. Blanco & Marracash) - Baby Gang [L'Angelo Del Male, 2024]
-1017. Gli Occhi Della Tigre - Nayt [Raptus Vol. 2, 2017]
-1018. Animal - Nayt [Raptus Vol. 3, 2019]
-1019. Musica Ovunque - Nayt [Mood, 2020]
-1020. Sorpresa - Nayt [Doom, 2021]
-1021. Direzione Giusta - Nayt [Habitat, 2023]
-1022. Certi Sogni - Nayt [Lettera Q, 2024]
-1023. Santo - Sayf [Singolo, 2025]
-1024. Come To My City (RMX) - Guè, Ntò & Marracash [Singolo, 2013]
-  </script>
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs pointer-events-none"></div>
 
   <script>
     "use strict";
 
-    function reportFatalError(msg) {
-      var box = document.getElementById("error-box");
-      var txt = document.getElementById("error-text");
-      if (box && txt) {
-        txt.textContent = String(msg);
+    function showFatalBanner(err) {
+      var box = document.getElementById("fatal-error-box");
+      var msg = document.getElementById("fatal-error-msg");
+      if (box && msg) {
+        msg.textContent = String(err);
         box.classList.remove("hidden");
       }
     }
 
-    window.addEventListener("error", function (ev) {
-      reportFatalError(ev && ev.message ? ev.message : "Errore JavaScript imprevisto.");
+    window.addEventListener("error", function (e) {
+      showFatalBanner(e && e.message ? e.message : "Errore script imprevisto.");
     });
 
     document.addEventListener("DOMContentLoaded", function () {
       try {
-        var PLAYLIST_ID = "PLSPt7M8qqLFY";
+        var STORAGE_KEY_TRACKS = "rap_quiz_tracks_v1";
+        var STORAGE_KEY_PLAYLIST = "rap_quiz_playlist_id_v1";
+        var DEFAULT_PLAYLIST_ID = "PLSPt7M8qqLFY";
 
         /* --------------------------------------------------------------------
-           1. DEFINIZIONE COMPLETA DEI 6 ROUND
+           1. DEFINIZIONE DEI 6 ROUND DI GIOCO
         -------------------------------------------------------------------- */
-        var ROUNDS_META = {
+        var ROUNDS_CONFIG = {
           1: {
             num: 1,
             shortName: "TITOLO & ARTISTA",
             fullName: "Round 1 • Titolo & Artista",
-            mission: "Ascolta la base da 00:00 e indovina il titolo esatto e l'artista principale.",
+            instruction: "Ascolta la base da 00:00 e indovina titolo e artista della traccia.",
             points: 2,
-            autoStopMs: 0,
-            focusLabel: function (t) { return "🎵 TITOLO: " + t.title + " • ARTISTA: " + t.artist; },
-            hintLabel: function (t) {
-              return "Album: " + t.album + " (" + t.year + ") • Iniziale artista: '" + t.artist.charAt(0).toUpperCase() + "'";
+            flashMs: 0,
+            focusText: function (t) {
+              return "🎵 TITOLO & ARTISTA: " + t.rawDisplay;
+            },
+            hintText: function (t) {
+              var extra = [];
+              if (t.artist) extra.push("Iniziale artista: '" + t.artist.charAt(0).toUpperCase() + "'");
+              if (t.album) extra.push("Progetto: " + t.album);
+              if (t.year) extra.push("Anno: " + t.year);
+              extra.push("Posizione in playlist: #" + (t.idx + 1));
+              return extra.join(" • ");
             }
           },
           2: {
             num: 2,
             shortName: "INDOVINA L'ANNO",
             fullName: "Round 2 • Indovina l'Anno",
-            mission: "Indovina l'anno esatto di uscita del brano (o chi si avvicina di più entro ±1 anno).",
+            instruction: "Indovina l'anno di uscita del brano (o chi si avvicina di più entro ±1 anno).",
             points: 2,
-            autoStopMs: 0,
-            focusLabel: function (t) { return "📅 ANNO DI USCITA: " + t.year; },
-            hintLabel: function (t) {
-              var dec = t.year < 2010 ? "Anni 2000 (2002-2009)" : t.year < 2020 ? "Anni 2010 (2010-2019)" : "Anni 2020 (2020-2026)";
-              return "Periodo: " + dec + " • Artista: " + t.artist;
+            flashMs: 0,
+            focusText: function (t) {
+              return t.year
+                ? "📅 ANNO DI USCITA: " + t.year + " (" + t.rawDisplay + ")"
+                : "📅 BRANO: " + t.rawDisplay + " (Verifica anno uscita)";
+            },
+            hintText: function (t) {
+              if (t.year) {
+                var decade = t.year < 2010 ? "Anni 2000" : t.year < 2020 ? "Anni 2010" : "Anni 2020";
+                return "Periodo: " + decade + " • Artista: " + (t.artist || t.rawDisplay);
+              }
+              return "Artista/Titolo: " + (t.artist || t.rawDisplay) + " • Traccia #" + (t.idx + 1);
             }
           },
           3: {
             num: 3,
-            shortName: "INDOVINA L'ALBUM",
-            fullName: "Round 3 • Indovina l'Album / Progetto",
-            mission: "Indovina l'album ufficiale, il mixtape o se si tratta di un Singolo.",
+            shortName: "ALBUM / PROGETTO",
+            fullName: "Round 3 • Album / Progetto",
+            instruction: "Indovina l'album ufficiale, il mixtape, l'EP o se è un Singolo.",
             points: 2,
-            autoStopMs: 0,
-            focusLabel: function (t) { return "💿 ALBUM / PROGETTO: " + t.album + " (" + t.year + ")"; },
-            hintLabel: function (t) {
-              return "Artista: " + t.artist + " • Anno: " + t.year + " • Iniziale progetto: '" + t.album.charAt(0).toUpperCase() + "'";
+            flashMs: 0,
+            focusText: function (t) {
+              return t.album
+                ? "💿 ALBUM / PROGETTO: " + t.album + (t.year ? " (" + t.year + ")" : "")
+                : "💿 TRACCIA: " + t.rawDisplay;
+            },
+            hintText: function (t) {
+              var parts = [];
+              if (t.artist) parts.push("Artista: " + t.artist);
+              if (t.year) parts.push("Anno: " + t.year);
+              if (t.album) parts.push("Iniziale progetto: '" + t.album.charAt(0).toUpperCase() + "'");
+              return parts.length ? parts.join(" • ") : "Posizione in lista: #" + (t.idx + 1);
             }
           },
           4: {
             num: 4,
             shortName: "CHI CANTA / FEAT & CREW",
             fullName: "Round 4 • Chi Canta / Feat & Crew",
-            mission: "Indovina l'artista principale e tutti gli eventuali featuring presenti nella traccia.",
+            instruction: "Identifica l'artista principale, tutti gli eventuali featuring o la crew.",
             points: 3,
-            autoStopMs: 0,
-            focusLabel: function (t) {
-              return t.featuring
-                ? "🎙️ ARTISTA: " + t.artist + " • FEAT: " + t.featuring
-                : "🎙️ ARTISTA SOLISTA: " + t.artist + " (Nessun Feat.)";
+            flashMs: 0,
+            focusText: function (t) {
+              if (t.featuring) {
+                return "🎙️ ARTISTA: " + (t.artist || "Vedi traccia") + " • FEAT: " + t.featuring;
+              }
+              return "🎙️ ARTISTA / CREW: " + (t.artist || t.rawDisplay);
             },
-            hintLabel: function (t) {
+            hintText: function (t) {
               return t.featuring
-                ? "Questo brano contiene una collaborazione ufficiale! Album: " + t.album + " (" + t.year + ")"
-                : "Questo brano è una traccia solista senza featuring. Album: " + t.album + " (" + t.year + ")";
+                ? "Questa traccia contiene uno o più featuring ufficiali! (" + (t.year || "Rap ITA") + ")"
+                : "Traccia senza 'Feat.' esplicito nel titolo • Riga #" + (t.idx + 1);
             }
           },
           5: {
             num: 5,
             shortName: "FLASH 5 SECONDI",
-            fullName: "Round 5 • Flash 5 Secondi (Rap Roulette)",
-            mission: "L'audio si ferma automaticamente dopo 5 secondi! Indovina titolo e artista al volo.",
+            fullName: "Round 5 • Flash 5 Secondi",
+            instruction: "L'audio YouTube va in pausa automaticamente dopo 5 secondi! Riflessi pronti.",
             points: 3,
-            autoStopMs: 5000,
-            focusLabel: function (t) { return "⚡ FLASH RISPOSTA: " + t.title + " — " + t.artist; },
-            hintLabel: function (t) {
-              return "Anno: " + t.year + " • Album: " + t.album + " • Iniziale titolo: '" + t.title.charAt(0).toUpperCase() + "'";
+            flashMs: 5000,
+            focusText: function (t) {
+              return "⚡ FLASH 5s: " + t.rawDisplay;
+            },
+            hintText: function (t) {
+              return "Iniziale: '" + t.rawDisplay.charAt(0).toUpperCase() + "' • Riga #" + (t.idx + 1);
             }
           },
           6: {
             num: 6,
             shortName: "FINAL BATTLE x2",
-            fullName: "Round 6 • Final Battle Raddoppio x2",
-            mission: "Sfida finale decisiva! Indovina Titolo, Artista e Anno/Album per conquistare +4 PUNTI.",
+            fullName: "Round 6 • Final Battle x2",
+            instruction: "Manche decisiva a punteggio raddoppiato (+4 PT)! Indovina ogni dettaglio.",
             points: 4,
-            autoStopMs: 0,
-            focusLabel: function (t) { return "🔥 FINAL BATTLE (+4 PT): " + t.title + " — " + t.artist + " [" + t.album + ", " + t.year + "]"; },
-            hintLabel: function (t) {
-              return "Artista: " + t.artist + " • Anno: " + t.year + " • Numero brano in classifica: #" + t.id;
+            flashMs: 0,
+            focusText: function (t) {
+              return "🔥 FINAL BATTLE (+4 PT): " + t.rawDisplay;
+            },
+            hintText: function (t) {
+              return "Posizione nella playlist: #" + (t.idx + 1) + (t.year ? " • Anno: " + t.year : "");
             }
           }
         };
 
         /* --------------------------------------------------------------------
-           2. PARSING CANONICO DELLE 1.024 TRACCE (1..1024 -> INDEX 0..1023)
-              Formato riga: "1. Titolo (Feat. X) - Artista [Album, Anno]"
+           2. STATO GLOBALE APPLICAZIONE
         -------------------------------------------------------------------- */
-        function parseCanonicalTracks() {
-          var el = document.getElementById("tracks-db");
-          if (!el) throw new Error("Elemento #tracks-db non trovato.");
-          var lines = el.textContent.trim().split("\n");
-          var list = [];
+        var state = {
+          tracks: [], // Array 0-based: tracks[idx] = riga (idx + 1) di CANZONI QUIZ
+          playlistId: DEFAULT_PLAYLIST_ID,
+          playbackOrder: "random", // "random" | "sequential"
+          sequentialCursor: 0,
+          players: [
+            { id: 1, name: "Giocatore 1", score: 0 },
+            { id: 2, name: "Giocatore 2", score: 0 }
+          ],
+          roundMode: "all", // "all" | "1".."6"
+          songsPerRound: 3,
+          timerSeconds: 30,
+          currentRound: 1,
+          songInRound: 1,
+          targetIdx: 0,
+          activeIdx: 0,
+          usedIndices: {},
+          blockedIndices: {},
+          roundTimerId: null,
+          timeLeft: 30,
+          flashTimeoutId: null,
+          answerRevealed: false,
+          videoVisible: false
+        };
+
+        /* --------------------------------------------------------------------
+           3. PARSER 1:1 DEL FILE CANZONI QUIZ (RIGA 1 -> idx 0, RIGA N -> idx N-1)
+        -------------------------------------------------------------------- */
+        function parseCanzoniQuizText(rawText) {
+          if (!rawText || typeof rawText !== "string") return [];
+          var lines = rawText.replace(/\r\n/g, "\n").split("\n");
+          var parsed = [];
 
           for (var i = 0; i < lines.length; i++) {
-            var raw = lines[i].trim();
-            if (!raw) continue;
+            var line = lines[i].trim();
+            if (!line) continue;
 
-            // Estrai numero iniziale "123. "
-            var dotIdx = raw.indexOf(".");
-            var id = parseInt(raw.slice(0, dotIdx), 10);
-            var body = raw.slice(dotIdx + 1).trim();
+            // Rimuove eventuale numerazione iniziale "1. ", "1) ", "1 - "
+            var cleanLine = line.replace(/^\d+\s*[\.\)\-:]\s*/, "").trim();
+            if (!cleanLine) cleanLine = line;
 
-            // Estrai "[Album, Anno]" finale
-            var openBr = body.lastIndexOf("[");
-            var closeBr = body.lastIndexOf("]");
-            var album = "Singolo";
-            var year = 2020;
-            var mainPart = body;
+            var working = cleanLine;
+            var album = "";
+            var year = null;
 
-            if (openBr !== -1 && closeBr > openBr) {
-              mainPart = body.slice(0, openBr).trim();
-              var bracketText = body.slice(openBr + 1, closeBr).trim();
-              var lastComma = bracketText.lastIndexOf(",");
-              if (lastComma !== -1) {
-                album = bracketText.slice(0, lastComma).trim();
-                year = parseInt(bracketText.slice(lastComma + 1).trim(), 10) || 2020;
+            // Estrae eventuali metadati finali tra parentesi quadre [Album, Anno]
+            var brOpen = working.lastIndexOf("[");
+            var brClose = working.lastIndexOf("]");
+            if (brOpen !== -1 && brClose > brOpen) {
+              var inside = working.slice(brOpen + 1, brClose).trim();
+              working = working.slice(0, brOpen).trim();
+              var commaIdx = inside.lastIndexOf(",");
+              if (commaIdx !== -1) {
+                album = inside.slice(0, commaIdx).trim();
+                var y = parseInt(inside.slice(commaIdx + 1).trim(), 10);
+                if (!isNaN(y)) year = y;
               } else {
-                album = bracketText;
+                var yOnly = parseInt(inside, 10);
+                if (!isNaN(yOnly)) year = yOnly;
+                else album = inside;
               }
             }
 
-            // Separa "Titolo - Artista" usando l'ultimo " - "
-            var dashIdx = mainPart.lastIndexOf(" - ");
-            var title = mainPart;
-            var artist = "Artista Rap";
-            if (dashIdx !== -1) {
-              title = mainPart.slice(0, dashIdx).trim();
-              artist = mainPart.slice(dashIdx + 3).trim();
+            // Estrae eventuale anno tra parentesi tonde finali (2022)
+            if (!year) {
+              var yearMatch = working.match(/\((19\d\d|20\d\d)\)\s*$/);
+              if (yearMatch) {
+                year = parseInt(yearMatch[1], 10);
+                working = working.replace(/\((19\d\d|20\d\d)\)\s*$/, "").trim();
+              }
             }
 
-            // Estrai eventuali featuring dal titolo "(Feat. ...)"
-            var featMatch = title.match(/\(Feat\.\s*([^)]+)\)/i);
+            // Separa Titolo e Artista tramite " - " o " – "
+            var title = working;
+            var artist = "";
+            var sepMatch = working.match(/\s+[\-–—]\s+/);
+            if (sepMatch) {
+              var sepIdx = working.lastIndexOf(sepMatch[0]);
+              title = working.slice(0, sepIdx).trim();
+              artist = working.slice(sepIdx + sepMatch[0].length).trim();
+            }
+
+            // Estrae eventuali featuring
+            var featMatch = cleanLine.match(/(?:feat\.?|ft\.?)\s*([^)\]\-]+)/i);
             var featuring = featMatch ? featMatch[1].trim() : "";
 
-            list.push({
-              id: id,
-              origIdx: id - 1,
+            var idx = parsed.length; // 0-based esatto
+            parsed.push({
+              idx: idx,
+              lineNumber: idx + 1,
+              rawOriginal: line,
+              rawDisplay: cleanLine,
               title: title,
               artist: artist,
               featuring: featuring,
@@ -1589,117 +801,212 @@
               year: year
             });
           }
-          return list;
+          return parsed;
         }
 
-        var TRACKS = parseCanonicalTracks();
-        var badgeCount = document.getElementById("db-badge-count");
-        if (badgeCount) badgeCount.textContent = TRACKS.length + " Tracce • 6 Round";
+        function applyLoadedTracks(rawText, sourceLabel, persist) {
+          var list = parseCanzoniQuizText(rawText);
+          if (!list.length) {
+            showToast("⚠️ Il file non contiene righe valide.");
+            return false;
+          }
+          state.tracks = list;
+          state.usedIndices = {};
+          state.blockedIndices = {};
+          state.sequentialCursor = 0;
+
+          if (persist) {
+            try {
+              localStorage.setItem(STORAGE_KEY_TRACKS, rawText);
+            } catch (e) {}
+          }
+
+          updateArchiveSetupUI(sourceLabel);
+          return true;
+        }
+
+        function updateArchiveSetupUI(sourceLabel) {
+          var count = state.tracks.length;
+          var badge = document.getElementById("header-tracks-badge");
+          var icon = document.getElementById("archive-status-icon");
+          var title = document.getElementById("archive-status-title");
+          var desc = document.getElementById("archive-status-desc");
+          var prevBox = document.getElementById("archive-preview-box");
+          var prevLines = document.getElementById("archive-preview-lines");
+
+          if (count > 0) {
+            if (badge) badge.textContent = count + " tracce (1:1)";
+            if (icon) icon.textContent = "✅";
+            if (title) {
+              title.textContent = count + " tracce caricate in ordine 1:1 (" + (sourceLabel || "Archivio attivo") + ")";
+              title.className = "text-xs sm:text-sm font-extrabold text-emerald-400";
+            }
+            if (desc) {
+              desc.innerHTML = "Sincronizzazione garantita: <strong>Riga 1</strong> = Video #1 della playlist YouTube, fino alla <strong>Riga " + count + "</strong> = Video #" + count + ".";
+            }
+            if (prevBox && prevLines) {
+              prevBox.classList.remove("hidden");
+              var sample = state.tracks.slice(0, 3);
+              var html = sample.map(function (t) {
+                return '<div class="truncate"><span class="text-amber-400 font-bold">#' + t.lineNumber + '</span> (YT idx ' + t.idx + ') → ' + escapeHtml(t.rawDisplay) + '</div>';
+              }).join("");
+              if (count > 3) {
+                var last = state.tracks[count - 1];
+                html += '<div class="truncate text-zinc-400">... <span class="text-amber-400 font-bold">#' + last.lineNumber + '</span> (YT idx ' + last.idx + ') → ' + escapeHtml(last.rawDisplay) + '</div>';
+              }
+              prevLines.innerHTML = html;
+            }
+          } else {
+            if (badge) badge.textContent = "0 tracce caricate";
+            if (icon) icon.textContent = "📂";
+            if (title) {
+              title.textContent = "Nessun file CANZONI QUIZ caricato";
+              title.className = "text-xs sm:text-sm font-extrabold text-amber-300";
+            }
+            if (desc) {
+              desc.innerHTML = "Premi <strong>CARICA FILE CANZONI QUIZ (.txt)</strong> qui sotto per selezionare il tuo file dal telefono (oppure usa <strong>INCOLLA LISTA</strong>).";
+            }
+            if (prevBox) prevBox.classList.add("hidden");
+          }
+        }
+
+        function autoLoadTracksOnBoot() {
+          // 1. Ripristina eventuale Playlist ID salvata
+          try {
+            var savedPl = localStorage.getItem(STORAGE_KEY_PLAYLIST);
+            if (savedPl && savedPl.trim()) {
+              state.playlistId = savedPl.trim();
+              var plInp = document.getElementById("input-playlist-id");
+              if (plInp) plInp.value = state.playlistId;
+            }
+          } catch (e) {}
+
+          // 2. Controlla prima localStorage('rap_quiz_tracks_v1')
+          try {
+            var cached = localStorage.getItem(STORAGE_KEY_TRACKS);
+            if (cached && cached.trim()) {
+              if (applyLoadedTracks(cached, "Salvato in memoria", false)) {
+                return;
+              }
+            }
+          } catch (e) {}
+
+          // 3. Prova fetch automatico dei possibili nomi file su GitHub Pages
+          var candidates = [
+            "./CANZONI QUIZ.txt",
+            "./CANZONI%20QUIZ.txt",
+            "./canzoni_quiz.txt",
+            "./CANZONI_QUIZ.txt"
+          ];
+
+          function tryFetchIndex(i) {
+            if (i >= candidates.length) {
+              updateArchiveSetupUI("");
+              return;
+            }
+            fetch(candidates[i])
+              .then(function (res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.text();
+              })
+              .then(function (txt) {
+                if (!applyLoadedTracks(txt, candidates[i].replace("./", ""), true)) {
+                  tryFetchIndex(i + 1);
+                }
+              })
+              .catch(function () {
+                tryFetchIndex(i + 1);
+              });
+          }
+
+          tryFetchIndex(0);
+        }
 
         /* --------------------------------------------------------------------
-           3. STATO DEL GIOCO
-        -------------------------------------------------------------------- */
-        var game = {
-          players: [
-            { id: 1, name: "Giocatore 1", score: 0 },
-            { id: 2, name: "Giocatore 2", score: 0 }
-          ],
-          tournamentMode: "all", // "all" (1..6) oppure "1".."6"
-          songsPerRound: 3,
-          timerSeconds: 30,
-          currentRound: 1,
-          songInRound: 1,
-          currentTrack: null,
-          usedIds: {},
-          blockedIds: {},
-          roundTimer: null,
-          timeLeft: 30,
-          flashStopTimer: null,
-          answerRevealed: false
-        };
-
-        /* --------------------------------------------------------------------
-           4. MOTORE YOUTUBE SOLO-AUDIO CON SYNC 1:1 (cuePlaylist + playVideoAt)
+           4. MOTORE YOUTUBE IFRAME API CON SINCRONIZZAZIONE 1:1
         -------------------------------------------------------------------- */
         var ytPlayer = null;
         var ytReady = false;
         var ytPlaying = false;
         var ytVolume = 85;
-        var ytSyncAttempts = 0;
-        var ytClockInterval = null;
-        var ytVerifyTimeout = null;
+        var ytRetryCount = 0;
+        var ytLoadedPlaylistId = "";
+        var ytClockTimer = null;
 
-        function setAudioStatus(text, isPlayingNow) {
-          var msgEl = document.getElementById("yt-status-msg");
-          var eqEl = document.getElementById("audio-eq");
-          if (msgEl) msgEl.textContent = text;
-          if (eqEl) {
-            if (isPlayingNow) eqEl.classList.remove("eq-paused");
-            else eqEl.classList.add("eq-paused");
+        function setAudioVisualPlaying(isPlaying, statusMessage) {
+          ytPlaying = isPlaying;
+          var eq = document.getElementById("eq-bars-box");
+          var vinyl = document.getElementById("vinyl-disc");
+          var statusEl = document.getElementById("yt-live-status");
+          if (eq) {
+            if (isPlaying) eq.classList.remove("eq-paused");
+            else eq.classList.add("eq-paused");
+          }
+          if (vinyl) {
+            if (isPlaying) vinyl.classList.remove("vinyl-paused");
+            else vinyl.classList.add("vinyl-paused");
+          }
+          if (statusEl && statusMessage) {
+            statusEl.textContent = statusMessage;
           }
         }
 
-        function setSyncPill(expectedIdx, actualIdx) {
-          var pill = document.getElementById("yt-sync-pill");
-          if (!pill || !game.currentTrack) return;
-          if (actualIdx === -1 || actualIdx === undefined) {
-            pill.textContent = "Traccia #" + game.currentTrack.id + " • Target Idx " + expectedIdx;
-            pill.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-cyan-300";
-          } else if (actualIdx === expectedIdx) {
-            pill.textContent = "SYNC OK • #" + game.currentTrack.id + " (Idx " + actualIdx + ")";
-            pill.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-300";
-          } else {
-            pill.textContent = "IDX ATTESO " + expectedIdx + " ≠ YT " + actualIdx;
-            pill.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 border border-amber-500/50 text-amber-300";
+        function updateSyncPillAndRealignButton(idx) {
+          var pill = document.getElementById("live-sync-pill");
+          var btnRealign = document.getElementById("btn-realign-track");
+          var total = state.tracks.length;
+          if (pill) {
+            pill.textContent = "Traccia Playlist #" + (idx + 1) + " / " + total;
+          }
+          if (btnRealign) {
+            btnRealign.textContent = "🎯 Riallinea #" + (state.targetIdx + 1);
           }
         }
 
-        function startClockLoop() {
-          stopClockLoop();
-          ytClockInterval = setInterval(function () {
+        function startAudioClock() {
+          stopAudioClock();
+          ytClockTimer = setInterval(function () {
             if (!ytPlayer || !ytReady) return;
             try {
-              var cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
-              var clockEl = document.getElementById("yt-clock-display");
-              if (clockEl) {
-                var s = Math.max(0, Math.floor(cur || 0));
-                var mm = String(Math.floor(s / 60)).padStart(2, "0");
-                var ss = String(s % 60).padStart(2, "0");
-                clockEl.textContent = mm + ":" + ss;
-              }
+              var sec = Math.max(0, Math.floor(ytPlayer.getCurrentTime() || 0));
+              var mm = String(Math.floor(sec / 60)).padStart(2, "0");
+              var ss = String(sec % 60).padStart(2, "0");
+              var el = document.getElementById("yt-time-readout");
+              if (el) el.textContent = mm + ":" + ss;
             } catch (e) {}
-          }, 350);
+          }, 300);
         }
 
-        function stopClockLoop() {
-          if (ytClockInterval) {
-            clearInterval(ytClockInterval);
-            ytClockInterval = null;
+        function stopAudioClock() {
+          if (ytClockTimer) {
+            clearInterval(ytClockTimer);
+            ytClockTimer = null;
           }
         }
 
-        function ensureYouTubeAPI() {
+        function loadYouTubeSDK() {
           if (window.YT && window.YT.Player) {
-            if (!ytPlayer) createYTPlayer();
+            if (!ytPlayer) initYouTubePlayer();
             return;
           }
           window.onYouTubeIframeAPIReady = function () {
-            createYTPlayer();
+            initYouTubePlayer();
           };
-          if (!document.getElementById("yt-iframe-sdk")) {
-            var tag = document.createElement("script");
-            tag.id = "yt-iframe-sdk";
-            tag.src = "https://www.youtube.com/iframe_api";
-            document.head.appendChild(tag);
+          if (!document.getElementById("yt-api-script")) {
+            var s = document.createElement("script");
+            s.id = "yt-api-script";
+            s.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(s);
           }
         }
 
-        function createYTPlayer() {
-          var host = document.getElementById("yt-iframe-host");
-          if (!host || !window.YT || !window.YT.Player) return;
-          var pVars = {
+        function initYouTubePlayer() {
+          var mount = document.getElementById("yt-player-mount");
+          if (!mount || !window.YT || !window.YT.Player) return;
+
+          var vars = {
             autoplay: 0,
-            controls: 0,
+            controls: 1,
             disablekb: 1,
             fs: 0,
             iv_load_policy: 3,
@@ -1708,202 +1015,282 @@
             rel: 0
           };
           if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-            pVars.origin = window.location.origin;
+            vars.origin = window.location.origin;
           }
-          ytPlayer = new YT.Player("yt-iframe-host", {
-            width: "240",
-            height: "135",
-            playerVars: pVars,
+
+          ytPlayer = new YT.Player("yt-player-mount", {
+            width: "320",
+            height: "180",
+            playerVars: vars,
             events: {
               onReady: function (e) {
                 ytReady = true;
                 try { e.target.setVolume(ytVolume); } catch (err) {}
-                if (game.currentTrack) {
-                  cueExactPlaylistTrack(game.currentTrack);
+                if (state.tracks.length > 0) {
+                  playPlaylistIndex1to1(state.targetIdx);
                 }
               },
               onStateChange: function (e) {
-                if (!window.YT || !game.currentTrack) return;
-                var targetIdx = game.currentTrack.origIdx;
+                if (!window.YT) return;
+
+                // 5 = YT.PlayerState.CUED
                 if (e.data === YT.PlayerState.CUED) {
                   try {
-                    var idx = ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : -1;
-                    setSyncPill(targetIdx, idx);
-                    if (idx !== -1 && idx !== targetIdx) {
-                      ytPlayer.playVideoAt(targetIdx);
-                    } else {
-                      ytPlayer.seekTo(0, true);
-                      ytPlayer.playVideo();
-                    }
+                    ytPlayer.playVideoAt(state.targetIdx);
+                    ytPlayer.playVideo();
                   } catch (err) {}
-                } else if (e.data === YT.PlayerState.PLAYING) {
-                  ytPlaying = true;
-                  var actualIdx = -1;
-                  try { actualIdx = ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : -1; } catch (err) {}
-                  setSyncPill(targetIdx, actualIdx);
+                  return;
+                }
 
-                  if (actualIdx !== -1 && actualIdx !== targetIdx && ytSyncAttempts < 3) {
-                    ytSyncAttempts++;
-                    setAudioStatus("Riallineamento indice (" + actualIdx + " → " + targetIdx + ")...", false);
+                // 1 = YT.PlayerState.PLAYING
+                if (e.data === YT.PlayerState.PLAYING) {
+                  var actualIdx = -1;
+                  try {
+                    actualIdx = ytPlayer.getPlaylistIndex();
+                  } catch (err) {}
+
+                  // Se YouTube è partito dall'indice 0 invece di targetIdx, forza playVideoAt(targetIdx) fino a 2 tentativi
+                  if (actualIdx >= 0 && actualIdx !== state.targetIdx && ytRetryCount < 2) {
+                    ytRetryCount++;
+                    setAudioVisualPlaying(false, "Riallineamento YouTube (#" + (actualIdx + 1) + " → #" + (state.targetIdx + 1) + ")...");
                     try {
-                      ytPlayer.playVideoAt(targetIdx);
-                      setTimeout(function () {
-                        try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch (err2) {}
-                      }, 350);
+                      ytPlayer.playVideoAt(state.targetIdx);
                     } catch (err) {}
                     return;
                   }
 
-                  setAudioStatus("In riproduzione • Traccia #" + game.currentTrack.id + " (Idx " + targetIdx + ")", true);
-                  var alertBox = document.getElementById("yt-blocked-alert");
-                  if (alertBox) alertBox.classList.add("hidden");
-                  startClockLoop();
-                  scheduleFlashStopIfRound5();
-                } else if (e.data === YT.PlayerState.PAUSED) {
-                  ytPlaying = false;
-                  stopClockLoop();
-                  setAudioStatus("Audio in pausa", false);
-                } else if (e.data === YT.PlayerState.BUFFERING) {
-                  setAudioStatus("Caricamento Traccia #" + game.currentTrack.id + " (Idx " + targetIdx + ")...", false);
-                } else if (e.data === YT.PlayerState.ENDED) {
-                  ytPlaying = false;
-                  stopClockLoop();
-                  setAudioStatus("Brano terminato — premi Da 00:00", false);
+                  // Vincola la scheda quiz esattamente a tracks[actualIdx]
+                  var boundIdx = (actualIdx >= 0 && state.tracks[actualIdx]) ? actualIdx : state.targetIdx;
+                  bindQuizCardToExactIndex(boundIdx);
+
+                  var errBanner = document.getElementById("yt-error-banner");
+                  if (errBanner) errBanner.classList.add("hidden");
+
+                  setAudioVisualPlaying(true, "In riproduzione • Traccia Playlist #" + (boundIdx + 1) + " di " + state.tracks.length);
+                  startAudioClock();
+                  scheduleFlash5sStop();
+                  return;
+                }
+
+                // 2 = PAUSED
+                if (e.data === YT.PlayerState.PAUSED) {
+                  stopAudioClock();
+                  setAudioVisualPlaying(false, "Audio in pausa • Traccia #" + (state.activeIdx + 1));
+                  return;
+                }
+
+                // 3 = BUFFERING
+                if (e.data === YT.PlayerState.BUFFERING) {
+                  setAudioVisualPlaying(false, "Caricamento Traccia Playlist #" + (state.targetIdx + 1) + "...");
+                  return;
+                }
+
+                // 0 = ENDED
+                if (e.data === YT.PlayerState.ENDED) {
+                  stopAudioClock();
+                  setAudioVisualPlaying(false, "Brano terminato • Premi Da 00:00 per riascoltare");
                 }
               },
               onError: function (e) {
-                ytPlaying = false;
-                stopClockLoop();
+                stopAudioClock();
+                setAudioVisualPlaying(false, "Errore riproduzione traccia #" + (state.targetIdx + 1));
                 var code = e && e.data ? e.data : "?";
-                var alertBox = document.getElementById("yt-blocked-alert");
-                var reasonEl = document.getElementById("yt-blocked-reason");
-                if (reasonEl) {
-                  reasonEl.textContent = (code === 101 || code === 150)
-                    ? "Embed bloccato dall'etichetta (Errore " + code + "). Usa 'Salta Traccia Bloccata'."
-                    : "Video non disponibile nella playlist (Errore " + code + ").";
+                var banner = document.getElementById("yt-error-banner");
+                var detail = document.getElementById("yt-error-detail");
+                if (detail) {
+                  detail.textContent = (code === 101 || code === 150)
+                    ? "Il proprietario del video ha bloccato la riproduzione esterna (Errore " + code + "). Passa alla prossima traccia."
+                    : "Video non disponibile nella playlist YouTube (Errore " + code + ").";
                 }
-                if (alertBox) alertBox.classList.remove("hidden");
-                setAudioStatus("Traccia #" + (game.currentTrack ? game.currentTrack.id : "?") + " bloccata su YouTube", false);
+                if (banner) banner.classList.remove("hidden");
               }
             }
           });
         }
 
-        function cueExactPlaylistTrack(track) {
-          game.currentTrack = track;
-          ytSyncAttempts = 0;
-          if (ytVerifyTimeout) { clearTimeout(ytVerifyTimeout); ytVerifyTimeout = null; }
-          if (game.flashStopTimer) { clearTimeout(game.flashStopTimer); game.flashStopTimer = null; }
+        function playPlaylistIndex1to1(targetIdx) {
+          state.targetIdx = targetIdx;
+          state.activeIdx = targetIdx;
+          ytRetryCount = 0;
 
-          var alertBox = document.getElementById("yt-blocked-alert");
-          if (alertBox) alertBox.classList.add("hidden");
-          setSyncPill(track.origIdx, -1);
-          setAudioStatus("Sincronizzazione Traccia #" + track.id + " (indice " + track.origIdx + ")...", false);
+          if (state.flashTimeoutId) {
+            clearTimeout(state.flashTimeoutId);
+            state.flashTimeoutId = null;
+          }
+
+          var errBanner = document.getElementById("yt-error-banner");
+          if (errBanner) errBanner.classList.add("hidden");
+
+          bindQuizCardToExactIndex(targetIdx);
+          setAudioVisualPlaying(false, "Sincronizzazione Traccia Playlist #" + (targetIdx + 1) + "...");
 
           if (!ytPlayer || !ytReady) {
-            ensureYouTubeAPI();
+            loadYouTubeSDK();
             return;
           }
 
           try {
             ytPlayer.setVolume(ytVolume);
-            ytPlayer.cuePlaylist({
-              listType: "playlist",
-              list: PLAYLIST_ID,
-              index: track.origIdx,
-              startSeconds: 0
-            });
-
-            ytVerifyTimeout = setTimeout(function () {
-              if (!ytPlayer || !ytReady || !game.currentTrack || game.currentTrack.id !== track.id) return;
-              try {
-                var idxNow = ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : -1;
-                if (idxNow !== track.origIdx) {
-                  ytPlayer.playVideoAt(track.origIdx);
-                }
-                ytPlayer.seekTo(0, true);
-                ytPlayer.playVideo();
-              } catch (err) {}
-            }, 650);
-          } catch (err) {
-            setAudioStatus("Errore durante il caricamento della playlist YouTube.", false);
-          }
-        }
-
-        function forceSyncCurrentTrack() {
-          if (!game.currentTrack) return;
-          ytSyncAttempts = 0;
-          var idx = game.currentTrack.origIdx;
-          showToast("Forzatura indice playlist " + idx + " (Traccia #" + game.currentTrack.id + ")...");
-          if (ytPlayer && ytReady) {
-            try {
-              ytPlayer.playVideoAt(idx);
-              setTimeout(function () {
-                try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch (e) {}
-              }, 300);
-            } catch (e) {
-              cueExactPlaylistTrack(game.currentTrack);
+            if (ytLoadedPlaylistId === state.playlistId) {
+              ytPlayer.playVideoAt(targetIdx);
+              ytPlayer.seekTo(0, true);
+              ytPlayer.playVideo();
+            } else {
+              ytLoadedPlaylistId = state.playlistId;
+              ytPlayer.cuePlaylist({
+                listType: "playlist",
+                list: state.playlistId,
+                index: targetIdx,
+                startSeconds: 0
+              });
             }
-          } else {
-            cueExactPlaylistTrack(game.currentTrack);
+          } catch (err) {
+            ytLoadedPlaylistId = "";
+            setAudioVisualPlaying(false, "Errore caricamento playlist YouTube.");
           }
         }
 
-        function scheduleFlashStopIfRound5() {
-          var meta = ROUNDS_META[game.currentRound];
-          if (!meta || !meta.autoStopMs) return;
-          if (game.flashStopTimer) clearTimeout(game.flashStopTimer);
-          game.flashStopTimer = setTimeout(function () {
+        function scheduleFlash5sStop() {
+          var roundCfg = ROUNDS_CONFIG[state.currentRound];
+          if (!roundCfg || !roundCfg.flashMs) return;
+          if (state.flashTimeoutId) clearTimeout(state.flashTimeoutId);
+          state.flashTimeoutId = setTimeout(function () {
             if (ytPlayer && ytReady && ytPlaying) {
               try { ytPlayer.pauseVideo(); } catch (e) {}
               showToast("⚡ Stop automatico Flash 5 Secondi!");
             }
-          }, meta.autoStopMs);
+          }, roundCfg.flashMs);
         }
 
         /* --------------------------------------------------------------------
-           5. UI HELPERS & RENDERING
+           5. SINCRONIZZAZIONE SCHEDA QUIZ CON tracks[actualIdx]
         -------------------------------------------------------------------- */
-        function showToast(text) {
-          var box = document.getElementById("toast-box");
-          if (!box) return;
-          var item = document.createElement("div");
-          item.className = "pointer-events-auto px-3.5 py-2.5 rounded-2xl bg-zinc-900 border border-amber-500/40 text-xs font-bold text-white shadow-xl transition-opacity duration-300";
-          item.textContent = text;
-          box.appendChild(item);
-          setTimeout(function () {
-            item.style.opacity = "0";
-            setTimeout(function () { item.remove(); }, 300);
-          }, 2600);
-        }
+        function bindQuizCardToExactIndex(idx) {
+          var track = state.tracks[idx];
+          if (!track) return;
+          state.activeIdx = idx;
+          state.usedIndices[idx] = true;
 
-        function escapeHtml(str) {
-          return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-        }
+          updateSyncPillAndRealignButton(idx);
 
-        function switchView(viewId) {
-          ["view-setup", "view-game", "view-podium"].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) {
-              if (id === viewId) el.classList.remove("hidden");
-              else el.classList.add("hidden");
-            }
-          });
-          var sb = document.getElementById("scoreboard-section");
-          if (sb) {
-            if (viewId === "view-game") sb.classList.remove("hidden");
-            else sb.classList.add("hidden");
+          // Se l'utente aveva già premuto Rivela Risposta, aggiorna istantaneamente i testi alla traccia reale
+          if (state.answerRevealed) {
+            populateAnswerCard(track);
           }
         }
 
-        function renderScoreboard() {
-          var grid = document.getElementById("scoreboard-grid");
+        function populateAnswerCard(track) {
+          var roundCfg = ROUNDS_CONFIG[state.currentRound] || ROUNDS_CONFIG[1];
+          document.getElementById("answer-line-badge").textContent =
+            "✅ RIGA #" + track.lineNumber + " DI CANZONI QUIZ (Indice Playlist " + track.idx + ")";
+          document.getElementById("answer-round-focus").textContent = roundCfg.focusText(track);
+          document.getElementById("answer-raw-line").textContent = track.rawDisplay;
+
+          var details = [];
+          if (track.title) details.push("Titolo: " + track.title);
+          if (track.artist) details.push("Artista: " + track.artist);
+          if (track.album) details.push("Album: " + track.album);
+          if (track.year) details.push("Anno: " + track.year);
+          document.getElementById("answer-parsed-details").textContent = details.join(" • ");
+        }
+
+        function setVideoMaskState(showVideo) {
+          state.videoVisible = showVideo;
+          var wrapper = document.getElementById("yt-player-wrapper");
+          var btn = document.getElementById("btn-toggle-video");
+          if (wrapper) {
+            wrapper.className = showVideo ? "yt-revealed-stage mt-2" : "yt-masked-stage";
+          }
+          if (btn) {
+            btn.textContent = showVideo ? "🙈 Nascondi Video YouTube" : "📺 Mostra Video YouTube";
+          }
+        }
+
+        /* --------------------------------------------------------------------
+           6. LOGICA PARTITA, TIMER, ESTRAZIONE E PUNTEGGI
+        -------------------------------------------------------------------- */
+        function pickNextTrackIndex() {
+          var total = state.tracks.length;
+          if (total === 0) return 0;
+
+          if (state.playbackOrder === "sequential") {
+            for (var step = 0; step < total; step++) {
+              var candidate = (state.sequentialCursor + step) % total;
+              if (!state.blockedIndices[candidate]) {
+                state.sequentialCursor = (candidate + 1) % total;
+                return candidate;
+              }
+            }
+            state.blockedIndices = {};
+            var fallback = state.sequentialCursor % total;
+            state.sequentialCursor = (fallback + 1) % total;
+            return fallback;
+          }
+
+          // Casuale senza ripetizioni finché non si esauriscono le tracce
+          var available = [];
+          for (var i = 0; i < total; i++) {
+            if (!state.usedIndices[i] && !state.blockedIndices[i]) {
+              available.push(i);
+            }
+          }
+          if (available.length === 0) {
+            state.usedIndices = {};
+            for (var j = 0; j < total; j++) {
+              if (!state.blockedIndices[j]) available.push(j);
+            }
+          }
+          if (available.length === 0) {
+            state.blockedIndices = {};
+            return Math.floor(Math.random() * total);
+          }
+          return available[Math.floor(Math.random() * available.length)];
+        }
+
+        function startQuestionTimer() {
+          if (state.roundTimerId) clearInterval(state.roundTimerId);
+          state.timeLeft = state.timerSeconds;
+          renderTimer();
+
+          state.roundTimerId = setInterval(function () {
+            if (state.answerRevealed) return;
+            state.timeLeft--;
+            renderTimer();
+            if (state.timeLeft <= 0) {
+              clearInterval(state.roundTimerId);
+              state.roundTimerId = null;
+              showToast("⏱️ Tempo scaduto!");
+            }
+          }, 1000);
+        }
+
+        function renderTimer() {
+          var txt = document.getElementById("game-timer-text");
+          var bar = document.getElementById("game-timer-bar");
+          var sec = Math.max(0, state.timeLeft);
+          if (txt) txt.textContent = String(sec);
+          if (bar) {
+            var pct = Math.max(0, Math.min(100, (sec / state.timerSeconds) * 100));
+            bar.style.width = pct + "%";
+          }
+        }
+
+        function renderRoundTabs() {
+          document.querySelectorAll(".btn-round-tab").forEach(function (btn) {
+            var r = Number(btn.getAttribute("data-jump-round"));
+            if (r === state.currentRound) {
+              btn.className = "btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border bg-amber-500 text-black border-amber-400 transition";
+            } else {
+              btn.className = "btn-round-tab shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-black border bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white transition";
+            }
+          });
+        }
+
+        function renderHudPlayers() {
+          var grid = document.getElementById("hud-players-grid");
           if (!grid) return;
-          var sorted = game.players.slice().sort(function (a, b) { return b.score - a.score; });
+          var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+
           grid.innerHTML = sorted.map(function (p, idx) {
             var medal = idx === 0 ? "👑" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
             return (
@@ -1912,255 +1299,137 @@
                   '<span class="text-sm shrink-0">' + medal + '</span>' +
                   '<span class="font-bold text-xs sm:text-sm text-white truncate">' + escapeHtml(p.name) + '</span>' +
                 '</div>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                  '<button type="button" data-delta="-1" data-pid="' + p.id + '" class="btn-score-adj w-7 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-300 font-black text-xs">-1</button>' +
-                  '<span class="min-w-[36px] text-center font-display text-base font-bold text-amber-400">' + p.score + '</span>' +
-                  '<button type="button" data-delta="1" data-pid="' + p.id + '" class="btn-score-adj w-7 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-black text-xs">+1</button>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                  '<button type="button" data-pid="' + p.id + '" data-delta="-1" class="btn-hud-score w-7 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-300 font-black text-xs">-1</button>' +
+                  '<span class="min-w-[34px] text-center font-display text-base font-bold text-amber-400">' + p.score + '</span>' +
+                  '<button type="button" data-pid="' + p.id + '" data-delta="1" class="btn-hud-score w-7 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-black text-xs">+1</button>' +
                 '</div>' +
               '</div>'
             );
           }).join("");
 
-          grid.querySelectorAll(".btn-score-adj").forEach(function (btn) {
+          grid.querySelectorAll(".btn-hud-score").forEach(function (btn) {
             btn.addEventListener("click", function (e) {
               var pid = Number(e.currentTarget.getAttribute("data-pid"));
               var delta = Number(e.currentTarget.getAttribute("data-delta"));
-              adjustPlayerScore(pid, delta);
+              changePlayerScore(pid, delta);
             });
           });
         }
 
-        function adjustPlayerScore(playerId, delta) {
-          for (var i = 0; i < game.players.length; i++) {
-            if (game.players[i].id === playerId) {
-              game.players[i].score += delta;
+        function changePlayerScore(playerId, delta) {
+          for (var i = 0; i < state.players.length; i++) {
+            if (state.players[i].id === playerId) {
+              state.players[i].score += delta;
               break;
             }
           }
-          renderScoreboard();
+          renderHudPlayers();
         }
 
-        /* --------------------------------------------------------------------
-           6. GESTIONE SETUP GIOCATORI (2-8)
-        -------------------------------------------------------------------- */
-        function refreshSetupPlayersUI() {
-          var list = document.getElementById("setup-players-list");
-          var countEl = document.getElementById("setup-player-count");
-          if (countEl) countEl.textContent = String(game.players.length);
-          if (!list) return;
+        function startTurn() {
+          var roundCfg = ROUNDS_CONFIG[state.currentRound] || ROUNDS_CONFIG[1];
+          var nextIdx = pickNextTrackIndex();
 
-          list.innerHTML = game.players.map(function (p, idx) {
-            var removeBtn = game.players.length > 2
-              ? '<button type="button" data-remove-pid="' + p.id + '" class="btn-remove-player w-10 h-10 rounded-xl bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-400 font-bold text-xs">✕</button>'
-              : "";
-            return (
-              '<div class="flex items-center gap-2 player-row">' +
-                '<span class="w-8 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs font-black text-amber-400">#' + (idx + 1) + '</span>' +
-                '<input type="text" data-pid="' + p.id + '" value="' + escapeHtml(p.name) + '" placeholder="Nome giocatore..." class="player-name-input flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none" />' +
-                removeBtn +
-              '</div>'
-            );
-          }).join("");
+          state.answerRevealed = false;
+          setVideoMaskState(false);
+          renderRoundTabs();
 
-          list.querySelectorAll(".player-name-input").forEach(function (inp) {
-            inp.addEventListener("input", function (e) {
-              var pid = Number(e.target.getAttribute("data-pid"));
-              for (var i = 0; i < game.players.length; i++) {
-                if (game.players[i].id === pid) {
-                  game.players[i].name = e.target.value;
-                  break;
-                }
-              }
-            });
-          });
+          var pts = roundCfg.points;
+          document.getElementById("hud-round-badge").textContent = "ROUND " + roundCfg.num + " • " + roundCfg.shortName;
+          document.getElementById("game-round-kicker").textContent =
+            (state.roundMode === "all" ? "ROUND " + roundCfg.num + " DI 6" : "ROUND SINGOLO " + roundCfg.num) + " • " + roundCfg.shortName;
+          document.getElementById("game-round-heading").textContent =
+            "Brano " + state.songInRound + " di " + state.songsPerRound + " • Vale +" + pts + " PT";
+          document.getElementById("game-round-instruction").textContent = roundCfg.instruction;
+          document.getElementById("label-round-points").textContent = "+" + pts + " PT";
 
-          list.querySelectorAll(".btn-remove-player").forEach(function (btn) {
-            btn.addEventListener("click", function (e) {
-              var pid = Number(e.currentTarget.getAttribute("data-remove-pid"));
-              game.players = game.players.filter(function (p) { return p.id !== pid; });
-              refreshSetupPlayersUI();
-            });
-          });
-        }
-
-        document.getElementById("btn-add-player").addEventListener("click", function () {
-          if (game.players.length >= 8) {
-            showToast("Massimo 8 giocatori consentiti.");
-            return;
-          }
-          var maxId = 0;
-          game.players.forEach(function (p) { if (p.id > maxId) maxId = p.id; });
-          game.players.push({ id: maxId + 1, name: "Giocatore " + (maxId + 1), score: 0 });
-          refreshSetupPlayersUI();
-        });
-
-        /* --------------------------------------------------------------------
-           7. LOGICA PARTITA E TUTTI E 6 I ROUND
-        -------------------------------------------------------------------- */
-        function pickTrackForRound(roundNum) {
-          var pool = [];
-          for (var i = 0; i < TRACKS.length; i++) {
-            var t = TRACKS[i];
-            if (game.usedIds[t.id] || game.blockedIds[t.id]) continue;
-            // Nel Round 4 (Chi Canta / Feat) privilegia tracce con featuring (75% probabilità)
-            if (roundNum === 4 && !t.featuring && Math.random() < 0.75) continue;
-            pool.push(t);
-          }
-          if (pool.length === 0) {
-            for (var j = 0; j < TRACKS.length; j++) {
-              if (!game.usedIds[TRACKS[j].id] && !game.blockedIds[TRACKS[j].id]) {
-                pool.push(TRACKS[j]);
-              }
-            }
-          }
-          if (pool.length === 0) {
-            game.usedIds = {};
-            pool = TRACKS;
-          }
-          var chosen = pool[Math.floor(Math.random() * pool.length)];
-          game.usedIds[chosen.id] = true;
-          return chosen;
-        }
-
-        function startRoundTimer() {
-          if (game.roundTimer) clearInterval(game.roundTimer);
-          game.timeLeft = game.timerSeconds;
-          updateTimerUI();
-
-          game.roundTimer = setInterval(function () {
-            if (game.answerRevealed) return;
-            game.timeLeft--;
-            updateTimerUI();
-            if (game.timeLeft <= 0) {
-              clearInterval(game.roundTimer);
-              game.roundTimer = null;
-              showToast("⏱️ Tempo scaduto!");
-            }
-          }, 1000);
-        }
-
-        function updateTimerUI() {
-          var disp = document.getElementById("game-timer-display");
-          var bar = document.getElementById("game-timer-bar");
-          var sec = Math.max(0, game.timeLeft);
-          if (disp) disp.textContent = String(sec);
-          if (bar) {
-            var pct = Math.max(0, Math.min(100, (sec / game.timerSeconds) * 100));
-            bar.style.width = pct + "%";
-          }
-        }
-
-        function updateRoundTabsUI() {
-          document.querySelectorAll(".btn-jump-round").forEach(function (btn) {
-            var r = Number(btn.getAttribute("data-jump-round"));
-            if (r === game.currentRound) {
-              btn.className = "btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border bg-amber-500 text-black border-amber-400 transition";
-            } else {
-              btn.className = "btn-jump-round shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black border bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white transition";
-            }
-          });
-        }
-
-        function loadTurnSong() {
-          var meta = ROUNDS_META[game.currentRound] || ROUNDS_META[1];
-          var track = pickTrackForRound(game.currentRound);
-          game.currentTrack = track;
-          game.answerRevealed = false;
-
-          updateRoundTabsUI();
-
-          var worth = meta.points;
-          document.getElementById("hud-round-label").textContent = "ROUND " + meta.num + " • " + meta.shortName;
-          document.getElementById("game-round-subtitle").textContent =
-            (game.tournamentMode === "all" ? "ROUND " + meta.num + " DI 6" : "ROUND SINGOLO " + meta.num) + " • " + meta.shortName;
-          document.getElementById("game-round-title").textContent =
-            "Brano " + game.songInRound + " di " + game.songsPerRound + " • Vale +" + worth + " PT";
-          document.getElementById("game-round-mission").textContent = meta.mission;
-          document.getElementById("points-worth-label").textContent = "+" + worth + " PT";
-
-          var flashBadge = document.getElementById("game-flash-badge");
-          if (flashBadge) {
-            if (meta.autoStopMs > 0) flashBadge.classList.remove("hidden");
-            else flashBadge.classList.add("hidden");
+          var flashBadge = document.getElementById("badge-flash-5s");
+          var replay5Btn = document.getElementById("btn-replay-5s");
+          if (roundCfg.flashMs > 0) {
+            if (flashBadge) flashBadge.classList.remove("hidden");
+            if (replay5Btn) replay5Btn.classList.remove("hidden");
+          } else {
+            if (flashBadge) flashBadge.classList.add("hidden");
+            if (replay5Btn) replay5Btn.classList.add("hidden");
           }
 
-          document.getElementById("hint-container").classList.add("hidden");
-          document.getElementById("answer-box").classList.add("hidden");
+          document.getElementById("box-hint").classList.add("hidden");
+          document.getElementById("box-answer").classList.add("hidden");
 
           // Pulsanti assegnazione punti
-          var awardGrid = document.getElementById("award-players-grid");
-          awardGrid.innerHTML = game.players.map(function (p) {
+          var awardGrid = document.getElementById("award-buttons-grid");
+          awardGrid.innerHTML = state.players.map(function (p) {
             return (
-              '<button type="button" data-award-pid="' + p.id + '" class="btn-award-point p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-200 font-extrabold text-xs sm:text-sm truncate transition">' +
-                '+' + worth + ' PT • ' + escapeHtml(p.name) +
+              '<button type="button" data-award-pid="' + p.id + '" class="btn-award-pts p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-200 font-extrabold text-xs sm:text-sm truncate transition">' +
+                '+' + pts + ' PT • ' + escapeHtml(p.name) +
               '</button>'
             );
           }).join("");
 
-          awardGrid.querySelectorAll(".btn-award-point").forEach(function (btn) {
+          awardGrid.querySelectorAll(".btn-award-pts").forEach(function (btn) {
             btn.addEventListener("click", function (e) {
               var pid = Number(e.currentTarget.getAttribute("data-award-pid"));
-              adjustPlayerScore(pid, worth);
-              revealAnswerUI();
-              showToast("+" + worth + " punti assegnati!");
+              changePlayerScore(pid, pts);
+              revealAnswer();
+              showToast("+" + pts + " punti assegnati!");
             });
           });
 
-          renderScoreboard();
-          startRoundTimer();
-          cueExactPlaylistTrack(track);
+          renderHudPlayers();
+          startQuestionTimer();
+          playPlaylistIndex1to1(nextIdx);
         }
 
-        function revealAnswerUI() {
-          if (!game.currentTrack) return;
-          game.answerRevealed = true;
-          if (game.roundTimer) { clearInterval(game.roundTimer); game.roundTimer = null; }
-          var t = game.currentTrack;
-          var meta = ROUNDS_META[game.currentRound] || ROUNDS_META[1];
-
-          document.getElementById("answer-meta-badge").textContent =
-            "✅ Soluzione Ufficiale • Riga #" + t.id + " (Playlist idx " + t.origIdx + ")";
-          document.getElementById("answer-focus-banner").textContent = meta.focusLabel(t);
-          document.getElementById("answer-title").textContent = t.title;
-          document.getElementById("answer-artist").textContent = t.artist + (t.featuring ? " (Feat. " + t.featuring + ")" : "");
-          document.getElementById("answer-extra").textContent = "Album/Progetto: " + t.album + " • Anno: " + t.year;
-          document.getElementById("answer-box").classList.remove("hidden");
+        function revealAnswer() {
+          var track = state.tracks[state.activeIdx];
+          if (!track) return;
+          state.answerRevealed = true;
+          if (state.roundTimerId) {
+            clearInterval(state.roundTimerId);
+            state.roundTimerId = null;
+          }
+          populateAnswerCard(track);
+          document.getElementById("box-answer").classList.remove("hidden");
         }
 
-        function goToNextStep() {
-          if (game.songInRound < game.songsPerRound) {
-            game.songInRound++;
-            loadTurnSong();
+        function advanceGameFlow() {
+          if (state.songInRound < state.songsPerRound) {
+            state.songInRound++;
+            startTurn();
             return;
           }
-
-          if (game.tournamentMode === "all" && game.currentRound < 6) {
-            game.currentRound++;
-            game.songInRound = 1;
-            var nextMeta = ROUNDS_META[game.currentRound];
-            showToast("🔥 Inizia " + (nextMeta ? nextMeta.fullName : "Round " + game.currentRound) + "!");
-            loadTurnSong();
+          if (state.roundMode === "all" && state.currentRound < 6) {
+            state.currentRound++;
+            state.songInRound = 1;
+            showToast("🔥 Inizia " + ROUNDS_CONFIG[state.currentRound].fullName + "!");
+            startTurn();
           } else {
-            finishTournament();
+            showPodium();
           }
         }
 
-        function finishTournament() {
-          if (game.roundTimer) { clearInterval(game.roundTimer); game.roundTimer = null; }
-          if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
-          switchView("view-podium");
+        function showPodium() {
+          if (state.roundTimerId) {
+            clearInterval(state.roundTimerId);
+            state.roundTimerId = null;
+          }
+          if (ytPlayer && ytReady) {
+            try { ytPlayer.pauseVideo(); } catch (e) {}
+          }
+          switchScreen("view-podium");
 
-          var sorted = game.players.slice().sort(function (a, b) { return b.score - a.score; });
-          var winner = sorted[0];
-          document.getElementById("podium-winner-name").textContent = winner ? winner.name : "Vincitore";
-          document.getElementById("podium-winner-score").textContent = (winner ? winner.score : 0) + " PUNTI";
+          var sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+          var top = sorted[0];
+          document.getElementById("podium-winner-name").textContent = top ? top.name : "Vincitore";
+          document.getElementById("podium-winner-points").textContent = (top ? top.score : 0) + " PUNTI";
 
-          document.getElementById("podium-ranking-list").innerHTML = sorted.map(function (p, idx) {
-            var badge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
+          document.getElementById("podium-standings").innerHTML = sorted.map(function (p, idx) {
+            var icon = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
             return (
               '<div class="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-950 border ' + (idx === 0 ? "border-amber-500" : "border-zinc-800") + '">' +
                 '<div class="flex items-center gap-3">' +
-                  '<span class="text-lg font-black">' + badge + '</span>' +
+                  '<span class="text-lg font-black">' + icon + '</span>' +
                   '<span class="font-bold text-white">' + escapeHtml(p.name) + '</span>' +
                 '</div>' +
                 '<span class="font-display text-lg font-bold text-amber-400">' + p.score + ' PT</span>' +
@@ -2170,44 +1439,190 @@
         }
 
         /* --------------------------------------------------------------------
-           8. COLLEGAMENTO PULSANTI
+           7. UTILITY UI & EVENT LISTENERS
         -------------------------------------------------------------------- */
+        function switchScreen(screenId) {
+          ["view-setup", "view-game", "view-podium"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+              if (id === screenId) el.classList.remove("hidden");
+              else el.classList.add("hidden");
+            }
+          });
+          var hud = document.getElementById("hud-scoreboard");
+          if (hud) {
+            if (screenId === "view-game") hud.classList.remove("hidden");
+            else hud.classList.add("hidden");
+          }
+        }
+
+        function escapeHtml(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function showToast(msg) {
+          var box = document.getElementById("toast-container");
+          if (!box) return;
+          var el = document.createElement("div");
+          el.className = "pointer-events-auto px-3.5 py-2.5 rounded-2xl bg-zinc-900 border border-amber-500/50 text-xs font-bold text-white shadow-xl transition-opacity duration-300";
+          el.textContent = msg;
+          box.appendChild(el);
+          setTimeout(function () {
+            el.style.opacity = "0";
+            setTimeout(function () { el.remove(); }, 300);
+          }, 2600);
+        }
+
+        // Caricamento file .txt dal telefono
+        document.getElementById("input-file-canzoni").addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var ok = applyLoadedTracks(String(ev.target.result || ""), file.name, true);
+            if (ok) {
+              showToast("✅ Caricate " + state.tracks.length + " tracce da " + file.name + "!");
+            }
+          };
+          reader.readAsText(file, "UTF-8");
+        });
+
+        // Modale Incolla Lista
+        document.getElementById("btn-open-paste-modal").addEventListener("click", function () {
+          document.getElementById("modal-paste").classList.remove("hidden");
+        });
+        function closePasteModal() {
+          document.getElementById("modal-paste").classList.add("hidden");
+        }
+        document.getElementById("btn-close-paste").addEventListener("click", closePasteModal);
+        document.getElementById("btn-cancel-paste").addEventListener("click", closePasteModal);
+        document.getElementById("btn-save-paste").addEventListener("click", function () {
+          var txt = document.getElementById("textarea-paste-tracks").value;
+          if (applyLoadedTracks(txt, "Lista incollata", true)) {
+            closePasteModal();
+            showToast("✅ Salvate " + state.tracks.length + " tracce in ordine 1:1!");
+          }
+        });
+
+        // Svuota lista salvata
+        document.getElementById("btn-clear-saved-tracks").addEventListener("click", function () {
+          state.tracks = [];
+          try { localStorage.removeItem(STORAGE_KEY_TRACKS); } catch (e) {}
+          updateArchiveSetupUI("");
+          showToast("Lista rimossa dalla memoria.");
+        });
+
+        // Modifica Playlist ID
+        document.getElementById("input-playlist-id").addEventListener("input", function (e) {
+          var val = e.target.value.trim();
+          state.playlistId = val || DEFAULT_PLAYLIST_ID;
+          ytLoadedPlaylistId = "";
+          try { localStorage.setItem(STORAGE_KEY_PLAYLIST, state.playlistId); } catch (err) {}
+        });
+
+        // Gestione Giocatori
+        function renderSetupPlayers() {
+          var container = document.getElementById("setup-players-container");
+          var countLabel = document.getElementById("setup-player-count");
+          if (countLabel) countLabel.textContent = String(state.players.length);
+          if (!container) return;
+
+          container.innerHTML = state.players.map(function (p, idx) {
+            var delBtn = state.players.length > 2
+              ? '<button type="button" data-del-pid="' + p.id + '" class="btn-del-player w-10 h-10 rounded-xl bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-400 font-bold text-xs">✕</button>'
+              : "";
+            return (
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-8 h-10 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center text-xs font-black text-amber-400">#' + (idx + 1) + '</span>' +
+                '<input type="text" data-pid="' + p.id + '" value="' + escapeHtml(p.name) + '" class="player-name-input flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none" />' +
+                delBtn +
+              '</div>'
+            );
+          }).join("");
+
+          container.querySelectorAll(".player-name-input").forEach(function (inp) {
+            inp.addEventListener("input", function (e) {
+              var pid = Number(e.target.getAttribute("data-pid"));
+              for (var i = 0; i < state.players.length; i++) {
+                if (state.players[i].id === pid) {
+                  state.players[i].name = e.target.value;
+                  break;
+                }
+              }
+            });
+          });
+
+          container.querySelectorAll(".btn-del-player").forEach(function (btn) {
+            btn.addEventListener("click", function (e) {
+              var pid = Number(e.currentTarget.getAttribute("data-del-pid"));
+              state.players = state.players.filter(function (p) { return p.id !== pid; });
+              renderSetupPlayers();
+            });
+          });
+        }
+
+        document.getElementById("btn-add-player").addEventListener("click", function () {
+          if (state.players.length >= 8) {
+            showToast("Massimo 8 giocatori.");
+            return;
+          }
+          var maxId = 0;
+          state.players.forEach(function (p) { if (p.id > maxId) maxId = p.id; });
+          state.players.push({ id: maxId + 1, name: "Giocatore " + (maxId + 1), score: 0 });
+          renderSetupPlayers();
+        });
+
+        // Avvio Partita
         document.getElementById("btn-start-game").addEventListener("click", function () {
+          if (!state.tracks.length) {
+            showToast("⚠️ Carica prima il file CANZONI QUIZ (.txt) o incolla la lista!");
+            document.getElementById("archive-status-card").scrollIntoView({ behavior: "smooth" });
+            return;
+          }
+
           document.querySelectorAll(".player-name-input").forEach(function (inp, idx) {
-            if (game.players[idx]) {
-              var val = inp.value.trim();
-              game.players[idx].name = val || ("Giocatore " + (idx + 1));
-              game.players[idx].score = 0;
+            if (state.players[idx]) {
+              state.players[idx].name = inp.value.trim() || ("Giocatore " + (idx + 1));
+              state.players[idx].score = 0;
             }
           });
 
-          var modeVal = document.getElementById("select-start-round").value;
-          game.tournamentMode = modeVal;
-          game.currentRound = modeVal === "all" ? 1 : (parseInt(modeVal, 10) || 1);
-          game.songsPerRound = parseInt(document.getElementById("select-songs-per-round").value, 10) || 3;
-          game.timerSeconds = parseInt(document.getElementById("select-timer-sec").value, 10) || 30;
-          game.songInRound = 1;
-          game.usedIds = {};
+          var plVal = document.getElementById("input-playlist-id").value.trim();
+          state.playlistId = plVal || DEFAULT_PLAYLIST_ID;
+          state.playbackOrder = document.getElementById("select-playback-order").value;
+          state.roundMode = document.getElementById("select-round-mode").value;
+          state.currentRound = state.roundMode === "all" ? 1 : (parseInt(state.roundMode, 10) || 1);
+          state.songsPerRound = parseInt(document.getElementById("select-songs-per-round").value, 10) || 3;
+          state.timerSeconds = parseInt(document.getElementById("select-timer-seconds").value, 10) || 30;
+          state.songInRound = 1;
+          state.usedIndices = {};
+          state.sequentialCursor = 0;
 
-          switchView("view-game");
-          loadTurnSong();
+          switchScreen("view-game");
+          startTurn();
         });
 
-        document.querySelectorAll(".btn-jump-round").forEach(function (btn) {
+        // Cambio Round Rapido in partita
+        document.querySelectorAll(".btn-round-tab").forEach(function (btn) {
           btn.addEventListener("click", function (e) {
             var r = Number(e.currentTarget.getAttribute("data-jump-round"));
             if (r >= 1 && r <= 6) {
-              game.currentRound = r;
-              game.songInRound = 1;
-              showToast("Passaggio diretto a " + ROUNDS_META[r].fullName);
-              loadTurnSong();
+              state.currentRound = r;
+              state.songInRound = 1;
+              showToast("Round selezionato: " + ROUNDS_CONFIG[r].fullName);
+              startTurn();
             }
           });
         });
 
-        document.getElementById("btn-yt-playpause").addEventListener("click", function () {
+        // Controlli Player YouTube
+        document.getElementById("btn-audio-toggle").addEventListener("click", function () {
           if (!ytPlayer || !ytReady) {
-            if (game.currentTrack) cueExactPlaylistTrack(game.currentTrack);
+            playPlaylistIndex1to1(state.targetIdx);
             return;
           }
           try {
@@ -2216,90 +1631,115 @@
           } catch (e) {}
         });
 
-        document.getElementById("btn-yt-restart").addEventListener("click", function () {
-          if (!game.currentTrack) return;
+        document.getElementById("btn-audio-restart").addEventListener("click", function () {
           if (ytPlayer && ytReady) {
             try {
-              var idxNow = ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : game.currentTrack.origIdx;
-              if (idxNow !== game.currentTrack.origIdx) {
-                ytPlayer.playVideoAt(game.currentTrack.origIdx);
-              }
               ytPlayer.seekTo(0, true);
               ytPlayer.playVideo();
               return;
             } catch (e) {}
           }
-          cueExactPlaylistTrack(game.currentTrack);
+          playPlaylistIndex1to1(state.targetIdx);
         });
 
-        document.getElementById("btn-force-sync").addEventListener("click", forceSyncCurrentTrack);
-
-        document.getElementById("btn-skip-blocked").addEventListener("click", function () {
-          if (game.currentTrack) {
-            game.blockedIds[game.currentTrack.id] = true;
-            showToast("Traccia #" + game.currentTrack.id + " saltata.");
+        document.getElementById("btn-replay-5s").addEventListener("click", function () {
+          if (ytPlayer && ytReady) {
+            try {
+              ytPlayer.seekTo(0, true);
+              ytPlayer.playVideo();
+            } catch (e) {}
           }
-          loadTurnSong();
         });
 
-        document.getElementById("volume-slider").addEventListener("input", function (e) {
+        document.getElementById("btn-realign-track").addEventListener("click", function () {
+          ytRetryCount = 0;
+          showToast("🎯 Riallineamento forzato a Traccia #" + (state.targetIdx + 1) + "...");
+          if (ytPlayer && ytReady) {
+            try {
+              ytPlayer.playVideoAt(state.targetIdx);
+              ytPlayer.seekTo(0, true);
+              ytPlayer.playVideo();
+              return;
+            } catch (e) {}
+          }
+          playPlaylistIndex1to1(state.targetIdx);
+        });
+
+        document.getElementById("btn-skip-unavailable").addEventListener("click", function () {
+          state.blockedIndices[state.targetIdx] = true;
+          showToast("Traccia #" + (state.targetIdx + 1) + " segnata come non disponibile.");
+          startTurn();
+        });
+
+        document.getElementById("input-volume").addEventListener("input", function (e) {
           ytVolume = Number(e.target.value);
-          document.getElementById("volume-label").textContent = ytVolume + "%";
+          document.getElementById("label-volume").textContent = ytVolume + "%";
           if (ytPlayer && ytReady) {
             try { ytPlayer.setVolume(ytVolume); } catch (err) {}
           }
         });
 
-        document.getElementById("btn-show-hint").addEventListener("click", function () {
-          if (!game.currentTrack) return;
-          var meta = ROUNDS_META[game.currentRound] || ROUNDS_META[1];
-          document.getElementById("hint-text").textContent = meta.hintLabel(game.currentTrack);
-          document.getElementById("hint-container").classList.remove("hidden");
+        document.getElementById("btn-hint").addEventListener("click", function () {
+          var track = state.tracks[state.activeIdx];
+          if (!track) return;
+          var roundCfg = ROUNDS_CONFIG[state.currentRound] || ROUNDS_CONFIG[1];
+          document.getElementById("text-hint").textContent = roundCfg.hintText(track);
+          document.getElementById("box-hint").classList.remove("hidden");
         });
 
-        document.getElementById("btn-reveal-answer").addEventListener("click", revealAnswerUI);
-        document.getElementById("btn-skip-song").addEventListener("click", loadTurnSong);
-        document.getElementById("btn-next-song").addEventListener("click", goToNextStep);
+        document.getElementById("btn-reveal").addEventListener("click", revealAnswer);
 
-        function returnToSetup() {
-          if (game.roundTimer) { clearInterval(game.roundTimer); game.roundTimer = null; }
-          if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (e) {} }
-          refreshSetupPlayersUI();
-          switchView("view-setup");
+        document.getElementById("btn-toggle-video").addEventListener("click", function () {
+          setVideoMaskState(!state.videoVisible);
+        });
+
+        document.getElementById("btn-next-track-skip").addEventListener("click", startTurn);
+        document.getElementById("btn-next-turn").addEventListener("click", advanceGameFlow);
+
+        function goBackToSetup() {
+          if (state.roundTimerId) {
+            clearInterval(state.roundTimerId);
+            state.roundTimerId = null;
+          }
+          if (ytPlayer && ytReady) {
+            try { ytPlayer.pauseVideo(); } catch (e) {}
+          }
+          renderSetupPlayers();
+          switchScreen("view-setup");
         }
 
-        document.getElementById("btn-home-setup").addEventListener("click", returnToSetup);
-        document.getElementById("btn-restart-tournament").addEventListener("click", returnToSetup);
+        document.getElementById("btn-nav-setup").addEventListener("click", goBackToSetup);
+        document.getElementById("btn-new-match").addEventListener("click", goBackToSetup);
 
-        /* --------------------------------------------------------------------
-           9. MODALE ARCHIVIO 1.024 TRACCE
-        -------------------------------------------------------------------- */
-        function renderArchiveModal(query) {
-          var listEl = document.getElementById("archive-list");
+        // Modale Archivio 1:1
+        function renderArchiveModal(filterText) {
+          var listEl = document.getElementById("archive-modal-list");
           if (!listEl) return;
-          var q = (query || "").trim().toLowerCase();
-          var matches = [];
-          for (var i = 0; i < TRACKS.length; i++) {
-            var t = TRACKS[i];
+          if (!state.tracks.length) {
+            listEl.innerHTML = '<div class="p-4 text-center text-zinc-400">Nessuna lista caricata. Torna nel Setup e carica il file <strong>CANZONI QUIZ (.txt)</strong>.</div>';
+            return;
+          }
+          var q = (filterText || "").trim().toLowerCase();
+          var results = [];
+          for (var i = 0; i < state.tracks.length; i++) {
+            var t = state.tracks[i];
             if (
               !q ||
-              String(t.id) === q ||
-              ("#" + t.id) === q ||
-              t.title.toLowerCase().indexOf(q) !== -1 ||
-              t.artist.toLowerCase().indexOf(q) !== -1 ||
-              t.album.toLowerCase().indexOf(q) !== -1 ||
-              String(t.year).indexOf(q) !== -1
+              String(t.lineNumber) === q ||
+              ("#" + t.lineNumber) === q ||
+              t.rawDisplay.toLowerCase().indexOf(q) !== -1
             ) {
-              matches.push(t);
-              if (matches.length >= 150) break;
+              results.push(t);
+              if (results.length >= 200) break;
             }
           }
-          listEl.innerHTML = matches.map(function (t) {
+          listEl.innerHTML = results.map(function (t) {
             return (
               '<div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-2">' +
                 '<div class="min-w-0">' +
-                  '<div class="font-bold text-white truncate"><span class="text-amber-400 font-mono">#' + t.id + '</span> (idx ' + t.origIdx + ') • ' + escapeHtml(t.title) + ' — <span class="text-purple-300">' + escapeHtml(t.artist) + '</span></div>' +
-                  '<div class="text-[11px] text-zinc-400">' + escapeHtml(t.album) + ' (' + t.year + ')</div>' +
+                  '<span class="font-mono font-black text-amber-400">#' + t.lineNumber + '</span> ' +
+                  '<span class="text-[11px] font-mono text-zinc-500">(YT idx ' + t.idx + ')</span> ' +
+                  '<span class="font-bold text-white">' + escapeHtml(t.rawDisplay) + '</span>' +
                 '</div>' +
               '</div>'
             );
@@ -2313,14 +1753,15 @@
         document.getElementById("btn-close-archive").addEventListener("click", function () {
           document.getElementById("modal-archive").classList.add("hidden");
         });
-        document.getElementById("archive-search").addEventListener("input", function (e) {
+        document.getElementById("input-archive-search").addEventListener("input", function (e) {
           renderArchiveModal(e.target.value);
         });
 
-        // Inizializza listener giocatori
-        refreshSetupPlayersUI();
-      } catch (err) {
-        reportFatalError(err && err.stack ? err.stack : String(err));
+        // Boot iniziale
+        renderSetupPlayers();
+        autoLoadTracksOnBoot();
+      } catch (fatal) {
+        showFatalBanner(fatal && fatal.stack ? fatal.stack : String(fatal));
       }
     });
   </script>
