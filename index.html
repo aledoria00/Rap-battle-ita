@@ -445,8 +445,100 @@
       return null;
     }
 
-    // Nomenclatura: "1. (rapper) nome canzone (RMX) (Feat. nome rapper) (nome album) codice_videoID"
-    // dove (RMX) e (Feat. ...) possono esserci o mancare, e (nome album) può contenere (Deluxe) al suo interno.
+    function isYearOrDateTag(val) {
+      const s = String(val || "").trim();
+      if (!s) return false;
+      if (/^(?:19|20)\d{2}$/.test(s)) return true;
+      if (/^\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?$/.test(s)) return true;
+      if (/^\d{4}[\/\-]\d{1,2}(?:[\/\-]\d{1,2})?$/.test(s)) return true;
+      return false;
+    }
+
+    function isFeatTag(val) {
+      return /^(?:feat(?:uring)?|ft|with|con)\.?\b/i.test(String(val || "").trim());
+    }
+
+    function isRmxTag(val) {
+      return /^(?:rmx|remix|edit|versione|vip)$/i.test(String(val || "").trim());
+    }
+
+    // Estrae eventuali tag finali come (2016) o (12/05/2016) senza scambiarli per il nome dell'album
+    function peelTrailingDateOrMetaParens(str) {
+      let current = str.trim();
+      let yearOrDate = null;
+
+      while (current.endsWith(")")) {
+        const part = extractTrailingBalancedParens(current);
+        if (!part) break;
+        if (isYearOrDateTag(part.content)) {
+          if (!yearOrDate) yearOrDate = part.content;
+          current = part.before.trim();
+        } else {
+          break;
+        }
+      }
+
+      return { rest: current, yearOrDate };
+    }
+
+    // Estrae tutti i tag tra parentesi che compaiono prima dell'album (es. (RMX), (Feat. ...), o feat/rmx anche in posizioni varie)
+    function extractFeatAndRmxFromParens(str) {
+      let current = str.trim();
+      let hasFeat = false;
+      const featList = [];
+      let isRmx = false;
+
+      // Prima controlla i gruppi finali prima dell'album
+      while (current.endsWith(")")) {
+        const part = extractTrailingBalancedParens(current);
+        if (!part) break;
+
+        if (isFeatTag(part.content)) {
+          hasFeat = true;
+          const cleanedFeat = part.content
+            .replace(/^(?:feat(?:uring)?|ft|with|con)\.?\s*/i, "")
+            .trim();
+          if (cleanedFeat) featList.unshift(cleanedFeat);
+          current = part.before.trim();
+        } else if (isRmxTag(part.content)) {
+          isRmx = true;
+          current = part.before.trim();
+        } else {
+          break;
+        }
+      }
+
+      // Controlla anche eventuali altre parentesi nella parte del titolo (es. titolo (Feat. X) (RMX) oppure (RMX) prima di (Feat. X))
+      current = current.replace(/\(([^()]+)\)/g, (fullMatch, inner) => {
+        const trimmedInner = inner.trim();
+        if (isFeatTag(trimmedInner)) {
+          hasFeat = true;
+          const cleanedFeat = trimmedInner
+            .replace(/^(?:feat(?:uring)?|ft|with|con)\.?\s*/i, "")
+            .trim();
+          if (cleanedFeat && !featList.includes(cleanedFeat)) {
+            featList.push(cleanedFeat);
+          }
+          return " ";
+        }
+        if (isRmxTag(trimmedInner)) {
+          isRmx = true;
+          return " ";
+        }
+        return fullMatch;
+      });
+
+      return {
+        title: current.replace(/\s+/g, " ").trim(),
+        hasFeat,
+        featArtists: featList.length ? featList.join(", ") : null,
+        isRmx
+      };
+    }
+
+    // Nomenclatura supportata:
+    // "1. (rapper) nome canzone (RMX) (Feat. nome rapper) (nome album) (anno/data) codice_videoID"
+    // dove (RMX), (Feat. ...) e (anno/data) possono esserci o mancare, e (nome album) può contenere (Deluxe) al suo interno.
     function parseSongLine(line) {
       const cleanLine = line.trim();
       if (!cleanLine) return null;
@@ -463,45 +555,31 @@
       const beforeVideo = vidMatch[1].trim();
       const videoId = vidMatch[2].trim();
 
-      const albumPart = extractTrailingBalancedParens(beforeVideo);
-      if (!albumPart) return null;
-      const album = albumPart.content;
+      // Rimuove eventuali date/anni finali (es. "(2016)") così non diventano il nome dell'album
+      const peeledDate = peelTrailingDateOrMetaParens(beforeVideo);
+      const afterDate = peeledDate.rest;
 
-      let titleAndTags = albumPart.before.trim();
-      if (!titleAndTags) return null;
+      let album = "Singolo / Album non indicato";
+      let titleAndTags = afterDate;
 
-      let hasFeat = false;
-      let featArtists = null;
-      const featPart = extractTrailingBalancedParens(titleAndTags);
-      if (featPart && /^(?:feat|ft)\.?\b/i.test(featPart.content)) {
-        hasFeat = true;
-        featArtists = featPart.content.replace(/^(?:feat|ft)\.?\s*/i, "").trim() || null;
-        titleAndTags = featPart.before.trim();
+      const lastParens = extractTrailingBalancedParens(afterDate);
+      if (lastParens && !isFeatTag(lastParens.content) && !isRmxTag(lastParens.content)) {
+        album = lastParens.content || album;
+        titleAndTags = lastParens.before.trim();
       }
 
-      let isRmx = false;
-      const rmxPart = extractTrailingBalancedParens(titleAndTags);
-      if (rmxPart && /^(?:rmx|remix)$/i.test(rmxPart.content)) {
-        isRmx = true;
-        titleAndTags = rmxPart.before.trim();
-      }
-
-      const rawTitle = titleAndTags.trim();
+      const meta = extractFeatAndRmxFromParens(titleAndTags);
+      const rawTitle = meta.title;
       if (!rawTitle) return null;
-
-      const cleanTitle = rawTitle
-        .replace(/\(\s*(?:feat|ft)\.?\s*[^)]+\)/gi, "")
-        .replace(/\(\s*(?:rmx|remix)\s*\)/gi, "")
-        .replace(/\s+/g, " ")
-        .trim();
 
       return {
         rapper,
         rawTitle,
-        cleanTitle,
-        isRmx,
-        hasFeat,
-        featArtists,
+        cleanTitle: rawTitle,
+        isRmx: meta.isRmx,
+        hasFeat: meta.hasFeat,
+        featArtists: meta.featArtists,
+        yearOrDate: peeledDate.yearOrDate,
         album,
         videoId
       };
