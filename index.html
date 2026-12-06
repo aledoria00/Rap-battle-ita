@@ -178,65 +178,86 @@
       color: var(--danger);
     }
 
-    .player-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 560px;
-      aspect-ratio: 16 / 9;
-      margin: 0 auto 14px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #000;
+    /* Player solo audio (nessun video visibile) */
+    .audio-deck {
+      background: var(--card-2);
       border: 1px solid var(--border);
-    }
-
-    .player-wrap.hidden-video #yt-player {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .video-hidden-overlay {
-      display: none;
-      position: absolute;
-      inset: 54px 0 0 0;
-      background: #090b10;
-      z-index: 2;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 6px;
-      color: var(--muted);
-      font-size: 0.92rem;
-      text-align: center;
+      border-radius: 12px;
       padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
     }
 
-    .player-wrap.hidden-video .video-hidden-overlay {
-      display: flex;
+    .audio-status-banner {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
 
-    .anti-spoiler-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 54px;
-      background: #090b10;
-      z-index: 3;
+    .audio-status-banner.revealed {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .audio-controls-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
+      gap: 12px;
+    }
+
+    .audio-wave {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+      padding: 0 6px;
+    }
+
+    .audio-wave span {
+      display: block;
+      width: 4px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: height 0.2s ease;
+    }
+
+    .audio-deck.playing .audio-wave span:nth-child(1) { animation: eq 0.7s infinite ease-in-out; }
+    .audio-deck.playing .audio-wave span:nth-child(2) { animation: eq 0.5s infinite ease-in-out 0.15s; }
+    .audio-deck.playing .audio-wave span:nth-child(3) { animation: eq 0.8s infinite ease-in-out 0.3s; }
+    .audio-deck.playing .audio-wave span:nth-child(4) { animation: eq 0.6s infinite ease-in-out 0.1s; }
+
+    @keyframes eq {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.85rem;
       color: var(--muted);
-      border-bottom: 1px solid #1f2433;
-      padding: 0 12px;
-      text-align: center;
     }
 
-    .anti-spoiler-top.revealed {
-      background: rgba(15, 17, 23, 0.92);
-      color: var(--text);
-      font-weight: 600;
+    .volume-wrap input[type="range"] {
+      width: 100px;
+      accent-color: var(--accent);
+    }
+
+    /* Contenitore YouTube nascosto fuori schermo per estrarre solo l'audio */
+    .hidden-yt-engine {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 240px;
+      height: 135px;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
 
     .hint-box {
@@ -250,6 +271,21 @@
     }
 
     .hint-box.visible {
+      display: block;
+    }
+
+    .solution-box {
+      background: rgba(59, 130, 246, 0.13);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #dbeafe;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .solution-box.visible {
       display: block;
     }
 
@@ -359,7 +395,7 @@
             <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
           </div>
           <div class="row">
-            <button id="toggleVideoBtn" type="button" class="secondary">Nascondi video</button>
+            <button id="revealSolutionBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
             <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
             <button id="skipSongBtn" type="button" class="secondary" disabled>Salta brano</button>
             <button id="backToSetupBtn" type="button" class="secondary">Giocatori</button>
@@ -387,13 +423,23 @@
           </div>
         </div>
 
-        <div id="playerWrap" class="player-wrap">
-          <div id="spoilerBanner" class="anti-spoiler-top">🕵️ Ascolta e indovina il titolo del brano</div>
-          <div id="videoHiddenOverlay" class="video-hidden-overlay">
-            <strong>🙈 Video nascosto</strong>
-            <span>L'audio continua a riprodursi in sottofondo</span>
+        <!-- Player solo audio -->
+        <div id="audioDeck" class="audio-deck">
+          <div id="spoilerBanner" class="audio-status-banner">🕵️ Ascolta e indovina il titolo del brano</div>
+          <div class="audio-controls-row">
+            <div class="audio-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <button id="audioPlayPauseBtn" type="button" class="secondary">▶️ Avvia audio</button>
+            <button id="audioRestartBtn" type="button" class="secondary">⏮️ Dall'inizio</button>
+            <label class="volume-wrap">
+              🔊
+              <input id="volumeSlider" type="range" min="0" max="100" value="100" />
+            </label>
           </div>
-          <div id="yt-player"></div>
+          <div id="audioStateText" class="muted" style="margin-top: 8px; font-size: 0.82rem;">
+            In attesa dell'avvio del brano...
+          </div>
         </div>
 
         <div id="hintBox" class="hint-box"></div>
@@ -413,8 +459,14 @@
         </div>
 
         <div id="feedbackBox" class="feedback"></div>
+        <div id="solutionBox" class="solution-box"></div>
       </div>
     </div>
+  </div>
+
+  <!-- Motore audio YouTube nascosto -->
+  <div class="hidden-yt-engine" aria-hidden="true">
+    <div id="yt-player"></div>
   </div>
 
   <!-- YouTube IFrame Player API -->
@@ -422,7 +474,6 @@
   <script>
     const DEFAULT_SONGS_URL = "./VIDEOID+CANZONI.txt";
 
-    // Estrae l'ultimo gruppo bilanciato di parentesi tonde "(...)" partendo dalla fine di una stringa
     function extractTrailingBalancedParens(str) {
       const trimmed = str.trim();
       if (!trimmed.endsWith(")")) return null;
@@ -462,7 +513,6 @@
       return /^(?:rmx|remix|edit|versione|vip)$/i.test(String(val || "").trim());
     }
 
-    // Estrae eventuali tag finali come (2016) o (12/05/2016) senza scambiarli per il nome dell'album
     function peelTrailingDateOrMetaParens(str) {
       let current = str.trim();
       let yearOrDate = null;
@@ -481,14 +531,12 @@
       return { rest: current, yearOrDate };
     }
 
-    // Estrae tutti i tag tra parentesi che compaiono prima dell'album (es. (RMX), (Feat. ...), o feat/rmx anche in posizioni varie)
     function extractFeatAndRmxFromParens(str) {
       let current = str.trim();
       let hasFeat = false;
       const featList = [];
       let isRmx = false;
 
-      // Prima controlla i gruppi finali prima dell'album
       while (current.endsWith(")")) {
         const part = extractTrailingBalancedParens(current);
         if (!part) break;
@@ -508,7 +556,6 @@
         }
       }
 
-      // Controlla anche eventuali altre parentesi nella parte del titolo (es. titolo (Feat. X) (RMX) oppure (RMX) prima di (Feat. X))
       current = current.replace(/\(([^()]+)\)/g, (fullMatch, inner) => {
         const trimmedInner = inner.trim();
         if (isFeatTag(trimmedInner)) {
@@ -536,9 +583,6 @@
       };
     }
 
-    // Nomenclatura supportata:
-    // "1. (rapper) nome canzone (RMX) (Feat. nome rapper) (nome album) (anno/data) codice_videoID"
-    // dove (RMX), (Feat. ...) e (anno/data) possono esserci o mancare, e (nome album) può contenere (Deluxe) al suo interno.
     function parseSongLine(line) {
       const cleanLine = line.trim();
       if (!cleanLine) return null;
@@ -555,7 +599,6 @@
       const beforeVideo = vidMatch[1].trim();
       const videoId = vidMatch[2].trim();
 
-      // Rimuove eventuali date/anni finali (es. "(2016)") così non diventano il nome dell'album
       const peeledDate = peelTrailingDateOrMetaParens(beforeVideo);
       const afterDate = peeledDate.rest;
 
@@ -601,7 +644,7 @@
     let currentSong = null;
     let roundActive = false;
     let hintShown = false;
-    let videoHidden = false;
+    let songStartedPlaying = false;
 
     let players = [
       { id: crypto.randomUUID(), name: "Giocatore 1", score: 0 },
@@ -617,10 +660,24 @@
     let ytPlayer = null;
     let ytReady = false;
 
+    const audioDeck = document.getElementById("audioDeck");
+    const audioPlayPauseBtn = document.getElementById("audioPlayPauseBtn");
+    const audioRestartBtn = document.getElementById("audioRestartBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const audioStateText = document.getElementById("audioStateText");
+
+    function updateAudioUI(isPlaying, customLabel) {
+      audioDeck.classList.toggle("playing", isPlaying);
+      audioPlayPauseBtn.textContent = isPlaying ? "⏸️ Pausa audio" : "▶️ Avvia audio";
+      if (customLabel) {
+        audioStateText.textContent = customLabel;
+      }
+    }
+
     window.onYouTubeIframeAPIReady = function () {
       ytPlayer = new YT.Player("yt-player", {
-        height: "100%",
-        width: "100%",
+        height: "135",
+        width: "240",
         videoId: "",
         playerVars: {
           start: 0,
@@ -631,12 +688,31 @@
         events: {
           onReady: () => {
             ytReady = true;
+            ytPlayer.setVolume(Number(volumeSlider.value));
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              updateAudioUI(true, "🎵 Audio in riproduzione...");
+              // Il timer parte esattamente nel momento in cui l'audio della canzone parte davvero
+              if (roundActive && !songStartedPlaying) {
+                songStartedPlaying = true;
+                startMainTimer();
+              }
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              updateAudioUI(false, "⏸️ Audio in pausa");
+            } else if (event.data === YT.PlayerState.BUFFERING) {
+              updateAudioUI(false, "⏳ Caricamento audio...");
+            } else if (event.data === YT.PlayerState.ENDED) {
+              updateAudioUI(false, "⏹️ Brano terminato");
+            }
           }
         }
       });
     };
 
-    function playVideoFromStart(videoId) {
+    function playAudioFromStart(videoId) {
+      songStartedPlaying = false;
+      updateAudioUI(false, "⏳ Caricamento audio... il timer partirà all'avvio della canzone");
       if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== "function") return;
       ytPlayer.loadVideoById({
         videoId,
@@ -649,6 +725,28 @@
         }
       }, 250);
     }
+
+    audioPlayPauseBtn.addEventListener("click", () => {
+      if (!ytReady || !ytPlayer || !currentSong) return;
+      const state = ytPlayer.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    });
+
+    audioRestartBtn.addEventListener("click", () => {
+      if (!ytReady || !ytPlayer || !currentSong) return;
+      ytPlayer.seekTo(0, true);
+      ytPlayer.playVideo();
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      if (ytReady && ytPlayer && typeof ytPlayer.setVolume === "function") {
+        ytPlayer.setVolume(Number(volumeSlider.value));
+      }
+    });
 
     const setupScreen = document.getElementById("setupScreen");
     const round1Screen = document.getElementById("round1Screen");
@@ -669,7 +767,7 @@
     const roundPlayersList = document.getElementById("roundPlayersList");
 
     const songCounter = document.getElementById("songCounter");
-    const toggleVideoBtn = document.getElementById("toggleVideoBtn");
+    const revealSolutionBtn = document.getElementById("revealSolutionBtn");
     const nextSongBtn = document.getElementById("nextSongBtn");
     const skipSongBtn = document.getElementById("skipSongBtn");
 
@@ -681,7 +779,6 @@
     const buzzTimerDisplay = document.getElementById("buzzTimerDisplay");
     const buzzedPlayerLabel = document.getElementById("buzzedPlayerLabel");
 
-    const playerWrap = document.getElementById("playerWrap");
     const spoilerBanner = document.getElementById("spoilerBanner");
     const hintBox = document.getElementById("hintBox");
     const buzzerControls = document.getElementById("buzzerControls");
@@ -690,6 +787,7 @@
     const guessInput = document.getElementById("guessInput");
     const submitGuessBtn = document.getElementById("submitGuessBtn");
     const feedbackBox = document.getElementById("feedbackBox");
+    const solutionBox = document.getElementById("solutionBox");
 
     function updateDiagnostics(skippedEntries) {
       if (!skippedEntries.length) {
@@ -838,16 +936,6 @@
       });
     }
 
-    function setVideoHidden(hidden) {
-      videoHidden = hidden;
-      playerWrap.classList.toggle("hidden-video", videoHidden);
-      toggleVideoBtn.textContent = videoHidden ? "Mostra video" : "Nascondi video";
-    }
-
-    toggleVideoBtn.addEventListener("click", () => {
-      setVideoHidden(!videoHidden);
-    });
-
     startRound1Btn.addEventListener("click", () => {
       if (!songs.length || !players.length) return;
       setupScreen.style.display = "none";
@@ -860,12 +948,15 @@
     backToSetupBtn.addEventListener("click", () => {
       clearAllTimers();
       roundActive = false;
+      songStartedPlaying = false;
       activeBuzzerPlayerId = null;
       answerArea.style.display = "none";
       skipSongBtn.disabled = true;
+      revealSolutionBtn.disabled = true;
       if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
         ytPlayer.stopVideo();
       }
+      updateAudioUI(false, "Audio fermato");
       round1Screen.style.display = "none";
       setupScreen.style.display = "block";
       renderPlayers();
@@ -912,14 +1003,53 @@
       hintBox.classList.add("visible");
     }
 
-    function startMainTimer() {
+    function showFullSolutionDetails() {
+      if (!currentSong) return;
+      revealSolutionBanner();
+
+      const parts = [
+        `<strong>📋 Soluzione completa:</strong>`,
+        `Artista: <strong>${escapeHtml(currentSong.rapper)}</strong>`,
+        `Titolo: <strong>${escapeHtml(currentSong.rawTitle)}</strong>`
+      ];
+
+      if (currentSong.isRmx) {
+        parts.push(`Versione: <strong>RMX / Remix</strong>`);
+      }
+
+      if (currentSong.hasFeat && currentSong.featArtists) {
+        parts.push(`Feat: <strong>${escapeHtml(currentSong.featArtists)}</strong>`);
+      } else {
+        parts.push(`Feat: <strong>nessun feat</strong>`);
+      }
+
+      parts.push(`Album: <strong>${escapeHtml(currentSong.album)}</strong>`);
+
+      if (currentSong.yearOrDate) {
+        parts.push(`Anno / Data: <strong>${escapeHtml(currentSong.yearOrDate)}</strong>`);
+      }
+
+      solutionBox.innerHTML = parts.join("<br/>");
+      solutionBox.classList.add("visible");
+    }
+
+    function hideFullSolutionDetails() {
+      solutionBox.classList.remove("visible");
+      solutionBox.innerHTML = "";
+    }
+
+    function resetMainTimerBeforePlay() {
       clearInterval(mainInterval);
+      mainInterval = null;
       mainSecondsLeft = 60;
       hintShown = false;
       hintBox.classList.remove("visible");
       hintBox.innerHTML = "";
       updateMainTimerUI();
+    }
 
+    function startMainTimer() {
+      clearInterval(mainInterval);
       mainInterval = setInterval(() => {
         if (!roundActive) return;
         if (activeBuzzerPlayerId) return;
@@ -968,14 +1098,15 @@
       activeBuzzerPlayerId = null;
       answerArea.style.display = "none";
       skipSongBtn.disabled = true;
+      revealSolutionBtn.disabled = true;
 
       player.score -= 1;
       renderPlayers();
       renderBuzzers();
 
-      revealSolutionBanner();
+      showFullSolutionDetails();
       showFeedback(
-        `${reasonText} Penalità di -1 punto per ${player.name}. Soluzione: "${currentSong.rawTitle}" (${currentSong.rapper}).`,
+        `${reasonText} Penalità di -1 punto per ${player.name}.`,
         "err"
       );
     }
@@ -994,12 +1125,13 @@
         activeBuzzerPlayerId = null;
         answerArea.style.display = "none";
         skipSongBtn.disabled = true;
+        revealSolutionBtn.disabled = true;
 
         const pointsEarned = hintShown ? 1 : 2;
         player.score += pointsEarned;
         renderPlayers();
         renderBuzzers();
-        revealSolutionBanner();
+        showFullSolutionDetails();
 
         showFeedback(
           `✅ Esatto! ${player.name} indovina "${currentSong.rawTitle}" e guadagna +${pointsEarned} ${pointsEarned === 1 ? "punto" : "punti"}!`,
@@ -1018,7 +1150,7 @@
     function revealSolutionBanner() {
       if (!currentSong) return;
       spoilerBanner.classList.add("revealed");
-      spoilerBanner.textContent = `${currentSong.rapper} — ${currentSong.rawTitle}`;
+      spoilerBanner.textContent = `🎵 ${currentSong.rapper} — ${currentSong.rawTitle}`;
     }
 
     function pickRandomSong() {
@@ -1053,17 +1185,33 @@
 
       answerArea.style.display = "none";
       skipSongBtn.disabled = false;
+      revealSolutionBtn.disabled = false;
       spoilerBanner.classList.remove("revealed");
       spoilerBanner.textContent = "🕵️ Ascolta e indovina il titolo del brano";
       hideFeedback();
+      hideFullSolutionDetails();
 
       renderPlayers();
       renderBuzzers();
-      startMainTimer();
-      playVideoFromStart(currentSong.videoId);
+      resetMainTimerBeforePlay();
+      playAudioFromStart(currentSong.videoId);
     }
 
     nextSongBtn.addEventListener("click", startNewRoundSong);
+
+    revealSolutionBtn.addEventListener("click", () => {
+      if (!currentSong) return;
+      clearAllTimers();
+      roundActive = false;
+      activeBuzzerPlayerId = null;
+      answerArea.style.display = "none";
+      skipSongBtn.disabled = true;
+      revealSolutionBtn.disabled = true;
+      renderPlayers();
+      renderBuzzers();
+      showFullSolutionDetails();
+      showFeedback("👁️ Soluzione rivelata (nessun punto assegnato).", "info");
+    });
 
     skipSongBtn.addEventListener("click", () => {
       if (!roundActive) return;
@@ -1072,12 +1220,10 @@
       activeBuzzerPlayerId = null;
       answerArea.style.display = "none";
       skipSongBtn.disabled = true;
+      revealSolutionBtn.disabled = true;
       renderBuzzers();
-      revealSolutionBanner();
-      showFeedback(
-        `⏭️ Brano saltato. Era: "${currentSong.rawTitle}" (${currentSong.rapper}).`,
-        "info"
-      );
+      showFullSolutionDetails();
+      showFeedback("⏭️ Brano saltato.", "info");
     });
 
     function showFeedback(msg, type) {
