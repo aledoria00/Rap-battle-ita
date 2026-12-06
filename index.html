@@ -364,8 +364,9 @@
     const STORAGE_URL_KEY = "rapQuizSongsUrl";
 
     function parseSongLine(line) {
+      // Lettura impostata come in origine, accogliendo anche parentesi interne nell'album (es. "(Deluxe)") e il videoID finale
       const match = line.trim().match(
-        /^\d+\.\s*\(([^)]+)\)\s*(.+)\s+\(([^)]+)\)\s*\((\d{4})\)\s*([A-Za-z0-9_-]{11})$/
+        /^\d+\.\s*\(([^)]+)\)\s*(.+?)\s*\((.+(?:\([^)]*\)[^)]*)*)\)\s*\((\d{4})\)\s*([A-Za-z0-9_-]{8,20})$/
       );
       if (!match) return null;
 
@@ -381,7 +382,7 @@
 
       const cleanTitle = rawTitle
         .replace(/\(\s*(?:feat|ft)\.?\s*[^)]+\)/gi, "")
-        .replace(/\(\s*(?:rmx|remix|prod\.?[^)]*|freestyle|acoustic|live|radio edit)\s*\)/gi, "")
+        .replace(/\(\s*(?:rmx|remix|prod\.?[^)]*|freestyle|acoustic|live|radio edit|deluxe|explicit|clean|pt\.?\s*\d+)\s*\)/gi, "")
         .replace(/\s+/g, " ")
         .trim();
 
