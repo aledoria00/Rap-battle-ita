@@ -480,9 +480,9 @@
       <div class="card">
         <div class="timers">
           <div id="mainTimerBox" class="timer-box">
-            <div class="muted">Timer canzone / Aiuto</div>
+            <div class="muted">Timer tra:</div>
             <div id="mainTimerDisplay" class="timer-value">01:00</div>
-            <div id="pointValueLabel" class="muted">Vale: +2 punti (parte all'avvio audio)</div>
+            <div id="pointValueLabel" class="muted">Vale: +2 punti</div>
           </div>
           <div id="buzzTimerBox" class="timer-box">
             <div class="muted">Timer risposta prenotato</div>
@@ -493,7 +493,7 @@
 
         <!-- Console Solo Audio + Rivela soluzione + Pulsanti Prenota giocatori -->
         <div class="audio-console">
-          <div id="audioBanner" class="audio-banner">🎧 Modalità Solo Audio — Premi Play per ascoltare</div>
+          <div id="audioBanner" class="audio-banner">🎧 Modalità Solo Audio</div>
           <div class="audio-controls-row">
             <button id="playPauseAudioBtn" type="button" class="secondary" disabled>▶ Play</button>
             <div id="progressTrack" class="progress-track" title="Clicca per avanzare o tornare indietro">
@@ -1162,7 +1162,7 @@
     function updateMainTimerUI() {
       mainTimerDisplay.textContent = formatMMSS(mainSecondsLeft);
       if (!mainTimerStarted) {
-        pointValueLabel.textContent = "Vale: +2 punti (parte all'avvio audio)";
+        pointValueLabel.textContent = "Vale: +2 punti";
       } else {
         pointValueLabel.textContent = hintShown ? "Vale: +1 punto (aiuto attivo)" : "Vale: +2 punti";
       }
@@ -1260,7 +1260,7 @@
         updateBuzzTimerUI();
         if (buzzSecondsLeft <= 0) {
           clearInterval(buzzInterval);
-          penalizeAndAdvance(player, "⏱️ Tempo scaduto (10s)! Non hai scritto il titolo in tempo.");
+          penalizeAndAdvance(player, "⏱️ Tempo scaduto (10s)!");
         }
       }, 1000);
     }
@@ -1305,7 +1305,7 @@
         showFullSolutionDetails();
 
         showFeedback(
-          `✅ Esatto! ${player.name} indovina "${currentSong.rawTitle}" e guadagna +${pointsEarned} ${pointsEarned === 1 ? "punto" : "punti"}!`,
+          `✅ Esatto! ${player.name} guadagna +${pointsEarned} ${pointsEarned === 1 ? "punto" : "punti"}!`,
           "ok"
         );
       } else {
@@ -1354,7 +1354,7 @@
       answerArea.style.display = "none";
       revealSolutionBtn.disabled = false;
       audioBanner.classList.remove("revealed");
-      audioBanner.textContent = "🎧 Brano caricato — Premi Play per avviare l'audio!";
+      audioBanner.textContent = "🎧 Brano caricato";
       hideFeedback();
       hideFullSolutionDetails();
 
@@ -1377,7 +1377,7 @@
       renderPlayers();
       renderBuzzers();
       showFullSolutionDetails();
-      showFeedback("👁️ Soluzione rivelata (nessun punto assegnato).", "info");
+      hideFeedback();
     });
 
 
