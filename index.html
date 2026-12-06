@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BATTLE RAP</title>
+  <link rel="preconnect" href="https://www.youtube.com" />
+  <link rel="preconnect" href="https://s.ytimg.com" />
+  <link rel="preconnect" href="https://i.ytimg.com" />
+  <link rel="preconnect" href="https://www.google.com" />
   <style>
     :root {
       --bg: #0f1117;
@@ -793,91 +797,102 @@
       }, 1000);
     }
 
-    window.onYouTubeIframeAPIReady = function () {
-      ytMainPlayer = new YT.Player("yt-player-main", {
-        height: "200",
-        width: "200",
-        videoId: "",
-        playerVars: {
-          start: 0,
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          controls: 0
-        },
-        events: {
-          onReady: () => {
-            ytMainReady = true;
-            applyVolume();
-            startAudioProgressLoop();
-            if (pendingPlayVideoId) {
-              const id = pendingPlayVideoId;
-              pendingPlayVideoId = null;
-              playAudioFromStart(id);
-            }
-          },
-          onStateChange: (event) => {
-            if (event.data === YT.PlayerState.PLAYING) {
-              playPauseAudioBtn.textContent = "⏸ Pausa";
-              activateMainTimerIfNeeded();
-            } else if (event.data === YT.PlayerState.PAUSED) {
-              playPauseAudioBtn.textContent = "▶ Play";
-            } else if (event.data === YT.PlayerState.ENDED) {
-              playPauseAudioBtn.textContent = "▶ Play";
-            }
-          }
-        }
-      });
+    function initYouTubePlayers() {
+      if (!window.YT || !window.YT.Player) return;
 
-      ytPreloadPlayer = new YT.Player("yt-player-preload", {
-        height: "200",
-        width: "200",
-        videoId: "",
-        playerVars: {
-          start: 0,
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          controls: 0
-        },
-        events: {
-          onReady: () => {
-            ytPreloadReady = true;
-            if (typeof ytPreloadPlayer.mute === "function") {
-              ytPreloadPlayer.mute();
-            }
-            if (pendingPreloadVideoId) {
-              const id = pendingPreloadVideoId;
-              pendingPreloadVideoId = null;
-              preloadUpcomingSong(id);
+      if (!ytMainPlayer) {
+        ytMainPlayer = new YT.Player("yt-player-main", {
+          height: "200",
+          width: "200",
+          videoId: "",
+          playerVars: {
+            start: 0,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            controls: 0
+          },
+          events: {
+            onReady: () => {
+              ytMainReady = true;
+              applyVolume();
+              startAudioProgressLoop();
+              if (pendingPlayVideoId) {
+                const id = pendingPlayVideoId;
+                pendingPlayVideoId = null;
+                playAudioFromStart(id);
+              }
+            },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.PLAYING) {
+                playPauseAudioBtn.textContent = "⏸ Pausa";
+                preloadStatus.textContent = currentSong
+                  ? `Audio attivo: ${currentSong.rapper} — ${currentSong.rawTitle}`
+                  : "Audio attivo";
+                activateMainTimerIfNeeded();
+              } else if (event.data === YT.PlayerState.BUFFERING) {
+                preloadStatus.textContent = "Buffer audio in corso...";
+              } else if (event.data === YT.PlayerState.PAUSED) {
+                playPauseAudioBtn.textContent = "▶ Play";
+              } else if (event.data === YT.PlayerState.ENDED) {
+                playPauseAudioBtn.textContent = "▶ Play";
+              }
             }
           }
-        }
-      });
-    };
+        });
+      }
+
+      if (!ytPreloadPlayer) {
+        ytPreloadPlayer = new YT.Player("yt-player-preload", {
+          height: "200",
+          width: "200",
+          videoId: "",
+          playerVars: {
+            start: 0,
+            rel: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            controls: 0
+          },
+          events: {
+            onReady: () => {
+              ytPreloadReady = true;
+              if (typeof ytPreloadPlayer.mute === "function") {
+                ytPreloadPlayer.mute();
+              }
+              if (pendingPreloadVideoId) {
+                const id = pendingPreloadVideoId;
+                pendingPreloadVideoId = null;
+                preloadUpcomingSong(id);
+              }
+            }
+          }
+        });
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = initYouTubePlayers;
 
     function playAudioFromStart(videoId) {
       playPauseAudioBtn.disabled = false;
       playPauseAudioBtn.textContent = "⏸ Pausa";
       progressFill.style.width = "0%";
       audioTimeReadout.textContent = "00:00 / 00:00";
+      preloadStatus.textContent = "Caricamento audio in corso...";
+
+      initYouTubePlayers();
 
       if (!ytMainReady || !ytMainPlayer || typeof ytMainPlayer.loadVideoById !== "function") {
         pendingPlayVideoId = videoId;
         return;
       }
+
       applyVolume();
       ytMainPlayer.loadVideoById({
         videoId,
-        startSeconds: 0
+        startSeconds: 0,
+        suggestedQuality: "small"
       });
-      setTimeout(() => {
-        if (ytMainPlayer && typeof ytMainPlayer.seekTo === "function") {
-          ytMainPlayer.seekTo(0, true);
-          applyVolume();
-          ytMainPlayer.playVideo();
-        }
-      }, 200);
     }
 
     function preloadUpcomingSong(videoId) {
@@ -895,9 +910,10 @@
       }
       ytPreloadPlayer.cueVideoById({
         videoId,
-        startSeconds: 0
+        startSeconds: 0,
+        suggestedQuality: "small"
       });
-      preloadStatus.textContent = `Precaricamento prossime canzoni: brano successivo pronto (${videoId})`;
+      preloadStatus.textContent = `Precaricamento prossime canzoni: brano successivo in coda (${videoId})`;
     }
 
     function refillShuffleQueue() {
@@ -1067,6 +1083,7 @@
 
     startRound1Btn.addEventListener("click", () => {
       if (!songs.length || !players.length) return;
+      initYouTubePlayers();
       setupScreen.style.display = "none";
       round1Screen.style.display = "block";
       renderPlayers();
