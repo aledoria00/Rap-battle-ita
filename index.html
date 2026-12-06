@@ -232,6 +232,33 @@
     .feedback.err { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fca5a5; }
     .feedback.info { background: rgba(59, 130, 246, 0.16); border: 1px solid #60a5fa; color: #93c5fd; }
 
+    .diag-box {
+      margin-top: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: none;
+    }
+
+    .diag-box.visible {
+      display: block;
+    }
+
+    .diag-pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      background: #0d1017;
+      border-radius: 8px;
+      border: 1px solid #252b3b;
+      color: #fde68a;
+      font-size: 0.8rem;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     .muted { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
@@ -257,6 +284,15 @@
       </div>
       <div id="datasetStatus" class="muted" style="margin-top: 8px;">
         Brani caricati: <strong>0</strong> (ricerca automatica di <code>VIDEOID+CANZONI.txt</code> in corso...)
+      </div>
+
+      <!-- Diagnostica righe non riconosciute -->
+      <div id="diagBox" class="diag-box">
+        <div class="row" style="justify-content: space-between;">
+          <strong id="diagTitle">Righe non riconosciute</strong>
+          <button id="copyDiagBtn" type="button" class="secondary" style="padding: 6px 12px; font-size: 0.82rem;">Copia elenco</button>
+        </div>
+        <pre id="diagList" class="diag-pre"></pre>
       </div>
     </div>
 
@@ -324,7 +360,6 @@
   <!-- YouTube IFrame Player API -->
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    // Se vuoi forzare un URL Raw fisso, mettilo qui; altrimenti usa "./VIDEOID+CANZONI.txt" nella stessa cartella
     const DEFAULT_SONGS_URL = "./VIDEOID+CANZONI.txt";
     const STORAGE_URL_KEY = "rapQuizSongsUrl";
 
@@ -422,6 +457,11 @@
     const fileInput = document.getElementById("fileInput");
     const datasetStatus = document.getElementById("datasetStatus");
 
+    const diagBox = document.getElementById("diagBox");
+    const diagTitle = document.getElementById("diagTitle");
+    const diagList = document.getElementById("diagList");
+    const copyDiagBtn = document.getElementById("copyDiagBtn");
+
     const newPlayerInput = document.getElementById("newPlayerInput");
     const addPlayerBtn = document.getElementById("addPlayerBtn");
     const playersList = document.getElementById("playersList");
@@ -447,23 +487,64 @@
     const submitGuessBtn = document.getElementById("submitGuessBtn");
     const feedbackBox = document.getElementById("feedbackBox");
 
+    function updateDiagnostics(skippedEntries) {
+      if (!skippedEntries.length) {
+        diagBox.classList.remove("visible");
+        diagList.textContent = "";
+        return;
+      }
+      diagBox.classList.add("visible");
+      diagTitle.textContent = `Righe non riconosciute (${skippedEntries.length})`;
+      diagList.textContent = skippedEntries
+        .map((entry) => `Riga ${entry.lineNumber}: ${entry.rawLine}`)
+        .join("\n");
+      console.warn("Righe non riconosciute in VIDEOID+CANZONI.txt:", skippedEntries);
+    }
+
+    copyDiagBtn.addEventListener("click", async () => {
+      if (!diagList.textContent) return;
+      try {
+        await navigator.clipboard.writeText(diagList.textContent);
+        copyDiagBtn.textContent = "Copiato!";
+        setTimeout(() => { copyDiagBtn.textContent = "Copia elenco"; }, 1500);
+      } catch (_) {
+        copyDiagBtn.textContent = "Seleziona testo";
+      }
+    });
+
     function loadSongsFromText(text, sourceLabel = "file") {
-      const lines = text.split(/\r?\n/);
-      const parsed = lines.map(parseSongLine).filter(Boolean);
+      const cleanText = String(text || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/);
+      const parsed = [];
+      const skipped = [];
+
+      lines.forEach((line, index) => {
+        if (!line.trim()) return;
+        const item = parseSongLine(line);
+        if (item) {
+          parsed.push(item);
+        } else {
+          skipped.push({ lineNumber: index + 1, rawLine: line });
+        }
+      });
+
+      updateDiagnostics(skipped);
+
       if (!parsed.length) {
         songs = [];
         usedIndices.clear();
         nextSongBtn.disabled = true;
         songCounter.textContent = "Brani giocati: 0 / 0";
         datasetStatus.innerHTML = `Brani caricati: <strong>0</strong> (nessuna riga valida trovata)`;
-        showFeedback("Nessuna riga valida trovata nel file. Controlla il formato.", "err");
+        showFeedback("Nessuna riga valida trovata nel file. Controlla le righe non riconosciute qui sotto.", "err");
         return;
       }
+
       songs = parsed;
       usedIndices.clear();
       nextSongBtn.disabled = false;
       songCounter.textContent = `Brani giocati: 0 / ${songs.length}`;
-      datasetStatus.innerHTML = `Brani caricati: <strong>${songs.length}</strong> (da ${sourceLabel})`;
+      datasetStatus.innerHTML = `Brani caricati: <strong>${songs.length}</strong> (scartate: <strong>${skipped.length}</strong> — da ${sourceLabel})`;
       showFeedback(`Caricate ${songs.length} canzoni con successo!`, "ok");
     }
 
@@ -769,7 +850,6 @@
     updateMainTimerUI();
     updateBuzzTimerUI();
 
-    // Avvio automatico: usa URL salvato in localStorage oppure ./VIDEOID+CANZONI.txt nella stessa cartella
     const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
     if (savedUrl) {
       githubUrlInput.value = savedUrl;
