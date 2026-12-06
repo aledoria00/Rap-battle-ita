@@ -166,22 +166,38 @@
     .timers {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .timer-box {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 8px 6px;
       text-align: center;
     }
 
+    .timer-box .muted {
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+
     .timer-value {
-      font-size: 1.8rem;
+      font-size: 1.35rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      margin: 2px 0;
+    }
+
+    .player-actions-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
     }
 
     .timer-box.urgent .timer-value {
@@ -368,7 +384,6 @@
     .muted { color: var(--muted); font-size: 0.9rem; }
 
     @media (max-width: 600px) {
-      .timers { grid-template-columns: 1fr; }
       .hero-logo { width: 54px; height: 54px; }
       .hero-header h1 { font-size: 1.5rem; }
     }
@@ -410,27 +425,23 @@
 
     <!-- ROUND 1: Arena di gioco -->
     <div id="round1Screen" style="display: none;">
+      <!-- 1. Riquadro punteggio giocatori in cima -->
       <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-          <div>
-            <strong>Round 1 — Indovina</strong>
-            <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
-          </div>
-          <div class="row">
-            <button id="revealSolutionBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
-            <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
-            <button id="skipSongBtn" type="button" class="secondary" disabled>Salta brano</button>
-            <button id="backToSetupBtn" type="button" class="secondary">Giocatori</button>
-          </div>
-        </div>
-
-        <div id="round1DatasetStatus" class="status-strip">
-          Brani caricati: <strong>0</strong>
-        </div>
-
-        <div id="roundPlayersList" class="players-grid"></div>
+        <div id="roundPlayersList" class="players-grid" style="margin-top: 0;"></div>
       </div>
 
+      <!-- 2. Riquadro Round + Brani giocati + Brani caricati -->
+      <div class="card">
+        <div>
+          <strong>Round 1 — Indovina</strong>
+          <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
+        </div>
+        <div id="round1DatasetStatus" class="status-strip" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+          Brani caricati: <strong>0</strong>
+        </div>
+      </div>
+
+      <!-- 3. Riquadro Timer affiancati + Player con pulsanti azione sotto -->
       <div class="card">
         <div class="timers">
           <div id="mainTimerBox" class="timer-box">
@@ -445,7 +456,7 @@
           </div>
         </div>
 
-        <!-- Console Solo Audio -->
+        <!-- Console Solo Audio + Pulsanti azione -->
         <div class="audio-console">
           <div id="audioBanner" class="audio-banner">🎧 Modalità Solo Audio — Avvia un brano per ascoltare</div>
           <div class="audio-controls-row">
@@ -460,6 +471,13 @@
             </div>
           </div>
           <div id="preloadStatus" class="preload-status">Precaricamento prossime canzoni: in attesa</div>
+
+          <div class="player-actions-bar">
+            <button id="revealSolutionBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
+            <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
+            <button id="skipSongBtn" type="button" class="secondary" disabled>Salta brano</button>
+            <button id="backToSetupBtn" type="button" class="secondary">Giocatori</button>
+          </div>
         </div>
 
         <!-- Host nascosto per player attivo e precaricamento -->
