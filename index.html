@@ -472,7 +472,7 @@
     }
 
     function isFeatTag(val) {
-      return /^(?:feat(?:uring)?|ft|with|con)\.?/i.test(String(val || "").trim());
+      return /^(?:feat(?:uring)?|ft|with|con)\.? /i.test(String(val || "").trim());
     }
 
     function isRmxTag(val) {
@@ -598,7 +598,7 @@
       return str
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/['’`]/g, "")
         .replace(/[^a-z0-9\s]/g, " ")
         .replace(/\s+/g, " ")
@@ -712,8 +712,7 @@
       diagTitle.textContent = `Righe non riconosciute (${skippedEntries.length})`;
       diagList.textContent = skippedEntries
         .map((entry) => `Riga ${entry.lineNumber}: ${entry.rawLine}`)
-        .join("
-");
+        .join("\n");
       console.warn("Righe non riconosciute in VIDEOID+CANZONI.txt:", skippedEntries);
     }
 
@@ -734,10 +733,8 @@
     }
 
     function loadSongsFromText(text, sourceLabel = "./VIDEOID+CANZONI.txt") {
-      const cleanText = String(text || "").replace(/^﻿/, "");
-      const lines = cleanText.split(/
-?
-/);
+      const cleanText = String(text || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/);
       const parsed = [];
       const skipped = [];
 
