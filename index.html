@@ -248,7 +248,7 @@
     <div class="card">
       <strong>1. Sorgente canzoni (<code>VIDEOID+CANZONI.txt</code>)</strong>
       <p class="muted" style="margin: 4px 0 10px;">
-        Carica il file da GitHub (URL raw) oppure selezionalo dal PC. Se non carichi nulla, puoi testare subito con 6 brani di esempio.
+        All'avvio la pagina cerca automaticamente <code>VIDEOID+CANZONI.txt</code> nella stessa cartella. Se apri il file in locale o vuoi cambiare URL, puoi anche caricarlo manualmente.
       </p>
       <div class="row">
         <input id="githubUrlInput" type="url" placeholder="https://raw.githubusercontent.com/utente/repo/main/VIDEOID+CANZONI.txt" />
@@ -256,7 +256,7 @@
         <input id="fileInput" type="file" accept=".txt" />
       </div>
       <div id="datasetStatus" class="muted" style="margin-top: 8px;">
-        Brani caricati: <strong>6</strong> (esempio precaricato)
+        Brani caricati: <strong>0</strong> (ricerca automatica di <code>VIDEOID+CANZONI.txt</code> in corso...)
       </div>
     </div>
 
@@ -275,10 +275,10 @@
       <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
         <div>
           <strong>3. Turno di ascolto</strong>
-          <div id="songCounter" class="muted">Brano giocato: 0</div>
+          <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
         </div>
         <div class="row">
-          <button id="nextSongBtn" class="success">Nuova canzone casuale</button>
+          <button id="nextSongBtn" class="success" disabled>Nuova canzone casuale</button>
           <button id="skipSongBtn" class="secondary" disabled>Salta brano</button>
         </div>
       </div>
@@ -324,14 +324,9 @@
   <!-- YouTube IFrame Player API -->
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const SAMPLE_LINES = [
-      "1. (Fabri Fibra) Applausi Per Fibra (Tradimento) (2006) E0Z7aD2SAuE",
-      "2. (Fabri Fibra) Le Donne (Controcultura) (2010) XiV1ceOHInw",
-      "3. (Fabri Fibra) Tranne Te (Feat. Dargen D'Amico, Marracash) (Controcultura) (2010) -T0wpA4I040",
-      "4. (Fabri Fibra) Fenomeno (Fenomeno) (2017) EJmRU9vOsgo",
-      "5. (Fabri Fibra) Brutto Figlio Di (Caos) (2022) Qqeol-gVDzs",
-      "6. (Fabri Fibra) Caos (Feat. Lazza, Madame) (Caos) (2022) meRJmOMIP_4"
-    ];
+    // Se vuoi forzare un URL Raw fisso, mettilo qui; altrimenti usa "./VIDEOID+CANZONI.txt" nella stessa cartella
+    const DEFAULT_SONGS_URL = "./VIDEOID+CANZONI.txt";
+    const STORAGE_URL_KEY = "rapQuizSongsUrl";
 
     function parseSongLine(line) {
       const match = line.trim().match(
@@ -369,7 +364,7 @@
         .trim();
     }
 
-    let songs = SAMPLE_LINES.map(parseSongLine).filter(Boolean);
+    let songs = [];
     let usedIndices = new Set();
     let currentSong = null;
     let roundActive = false;
@@ -452,37 +447,52 @@
     const submitGuessBtn = document.getElementById("submitGuessBtn");
     const feedbackBox = document.getElementById("feedbackBox");
 
-    function loadSongsFromText(text) {
+    function loadSongsFromText(text, sourceLabel = "file") {
       const lines = text.split(/\r?\n/);
       const parsed = lines.map(parseSongLine).filter(Boolean);
       if (!parsed.length) {
+        songs = [];
+        usedIndices.clear();
+        nextSongBtn.disabled = true;
+        songCounter.textContent = "Brani giocati: 0 / 0";
+        datasetStatus.innerHTML = `Brani caricati: <strong>0</strong> (nessuna riga valida trovata)`;
         showFeedback("Nessuna riga valida trovata nel file. Controlla il formato.", "err");
         return;
       }
       songs = parsed;
       usedIndices.clear();
-      datasetStatus.innerHTML = `Brani caricati: <strong>${songs.length}</strong> (su ${lines.filter(l => l.trim()).length} righe non vuote)`;
+      nextSongBtn.disabled = false;
+      songCounter.textContent = `Brani giocati: 0 / ${songs.length}`;
+      datasetStatus.innerHTML = `Brani caricati: <strong>${songs.length}</strong> (da ${sourceLabel})`;
       showFeedback(`Caricate ${songs.length} canzoni con successo!`, "ok");
+    }
+
+    async function fetchSongsFromUrl(url, saveToStorage = false) {
+      if (!url) return;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (saveToStorage) {
+          localStorage.setItem(STORAGE_URL_KEY, url);
+        }
+        loadSongsFromText(text, url);
+      } catch (err) {
+        datasetStatus.innerHTML = `Brani caricati: <strong>0</strong> (carica manualmente <code>VIDEOID+CANZONI.txt</code> se apri il file in locale)`;
+      }
     }
 
     loadGithubBtn.addEventListener("click", async () => {
       const url = githubUrlInput.value.trim();
       if (!url) return;
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        loadSongsFromText(text);
-      } catch (err) {
-        showFeedback(`Errore nel caricamento da GitHub: ${err.message}`, "err");
-      }
+      await fetchSongsFromUrl(url, true);
     });
 
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => loadSongsFromText(String(ev.target.result || ""));
+      reader.onload = (ev) => loadSongsFromText(String(ev.target.result || ""), file.name);
       reader.readAsText(file, "utf-8");
     });
 
@@ -694,6 +704,10 @@
     }
 
     function startNewRoundSong() {
+      if (!songs.length) {
+        showFeedback("Carica prima il file VIDEOID+CANZONI.txt!", "err");
+        return;
+      }
       clearAllTimers();
       currentSong = pickRandomSong();
       if (!currentSong) return;
@@ -754,6 +768,15 @@
     renderPlayers();
     updateMainTimerUI();
     updateBuzzTimerUI();
+
+    // Avvio automatico: usa URL salvato in localStorage oppure ./VIDEOID+CANZONI.txt nella stessa cartella
+    const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+    if (savedUrl) {
+      githubUrlInput.value = savedUrl;
+      fetchSongsFromUrl(savedUrl, false);
+    } else {
+      fetchSongsFromUrl(DEFAULT_SONGS_URL, false);
+    }
   </script>
 </body>
 </html>
