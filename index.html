@@ -664,10 +664,7 @@
     let hintShown = false;
     let mainTimerStarted = false;
 
-    let players = [
-      { id: crypto.randomUUID(), name: "Giocatore 1", score: 0 },
-      { id: crypto.randomUUID(), name: "Giocatore 2", score: 0 }
-    ];
+    let players = [];
 
     let activeBuzzerPlayerId = null;
     let mainSecondsLeft = 60;
@@ -1012,7 +1009,6 @@
     }
 
     function removePlayer(playerId) {
-      if (players.length <= 1) return;
       players = players.filter((p) => p.id !== playerId);
       if (activeBuzzerPlayerId === playerId) {
         activeBuzzerPlayerId = null;
@@ -1037,7 +1033,7 @@
         setupDiv.className = "player-box";
         setupDiv.innerHTML = `
           <strong>${escapeHtml(p.name)}</strong>
-          ${players.length > 1 ? `<button type="button" class="remove-player-btn" title="Rimuovi">✕</button>` : ""}
+          <button type="button" class="remove-player-btn" title="Rimuovi">✕</button>
         `;
         const removeBtn = setupDiv.querySelector(".remove-player-btn");
         if (removeBtn) {
