@@ -127,6 +127,25 @@
       margin-top: 12px;
     }
 
+    .scoreboard-card {
+      padding: 12px 16px;
+    }
+
+    .scoreboard-strip {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      align-items: center;
+    }
+
+    .scoreboard-strip .player-box {
+      flex: 1 0 auto;
+      min-width: 130px;
+      padding: 10px 14px;
+    }
+
     .player-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -441,9 +460,9 @@
 
     <!-- ROUND 1: Arena di gioco -->
     <div id="round1Screen" style="display: none;">
-      <!-- 1. Riquadro punteggio giocatori in cima -->
-      <div class="card">
-        <div id="roundPlayersList" class="players-grid" style="margin-top: 0;"></div>
+      <!-- 1. Riquadro punteggio giocatori in cima (altezza compatta fissa anche con tanti giocatori) -->
+      <div class="card scoreboard-card">
+        <div id="roundPlayersList" class="scoreboard-strip"></div>
       </div>
 
       <!-- 2. Riquadro Round + Brani giocati + Brani caricati subito sotto (più piccolo, senza riga) -->
@@ -1000,8 +1019,10 @@
       const parsed = [];
       const skipped = [];
 
+      let totalRows = 0;
       lines.forEach((line, index) => {
         if (!line.trim()) return;
+        totalRows += 1;
         const item = parseSongLine(line);
         if (item) {
           parsed.push(item);
@@ -1019,7 +1040,7 @@
         nextSongBtn.disabled = true;
         startRound1Btn.disabled = true;
         songCounter.textContent = "Brani giocati: 0 / 0";
-        setDatasetStatusText(`Brani caricati: <strong>0</strong> (scartate: <strong>${skipped.length}</strong> — da ${escapeHtml(sourceLabel)})`);
+        setDatasetStatusText(`Brani caricati: <strong>0/${totalRows}</strong>`);
         return;
       }
 
@@ -1029,7 +1050,7 @@
       nextSongBtn.disabled = false;
       startRound1Btn.disabled = players.length === 0;
       songCounter.textContent = `Brani giocati: 0 / ${songs.length}`;
-      setDatasetStatusText(`Brani caricati: <strong>${songs.length}</strong> (scartate: <strong>${skipped.length}</strong> — da ${escapeHtml(sourceLabel)})`);
+      setDatasetStatusText(`Brani caricati: <strong>${songs.length}/${totalRows}</strong>`);
       syncUpcomingPreload();
     }
 
@@ -1042,7 +1063,7 @@
         loadSongsFromText(text, url);
       } catch (err) {
         startRound1Btn.disabled = true;
-        setDatasetStatusText(`Brani caricati: <strong>0</strong> (impossibile leggere <code>${escapeHtml(url)}</code>)`);
+        setDatasetStatusText(`Brani caricati: <strong>0/0</strong>`);
       }
     }
 
@@ -1106,7 +1127,7 @@
       players.forEach((p) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = `🙋 Prenota: ${p.name}`;
+        btn.textContent = p.name;
         btn.disabled = Boolean(activeBuzzerPlayerId);
         btn.addEventListener("click", () => handleBuzz(p.id));
         buzzerControls.appendChild(btn);
