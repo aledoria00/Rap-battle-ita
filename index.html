@@ -195,8 +195,24 @@
       padding-top: 12px;
       border-top: 1px solid var(--border);
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .buzzer-row {
+      display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .bottom-next-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
       justify-content: center;
     }
 
@@ -430,18 +446,18 @@
         <div id="roundPlayersList" class="players-grid" style="margin-top: 0;"></div>
       </div>
 
-      <!-- 2. Riquadro Round + Brani giocati + Brani caricati -->
+      <!-- 2. Riquadro Round + Brani giocati + Brani caricati subito sotto (più piccolo, senza riga) -->
       <div class="card">
         <div>
           <strong>Round 1 — Indovina</strong>
           <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
-        </div>
-        <div id="round1DatasetStatus" class="status-strip" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
-          Brani caricati: <strong>0</strong>
+          <div id="round1DatasetStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
+            Brani caricati: <strong>0</strong>
+          </div>
         </div>
       </div>
 
-      <!-- 3. Riquadro Timer affiancati + Player con pulsanti azione sotto -->
+      <!-- 3. Riquadro Timer affiancati + Player con Rivela soluzione e Prenota sotto + Nuova canzone in fondo -->
       <div class="card">
         <div class="timers">
           <div id="mainTimerBox" class="timer-box">
@@ -456,11 +472,11 @@
           </div>
         </div>
 
-        <!-- Console Solo Audio + Pulsanti azione -->
+        <!-- Console Solo Audio + Rivela soluzione + Pulsanti Prenota giocatori -->
         <div class="audio-console">
-          <div id="audioBanner" class="audio-banner">🎧 Modalità Solo Audio — Avvia un brano per ascoltare</div>
+          <div id="audioBanner" class="audio-banner">🎧 Modalità Solo Audio — Premi Play per ascoltare</div>
           <div class="audio-controls-row">
-            <button id="playPauseAudioBtn" type="button" class="secondary" disabled>▶ Play / Pausa</button>
+            <button id="playPauseAudioBtn" type="button" class="secondary" disabled>▶ Play</button>
             <div id="progressTrack" class="progress-track" title="Clicca per avanzare o tornare indietro">
               <div id="progressFill" class="progress-fill"></div>
             </div>
@@ -470,13 +486,11 @@
               <input id="volumeSlider" type="range" min="0" max="100" value="85" aria-label="Volume audio" />
             </div>
           </div>
-          <div id="preloadStatus" class="preload-status">Precaricamento prossime canzoni: in attesa</div>
+          <div id="preloadStatus" class="preload-status">Precaricamento: in attesa</div>
 
           <div class="player-actions-bar">
             <button id="revealSolutionBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
-            <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
-            <button id="skipSongBtn" type="button" class="secondary" disabled>Salta brano</button>
-            <button id="backToSetupBtn" type="button" class="secondary">Giocatori</button>
+            <div id="buzzerControls" class="buzzer-row"></div>
           </div>
         </div>
 
@@ -487,9 +501,6 @@
         </div>
 
         <div id="hintBox" class="hint-box"></div>
-
-        <!-- Prenotazione rapida -->
-        <div id="buzzerControls" class="row" style="margin-bottom: 10px;"></div>
 
         <!-- Inserimento risposta quando un giocatore è prenotato -->
         <div id="answerArea" class="answer-area" style="display: none;">
@@ -504,6 +515,11 @@
 
         <div id="feedbackBox" class="feedback"></div>
         <div id="solutionBox" class="solution-box"></div>
+
+        <!-- Pulsante Nuova canzone casuale spostato in fondo -->
+        <div class="bottom-next-bar">
+          <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
+        </div>
       </div>
     </div>
   </div>
@@ -705,7 +721,6 @@
     const setupScreen = document.getElementById("setupScreen");
     const round1Screen = document.getElementById("round1Screen");
     const startRound1Btn = document.getElementById("startRound1Btn");
-    const backToSetupBtn = document.getElementById("backToSetupBtn");
 
     const round1DatasetStatus = document.getElementById("round1DatasetStatus");
 
@@ -722,7 +737,6 @@
     const songCounter = document.getElementById("songCounter");
     const revealSolutionBtn = document.getElementById("revealSolutionBtn");
     const nextSongBtn = document.getElementById("nextSongBtn");
-    const skipSongBtn = document.getElementById("skipSongBtn");
 
     const mainTimerBox = document.getElementById("mainTimerBox");
     const mainTimerDisplay = document.getElementById("mainTimerDisplay");
@@ -838,18 +852,20 @@
               if (pendingPlayVideoId) {
                 const id = pendingPlayVideoId;
                 pendingPlayVideoId = null;
-                playAudioFromStart(id);
+                cueAudioFromStart(id);
               }
             },
             onStateChange: (event) => {
               if (event.data === YT.PlayerState.PLAYING) {
                 playPauseAudioBtn.textContent = "⏸ Pausa";
-                preloadStatus.textContent = currentSong
-                  ? `Audio attivo: ${currentSong.rapper} — ${currentSong.rawTitle}`
-                  : "Audio attivo";
+                audioBanner.textContent = "🎧 Riproduzione solo audio in corso — Indovina il titolo!";
+                preloadStatus.textContent = "Audio in riproduzione";
                 activateMainTimerIfNeeded();
               } else if (event.data === YT.PlayerState.BUFFERING) {
-                preloadStatus.textContent = "Buffer audio in corso...";
+                preloadStatus.textContent = "Caricamento audio in corso...";
+              } else if (event.data === YT.PlayerState.CUED) {
+                playPauseAudioBtn.textContent = "▶ Play";
+                preloadStatus.textContent = "Brano pronto — premi Play per ascoltare";
               } else if (event.data === YT.PlayerState.PAUSED) {
                 playPauseAudioBtn.textContent = "▶ Play";
               } else if (event.data === YT.PlayerState.ENDED) {
@@ -891,36 +907,35 @@
 
     window.onYouTubeIframeAPIReady = initYouTubePlayers;
 
-    function playAudioFromStart(videoId) {
+    function cueAudioFromStart(videoId) {
       playPauseAudioBtn.disabled = false;
-      playPauseAudioBtn.textContent = "⏸ Pausa";
+      playPauseAudioBtn.textContent = "▶ Play";
       progressFill.style.width = "0%";
       audioTimeReadout.textContent = "00:00 / 00:00";
-      preloadStatus.textContent = "Caricamento audio in corso...";
+      preloadStatus.textContent = "Preparazione brano...";
 
       initYouTubePlayers();
 
-      if (!ytMainReady || !ytMainPlayer || typeof ytMainPlayer.loadVideoById !== "function") {
+      if (!ytMainReady || !ytMainPlayer || typeof ytMainPlayer.cueVideoById !== "function") {
         pendingPlayVideoId = videoId;
         return;
       }
 
       applyVolume();
-      ytMainPlayer.loadVideoById({
+      ytMainPlayer.cueVideoById({
         videoId,
         startSeconds: 0,
         suggestedQuality: "small"
       });
+      preloadStatus.textContent = "Brano pronto — premi Play per ascoltare";
     }
 
     function preloadUpcomingSong(videoId) {
       if (!videoId) {
-        preloadStatus.textContent = "Precaricamento prossime canzoni: nessun brano successivo";
         return;
       }
       if (!ytPreloadReady || !ytPreloadPlayer || typeof ytPreloadPlayer.cueVideoById !== "function") {
         pendingPreloadVideoId = videoId;
-        preloadStatus.textContent = "Precaricamento prossime canzoni: in attesa del player...";
         return;
       }
       if (typeof ytPreloadPlayer.mute === "function") {
@@ -931,7 +946,6 @@
         startSeconds: 0,
         suggestedQuality: "small"
       });
-      preloadStatus.textContent = `Precaricamento prossime canzoni: brano successivo in coda (${videoId})`;
     }
 
     function refillShuffleQueue() {
@@ -1109,20 +1123,7 @@
       startNewRoundSong();
     });
 
-    backToSetupBtn.addEventListener("click", () => {
-      clearAllTimers();
-      roundActive = false;
-      activeBuzzerPlayerId = null;
-      answerArea.style.display = "none";
-      skipSongBtn.disabled = true;
-      revealSolutionBtn.disabled = true;
-      if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.stopVideo === "function") {
-        ytMainPlayer.stopVideo();
-      }
-      round1Screen.style.display = "none";
-      setupScreen.style.display = "block";
-      renderPlayers();
-    });
+
 
     function clearAllTimers() {
       clearInterval(mainInterval);
@@ -1248,7 +1249,6 @@
       roundActive = false;
       activeBuzzerPlayerId = null;
       answerArea.style.display = "none";
-      skipSongBtn.disabled = true;
       revealSolutionBtn.disabled = true;
 
       player.score -= 1;
@@ -1275,8 +1275,7 @@
         roundActive = false;
         activeBuzzerPlayerId = null;
         answerArea.style.display = "none";
-        skipSongBtn.disabled = true;
-        revealSolutionBtn.disabled = true;
+          revealSolutionBtn.disabled = true;
 
         const pointsEarned = hintShown ? 1 : 2;
         player.score += pointsEarned;
@@ -1332,17 +1331,16 @@
       updateBuzzTimerUI();
 
       answerArea.style.display = "none";
-      skipSongBtn.disabled = false;
       revealSolutionBtn.disabled = false;
       audioBanner.classList.remove("revealed");
-      audioBanner.textContent = "🎧 Riproduzione solo audio in corso — Indovina il titolo!";
+      audioBanner.textContent = "🎧 Brano caricato — Premi Play per avviare l'audio!";
       hideFeedback();
       hideFullSolutionDetails();
 
       renderPlayers();
       renderBuzzers();
       resetMainTimerForNewSong();
-      playAudioFromStart(currentSong.videoId);
+      cueAudioFromStart(currentSong.videoId);
       syncUpcomingPreload();
     }
 
@@ -1354,7 +1352,6 @@
       roundActive = false;
       activeBuzzerPlayerId = null;
       answerArea.style.display = "none";
-      skipSongBtn.disabled = true;
       revealSolutionBtn.disabled = true;
       renderPlayers();
       renderBuzzers();
@@ -1362,18 +1359,7 @@
       showFeedback("👁️ Soluzione rivelata (nessun punto assegnato).", "info");
     });
 
-    skipSongBtn.addEventListener("click", () => {
-      if (!roundActive) return;
-      clearAllTimers();
-      roundActive = false;
-      activeBuzzerPlayerId = null;
-      answerArea.style.display = "none";
-      skipSongBtn.disabled = true;
-      revealSolutionBtn.disabled = true;
-      renderBuzzers();
-      showFullSolutionDetails();
-      showFeedback("⏭️ Brano saltato.", "info");
-    });
+
 
     function showFeedback(msg, type) {
       feedbackBox.className = `feedback show ${type}`;
