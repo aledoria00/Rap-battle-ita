@@ -125,11 +125,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .player-box.active-buzzer {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);
+    }
+
+    .remove-player-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .remove-player-btn:hover {
+      color: #fca5a5;
+      border-color: var(--danger);
     }
 
     .score {
@@ -175,6 +190,31 @@
       border: 1px solid var(--border);
     }
 
+    .player-wrap.hidden-video #yt-player {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-hidden-overlay {
+      display: none;
+      position: absolute;
+      inset: 54px 0 0 0;
+      background: #090b10;
+      z-index: 2;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .player-wrap.hidden-video .video-hidden-overlay {
+      display: flex;
+    }
+
     .anti-spoiler-top {
       position: absolute;
       top: 0;
@@ -189,10 +229,12 @@
       font-size: 0.85rem;
       color: var(--muted);
       border-bottom: 1px solid #1f2433;
+      padding: 0 12px;
+      text-align: center;
     }
 
     .anti-spoiler-top.revealed {
-      background: rgba(15, 17, 23, 0.9);
+      background: rgba(15, 17, 23, 0.92);
       color: var(--text);
       font-weight: 600;
     }
@@ -259,34 +301,46 @@
       word-break: break-word;
     }
 
+    .status-strip {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
     .muted { color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Round 1 — Indovina 🕵️</h1>
+    <h1>Quiz Rap Italiano — Round 1: Indovina 🕵️</h1>
     <div class="rules-bar">
       <span class="badge">✅ Senza aiuto: <strong>+2 pt</strong></span>
       <span class="badge">⏳ Con aiuto (dopo 60s): <strong>+1 pt</strong></span>
       <span class="badge">❌ Errore / Timeout (10s): <strong>-1 pt</strong></span>
     </div>
 
-    <!-- 1. Caricamento file VIDEOID+CANZONI.txt -->
-    <div class="card">
-      <strong>1. Sorgente canzoni (<code>VIDEOID+CANZONI.txt</code>)</strong>
-      <p class="muted" style="margin: 4px 0 10px;">
-        All'avvio la pagina cerca automaticamente <code>VIDEOID+CANZONI.txt</code> nella stessa cartella. Se apri il file in locale o vuoi cambiare URL, puoi anche caricarlo manualmente.
+    <!-- PAGINA INIZIALE: Inserimento giocatori e avvio Round 1 -->
+    <div id="setupScreen" class="card">
+      <h2 style="margin: 0 0 8px; font-size: 1.25rem;">Giocatori</h2>
+      <p class="muted" style="margin: 0 0 12px;">
+        Inserisci i giocatori che partecipano alla partita e premi <strong>Inizia</strong> per avviare il Round 1.
       </p>
+
       <div class="row">
-        <input id="githubUrlInput" type="url" placeholder="https://raw.githubusercontent.com/utente/repo/main/VIDEOID+CANZONI.txt" />
-        <button id="loadGithubBtn" class="secondary">Carica da GitHub</button>
-        <input id="fileInput" type="file" accept=".txt" />
-      </div>
-      <div id="datasetStatus" class="muted" style="margin-top: 8px;">
-        Brani caricati: <strong>0</strong> (ricerca automatica di <code>VIDEOID+CANZONI.txt</code> in corso...)
+        <input id="newPlayerInput" type="text" placeholder="Nome giocatore (es. Marco)" />
+        <button id="addPlayerBtn" type="button" class="secondary">Aggiungi giocatore</button>
       </div>
 
-      <!-- Diagnostica righe non riconosciute -->
+      <div id="setupPlayersList" class="players-grid"></div>
+
+      <div id="datasetStatus" class="status-strip">
+        Brani caricati: <strong>0</strong> (ricerca di <code>./VIDEOID+CANZONI.txt</code> in corso...)
+      </div>
+
+      <div style="margin-top: 16px;">
+        <button id="startRound1Btn" type="button" class="success" disabled>Inizia</button>
+      </div>
+
       <div id="diagBox" class="diag-box">
         <div class="row" style="justify-content: space-between;">
           <strong id="diagTitle">Righe non riconosciute</strong>
@@ -296,64 +350,70 @@
       </div>
     </div>
 
-    <!-- 2. Giocatori -->
-    <div class="card">
-      <strong>2. Giocatori</strong>
-      <div class="row" style="margin-top: 8px;">
-        <input id="newPlayerInput" type="text" placeholder="Nome giocatore (es. Marco)" />
-        <button id="addPlayerBtn" class="secondary">Aggiungi giocatore</button>
-      </div>
-      <div id="playersList" class="players-grid"></div>
-    </div>
+    <!-- ROUND 1: Arena di gioco -->
+    <div id="round1Screen" style="display: none;">
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div>
+            <strong>Round 1 — Indovina</strong>
+            <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
+          </div>
+          <div class="row">
+            <button id="toggleVideoBtn" type="button" class="secondary">Nascondi video</button>
+            <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
+            <button id="skipSongBtn" type="button" class="secondary" disabled>Salta brano</button>
+            <button id="backToSetupBtn" type="button" class="secondary">Giocatori</button>
+          </div>
+        </div>
 
-    <!-- 3. Arena di gioco -->
-    <div class="card">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <div>
-          <strong>3. Turno di ascolto</strong>
-          <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
+        <div id="round1DatasetStatus" class="status-strip">
+          Brani caricati: <strong>0</strong>
         </div>
-        <div class="row">
-          <button id="nextSongBtn" class="success" disabled>Nuova canzone casuale</button>
-          <button id="skipSongBtn" class="secondary" disabled>Salta brano</button>
-        </div>
-      </div>
 
-      <div class="timers">
-        <div id="mainTimerBox" class="timer-box">
-          <div class="muted">Timer canzone / Aiuto</div>
-          <div id="mainTimerDisplay" class="timer-value">01:00</div>
-          <div id="pointValueLabel" class="muted">Vale: +2 punti</div>
-        </div>
-        <div id="buzzTimerBox" class="timer-box">
-          <div class="muted">Timer risposta prenotato</div>
-          <div id="buzzTimerDisplay" class="timer-value">10s</div>
-          <div id="buzzedPlayerLabel" class="muted">Nessuna prenotazione</div>
-        </div>
+        <div id="roundPlayersList" class="players-grid"></div>
       </div>
 
-      <div class="player-wrap">
-        <div id="spoilerBanner" class="anti-spoiler-top">🕵️ Ascolta e indovina il titolo del brano</div>
-        <div id="yt-player"></div>
-      </div>
-
-      <div id="hintBox" class="hint-box"></div>
-
-      <!-- Prenotazione rapida -->
-      <div id="buzzerControls" class="row" style="margin-bottom: 10px;"></div>
-
-      <!-- Inserimento risposta quando un giocatore è prenotato -->
-      <div id="answerArea" class="answer-area" style="display: none;">
-        <div style="margin-bottom: 8px;">
-          Sta scrivendo: <strong id="answeringPlayerName">-</strong> — inserisci il nome della canzone:
+      <div class="card">
+        <div class="timers">
+          <div id="mainTimerBox" class="timer-box">
+            <div class="muted">Timer canzone / Aiuto</div>
+            <div id="mainTimerDisplay" class="timer-value">01:00</div>
+            <div id="pointValueLabel" class="muted">Vale: +2 punti</div>
+          </div>
+          <div id="buzzTimerBox" class="timer-box">
+            <div class="muted">Timer risposta prenotato</div>
+            <div id="buzzTimerDisplay" class="timer-value">10s</div>
+            <div id="buzzedPlayerLabel" class="muted">Nessuna prenotazione</div>
+          </div>
         </div>
-        <div class="row">
-          <input id="guessInput" type="text" placeholder="Scrivi il titolo della canzone..." autocomplete="off" />
-          <button id="submitGuessBtn">Conferma risposta</button>
-        </div>
-      </div>
 
-      <div id="feedbackBox" class="feedback"></div>
+        <div id="playerWrap" class="player-wrap">
+          <div id="spoilerBanner" class="anti-spoiler-top">🕵️ Ascolta e indovina il titolo del brano</div>
+          <div id="videoHiddenOverlay" class="video-hidden-overlay">
+            <strong>🙈 Video nascosto</strong>
+            <span>L'audio continua a riprodursi in sottofondo</span>
+          </div>
+          <div id="yt-player"></div>
+        </div>
+
+        <div id="hintBox" class="hint-box"></div>
+
+        <!-- Prenotazione rapida -->
+        <div id="buzzerControls" class="row" style="margin-bottom: 10px;"></div>
+
+        <!-- Inserimento risposta quando un giocatore è prenotato -->
+        <div id="answerArea" class="answer-area" style="display: none;">
+          <div style="margin-bottom: 8px;">
+            Sta scrivendo: <strong id="answeringPlayerName">-</strong> — inserisci il nome della canzone:
+          </div>
+          <div class="row">
+            <input id="guessInput" type="text" placeholder="Scrivi il titolo della canzone..." autocomplete="off" />
+            <button id="submitGuessBtn" type="button">Conferma risposta</button>
+          </div>
+        </div>
+
+        <div id="feedbackBox" class="feedback"></div>
+      </div>
     </div>
   </div>
 
@@ -361,32 +421,90 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     const DEFAULT_SONGS_URL = "./VIDEOID+CANZONI.txt";
-    const STORAGE_URL_KEY = "rapQuizSongsUrl";
 
+    // Estrae l'ultimo gruppo bilanciato di parentesi tonde "(...)" partendo dalla fine di una stringa
+    function extractTrailingBalancedParens(str) {
+      const trimmed = str.trim();
+      if (!trimmed.endsWith(")")) return null;
+
+      let depth = 0;
+      for (let i = trimmed.length - 1; i >= 0; i--) {
+        const ch = trimmed[i];
+        if (ch === ")") {
+          depth++;
+        } else if (ch === "(") {
+          depth--;
+          if (depth === 0) {
+            return {
+              content: trimmed.slice(i + 1, trimmed.length - 1).trim(),
+              before: trimmed.slice(0, i).trim()
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    // Nomenclatura: "1. (rapper) nome canzone (RMX) (Feat. nome rapper) (nome album) codice_videoID"
+    // dove (RMX) e (Feat. ...) possono esserci o mancare, e (nome album) può contenere (Deluxe) al suo interno.
     function parseSongLine(line) {
-      // Lettura impostata come in origine, accogliendo anche parentesi interne nell'album (es. "(Deluxe)") e il videoID finale
-      const match = line.trim().match(
-        /^\d+\.\s*\(([^)]+)\)\s*(.+?)\s*\((.+(?:\([^)]*\)[^)]*)*)\)\s*\((\d{4})\)\s*([A-Za-z0-9_-]{8,20})$/
-      );
-      if (!match) return null;
+      const cleanLine = line.trim();
+      if (!cleanLine) return null;
 
-      const rapper = match[1].trim();
-      const rawTitle = match[2].trim();
-      const album = match[3].trim();
-      const year = match[4].trim();
-      const videoId = match[5].trim();
+      const headMatch = cleanLine.match(/^\d+\.\s*\(([^)]+)\)\s*(.+)$/);
+      if (!headMatch) return null;
 
-      const featMatch = rawTitle.match(/\(\s*(?:feat|ft)\.?\s*([^)]+)\)/i);
-      const hasFeat = Boolean(featMatch);
-      const featArtists = featMatch ? featMatch[1].trim() : null;
+      const rapper = headMatch[1].trim();
+      const rest = headMatch[2].trim();
+
+      const vidMatch = rest.match(/^(.*?)\s+([A-Za-z0-9_-]{8,20})$/);
+      if (!vidMatch) return null;
+
+      const beforeVideo = vidMatch[1].trim();
+      const videoId = vidMatch[2].trim();
+
+      const albumPart = extractTrailingBalancedParens(beforeVideo);
+      if (!albumPart) return null;
+      const album = albumPart.content;
+
+      let titleAndTags = albumPart.before.trim();
+      if (!titleAndTags) return null;
+
+      let hasFeat = false;
+      let featArtists = null;
+      const featPart = extractTrailingBalancedParens(titleAndTags);
+      if (featPart && /^(?:feat|ft)\.?\b/i.test(featPart.content)) {
+        hasFeat = true;
+        featArtists = featPart.content.replace(/^(?:feat|ft)\.?\s*/i, "").trim() || null;
+        titleAndTags = featPart.before.trim();
+      }
+
+      let isRmx = false;
+      const rmxPart = extractTrailingBalancedParens(titleAndTags);
+      if (rmxPart && /^(?:rmx|remix)$/i.test(rmxPart.content)) {
+        isRmx = true;
+        titleAndTags = rmxPart.before.trim();
+      }
+
+      const rawTitle = titleAndTags.trim();
+      if (!rawTitle) return null;
 
       const cleanTitle = rawTitle
         .replace(/\(\s*(?:feat|ft)\.?\s*[^)]+\)/gi, "")
-        .replace(/\(\s*(?:rmx|remix|prod\.?[^)]*|freestyle|acoustic|live|radio edit|deluxe|explicit|clean|pt\.?\s*\d+)\s*\)/gi, "")
+        .replace(/\(\s*(?:rmx|remix)\s*\)/gi, "")
         .replace(/\s+/g, " ")
         .trim();
 
-      return { rapper, rawTitle, cleanTitle, hasFeat, featArtists, album, year, videoId };
+      return {
+        rapper,
+        rawTitle,
+        cleanTitle,
+        isRmx,
+        hasFeat,
+        featArtists,
+        album,
+        videoId
+      };
     }
 
     function normalizeText(str) {
@@ -405,6 +523,7 @@
     let currentSong = null;
     let roundActive = false;
     let hintShown = false;
+    let videoHidden = false;
 
     let players = [
       { id: crypto.randomUUID(), name: "Giocatore 1", score: 0 },
@@ -453,10 +572,13 @@
       }, 250);
     }
 
-    const githubUrlInput = document.getElementById("githubUrlInput");
-    const loadGithubBtn = document.getElementById("loadGithubBtn");
-    const fileInput = document.getElementById("fileInput");
+    const setupScreen = document.getElementById("setupScreen");
+    const round1Screen = document.getElementById("round1Screen");
+    const startRound1Btn = document.getElementById("startRound1Btn");
+    const backToSetupBtn = document.getElementById("backToSetupBtn");
+
     const datasetStatus = document.getElementById("datasetStatus");
+    const round1DatasetStatus = document.getElementById("round1DatasetStatus");
 
     const diagBox = document.getElementById("diagBox");
     const diagTitle = document.getElementById("diagTitle");
@@ -465,9 +587,11 @@
 
     const newPlayerInput = document.getElementById("newPlayerInput");
     const addPlayerBtn = document.getElementById("addPlayerBtn");
-    const playersList = document.getElementById("playersList");
+    const setupPlayersList = document.getElementById("setupPlayersList");
+    const roundPlayersList = document.getElementById("roundPlayersList");
 
     const songCounter = document.getElementById("songCounter");
+    const toggleVideoBtn = document.getElementById("toggleVideoBtn");
     const nextSongBtn = document.getElementById("nextSongBtn");
     const skipSongBtn = document.getElementById("skipSongBtn");
 
@@ -479,6 +603,7 @@
     const buzzTimerDisplay = document.getElementById("buzzTimerDisplay");
     const buzzedPlayerLabel = document.getElementById("buzzedPlayerLabel");
 
+    const playerWrap = document.getElementById("playerWrap");
     const spoilerBanner = document.getElementById("spoilerBanner");
     const hintBox = document.getElementById("hintBox");
     const buzzerControls = document.getElementById("buzzerControls");
@@ -513,7 +638,12 @@
       }
     });
 
-    function loadSongsFromText(text, sourceLabel = "file") {
+    function setDatasetStatusText(html) {
+      datasetStatus.innerHTML = html;
+      round1DatasetStatus.innerHTML = html;
+    }
+
+    function loadSongsFromText(text, sourceLabel = "./VIDEOID+CANZONI.txt") {
       const cleanText = String(text || "").replace(/^\uFEFF/, "");
       const lines = cleanText.split(/\r?\n/);
       const parsed = [];
@@ -535,48 +665,32 @@
         songs = [];
         usedIndices.clear();
         nextSongBtn.disabled = true;
+        startRound1Btn.disabled = true;
         songCounter.textContent = "Brani giocati: 0 / 0";
-        datasetStatus.innerHTML = `Brani caricati: <strong>0</strong> (nessuna riga valida trovata)`;
-        showFeedback("Nessuna riga valida trovata nel file. Controlla le righe non riconosciute qui sotto.", "err");
+        setDatasetStatusText(`Brani caricati: <strong>0</strong> (scartate: <strong>${skipped.length}</strong> — da ${escapeHtml(sourceLabel)})`);
         return;
       }
 
       songs = parsed;
       usedIndices.clear();
       nextSongBtn.disabled = false;
+      startRound1Btn.disabled = players.length === 0;
       songCounter.textContent = `Brani giocati: 0 / ${songs.length}`;
-      datasetStatus.innerHTML = `Brani caricati: <strong>${songs.length}</strong> (scartate: <strong>${skipped.length}</strong> — da ${sourceLabel})`;
-      showFeedback(`Caricate ${songs.length} canzoni con successo!`, "ok");
+      setDatasetStatusText(`Brani caricati: <strong>${songs.length}</strong> (scartate: <strong>${skipped.length}</strong> — da ${escapeHtml(sourceLabel)})`);
     }
 
-    async function fetchSongsFromUrl(url, saveToStorage = false) {
+    async function fetchSongsFromUrl(url) {
       if (!url) return;
       try {
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        if (saveToStorage) {
-          localStorage.setItem(STORAGE_URL_KEY, url);
-        }
         loadSongsFromText(text, url);
       } catch (err) {
-        datasetStatus.innerHTML = `Brani caricati: <strong>0</strong> (carica manualmente <code>VIDEOID+CANZONI.txt</code> se apri il file in locale)`;
+        startRound1Btn.disabled = true;
+        setDatasetStatusText(`Brani caricati: <strong>0</strong> (impossibile leggere <code>${escapeHtml(url)}</code>)`);
       }
     }
-
-    loadGithubBtn.addEventListener("click", async () => {
-      const url = githubUrlInput.value.trim();
-      if (!url) return;
-      await fetchSongsFromUrl(url, true);
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => loadSongsFromText(String(ev.target.result || ""), file.name);
-      reader.readAsText(file, "utf-8");
-    });
 
     function addPlayer() {
       const name = newPlayerInput.value.trim();
@@ -585,6 +699,19 @@
       newPlayerInput.value = "";
       renderPlayers();
       renderBuzzers();
+      startRound1Btn.disabled = songs.length === 0 || players.length === 0;
+    }
+
+    function removePlayer(playerId) {
+      if (players.length <= 1) return;
+      players = players.filter((p) => p.id !== playerId);
+      if (activeBuzzerPlayerId === playerId) {
+        activeBuzzerPlayerId = null;
+        answerArea.style.display = "none";
+      }
+      renderPlayers();
+      renderBuzzers();
+      startRound1Btn.disabled = songs.length === 0 || players.length === 0;
     }
 
     addPlayerBtn.addEventListener("click", addPlayer);
@@ -593,17 +720,29 @@
     });
 
     function renderPlayers() {
-      playersList.innerHTML = "";
+      setupPlayersList.innerHTML = "";
+      roundPlayersList.innerHTML = "";
+
       players.forEach((p) => {
-        const div = document.createElement("div");
-        div.className = "player-box" + (p.id === activeBuzzerPlayerId ? " active-buzzer" : "");
-        div.innerHTML = `
-          <div>
-            <strong>${escapeHtml(p.name)}</strong>
-          </div>
+        const setupDiv = document.createElement("div");
+        setupDiv.className = "player-box";
+        setupDiv.innerHTML = `
+          <strong>${escapeHtml(p.name)}</strong>
+          ${players.length > 1 ? `<button type="button" class="remove-player-btn" title="Rimuovi">✕</button>` : ""}
+        `;
+        const removeBtn = setupDiv.querySelector(".remove-player-btn");
+        if (removeBtn) {
+          removeBtn.addEventListener("click", () => removePlayer(p.id));
+        }
+        setupPlayersList.appendChild(setupDiv);
+
+        const roundDiv = document.createElement("div");
+        roundDiv.className = "player-box" + (p.id === activeBuzzerPlayerId ? " active-buzzer" : "");
+        roundDiv.innerHTML = `
+          <div><strong>${escapeHtml(p.name)}</strong></div>
           <div class="score">${p.score} pt</div>
         `;
-        playersList.appendChild(div);
+        roundPlayersList.appendChild(roundDiv);
       });
     }
 
@@ -613,12 +752,46 @@
 
       players.forEach((p) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.textContent = `🙋 Prenota: ${p.name}`;
         btn.disabled = Boolean(activeBuzzerPlayerId);
         btn.addEventListener("click", () => handleBuzz(p.id));
         buzzerControls.appendChild(btn);
       });
     }
+
+    function setVideoHidden(hidden) {
+      videoHidden = hidden;
+      playerWrap.classList.toggle("hidden-video", videoHidden);
+      toggleVideoBtn.textContent = videoHidden ? "Mostra video" : "Nascondi video";
+    }
+
+    toggleVideoBtn.addEventListener("click", () => {
+      setVideoHidden(!videoHidden);
+    });
+
+    startRound1Btn.addEventListener("click", () => {
+      if (!songs.length || !players.length) return;
+      setupScreen.style.display = "none";
+      round1Screen.style.display = "block";
+      renderPlayers();
+      renderBuzzers();
+      startNewRoundSong();
+    });
+
+    backToSetupBtn.addEventListener("click", () => {
+      clearAllTimers();
+      roundActive = false;
+      activeBuzzerPlayerId = null;
+      answerArea.style.display = "none";
+      skipSongBtn.disabled = true;
+      if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function") {
+        ytPlayer.stopVideo();
+      }
+      round1Screen.style.display = "none";
+      setupScreen.style.display = "block";
+      renderPlayers();
+    });
 
     function clearAllTimers() {
       clearInterval(mainInterval);
@@ -649,14 +822,14 @@
       hintShown = true;
       updateMainTimerUI();
 
-      const featText = currentSong.hasFeat
-        ? `Sì — ${currentSong.featArtists}`
-        : "Nessun feat";
+      const featText = currentSong.hasFeat && currentSong.featArtists
+        ? `Feat: <strong>${escapeHtml(currentSong.featArtists)}</strong>`
+        : "<strong>nessun feat</strong>";
 
       hintBox.innerHTML = `
         <strong>💡 Aiuto automatico (60s trascorsi — ora vale 1 punto):</strong><br/>
         Album: <strong>${escapeHtml(currentSong.album)}</strong> &nbsp;|&nbsp;
-        Feat: <strong>${escapeHtml(featText)}</strong>
+        ${featText}
       `;
       hintBox.classList.add("visible");
     }
@@ -787,7 +960,7 @@
 
     function startNewRoundSong() {
       if (!songs.length) {
-        showFeedback("Carica prima il file VIDEOID+CANZONI.txt!", "err");
+        showFeedback("Nessuna canzone disponibile in ./VIDEOID+CANZONI.txt!", "err");
         return;
       }
       clearAllTimers();
@@ -850,14 +1023,7 @@
     renderPlayers();
     updateMainTimerUI();
     updateBuzzTimerUI();
-
-    const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
-    if (savedUrl) {
-      githubUrlInput.value = savedUrl;
-      fetchSongsFromUrl(savedUrl, false);
-    } else {
-      fetchSongsFromUrl(DEFAULT_SONGS_URL, false);
-    }
+    fetchSongsFromUrl(DEFAULT_SONGS_URL);
   </script>
 </body>
 </html>
