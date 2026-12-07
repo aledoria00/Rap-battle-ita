@@ -697,21 +697,17 @@
           <div id="r2TimerBox" class="timer-box">
             <div class="muted">Timer</div>
             <div id="r2TimerDisplay" class="timer-value">40s</div>
-            <div id="r2TurnPlayerLabel" class="muted">In attesa di svelare il nome</div>
           </div>
         </div>
 
         <div class="pingpong-stage">
           <div class="row" style="justify-content: space-between;">
-            <div><strong>Turno attuale:</strong> <span id="r2CurrentTurnName">-</span></div>
-            <button id="r2RevealInitialBtn" type="button" class="secondary">Rivela nome iniziale</button>
+            <div><strong>Tocca a:</strong> <span id="r2CurrentTurnName">-</span></div>
           </div>
 
-          <div class="anchor-box">
-            <div>
-              <div class="muted" style="font-size: 0.8rem;">Rapper di riferimento (feat richiesto)</div>
-              <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Nome nascosto — clicca "Rivela nome iniziale"</div>
-            </div>
+          <div class="anchor-box" style="flex-direction: column; align-items: flex-start;">
+            <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Rapper di partenza nascosto</div>
+            <button id="r2RevealInitialBtn" type="button" class="secondary">Rivela nome iniziale</button>
           </div>
 
           <div class="row">
@@ -776,13 +772,11 @@
           <!-- Stato rapper segreto (nascosto durante il turno, svelabile a fine turno/soluzione) -->
           <div id="r3SecretBox" class="r3-secret-box" style="display: none;">
             <div>
-              <div class="muted" style="font-size: 0.8rem;">Rapper segreto scelto dal conduttore</div>
               <div id="r3SecretDisplay" class="r3-secret-hidden">🔒 Rapper segreto nascosto</div>
             </div>
             <div class="row" style="gap: 8px;">
               <button id="r3ToggleManualTimerBtn" type="button" class="secondary" style="display: none;">▶ Avvia timer</button>
               <button id="r3HostWrongBtn" type="button" style="background: var(--danger); display: none;">Risposta errata conduttore (-1 pt)</button>
-              <button id="r3RevealSecretBtn" type="button" class="secondary">Rivela rapper</button>
             </div>
           </div>
 
@@ -1361,7 +1355,6 @@
     const r3SecretDisplay = document.getElementById("r3SecretDisplay");
     const r3ToggleManualTimerBtn = document.getElementById("r3ToggleManualTimerBtn");
     const r3HostWrongBtn = document.getElementById("r3HostWrongBtn");
-    const r3RevealSecretBtn = document.getElementById("r3RevealSecretBtn");
 
     const r3GuessArea = document.getElementById("r3GuessArea");
     const r3GuessersButtons = document.getElementById("r3GuessersButtons");
@@ -1522,7 +1515,6 @@
       revealR3SecretWord();
       r3ToggleManualTimerBtn.disabled = true;
       r3HostWrongBtn.disabled = true;
-      r3RevealSecretBtn.disabled = true;
       r3BuzzerAnswerArea.style.display = "none";
       r3GuessInput.disabled = true;
       r3SubmitGuessBtn.disabled = true;
@@ -1639,7 +1631,6 @@
       r3ToggleManualTimerBtn.disabled = false;
       r3HostWrongBtn.style.display = twoPlayers ? "inline-block" : "none";
       r3HostWrongBtn.disabled = false;
-      r3RevealSecretBtn.disabled = false;
 
       renderRound3Guessers();
 
@@ -1671,11 +1662,6 @@
       host.score -= 1;
       renderRound3Players();
       showR3Feedback(`⚠️ Risposta errata del conduttore! ${host.name} riceve -1 punto.`, "err");
-    });
-
-    r3RevealSecretBtn.addEventListener("click", () => {
-      if (r3TurnPhase !== "guessing") return;
-      endR3Turn(`Soluzione svelata: il rapper segreto era "${r3SecretRapper}".`, "info");
     });
 
     r3NextTurnBtn.addEventListener("click", () => {
@@ -2063,7 +2049,6 @@
     const r2PlayersStrip = document.getElementById("r2PlayersStrip");
     const r2TimerBox = document.getElementById("r2TimerBox");
     const r2TimerDisplay = document.getElementById("r2TimerDisplay");
-    const r2TurnPlayerLabel = document.getElementById("r2TurnPlayerLabel");
     const r2GiroDisplay = document.getElementById("r2GiroDisplay");
     const r2CurrentTurnName = document.getElementById("r2CurrentTurnName");
     const r2RevealInitialBtn = document.getElementById("r2RevealInitialBtn");
@@ -2320,7 +2305,6 @@
 
       const nextPlayer = getCurrentR2Player();
       r2CurrentTurnName.textContent = nextPlayer ? nextPlayer.name : "-";
-      r2TurnPlayerLabel.textContent = nextPlayer ? `Tocca a: ${nextPlayer.name}` : "-";
       r2RapperInput.value = "";
       hideR2Feedback();
       renderRound2Players();
@@ -2393,10 +2377,9 @@
 
       const firstPlayer = getCurrentR2Player();
       r2CurrentTurnName.textContent = firstPlayer ? firstPlayer.name : "-";
-      r2TurnPlayerLabel.textContent = firstPlayer ? `Primo: ${firstPlayer.name} (svela il nome)` : "-";
 
       r2AnchorDisplay.className = "anchor-hidden";
-      r2AnchorDisplay.textContent = "🔒 Nome nascosto — clicca \"Rivela nome iniziale\"";
+      r2AnchorDisplay.textContent = "🔒 Rapper di partenza nascosto";
       r2RevealInitialBtn.disabled = false;
       r2RapperInput.value = "";
       r2RapperInput.disabled = true;
@@ -2453,7 +2436,6 @@
       r2TurnIdx = (r2TurnIdx + 1) % alive.length;
       const nextPlayer = getCurrentR2Player();
       r2CurrentTurnName.textContent = nextPlayer ? nextPlayer.name : "-";
-      r2TurnPlayerLabel.textContent = `Tocca a: ${nextPlayer.name}`;
 
       renderRound2UsedList();
       renderRound2Players();
