@@ -604,11 +604,13 @@
       <!-- 3. Riquadro Timer affiancati + Player con Rivela soluzione e Prenota sotto + Nuova canzone in fondo -->
       <div class="card">
         <div class="timers">
-          <div id="mainTimerBox" class="timer-box" style="display: flex; flex-direction: column; justify-content: center;">
+          <div id="mainTimerBox" class="timer-box">
+            <div class="muted">Aiuto tra:</div>
             <div id="mainTimerDisplay" class="timer-value">01:00</div>
+            <div id="pointValueLabel" class="muted">+2</div>
           </div>
           <div id="buzzTimerBox" class="timer-box">
-            <div class="muted">Timer risposta prenotato</div>
+            <div class="muted">Rispondi entro:</div>
             <div id="buzzTimerDisplay" class="timer-value">10s</div>
             <div id="buzzedPlayerLabel" class="muted">Nessuna prenotazione</div>
           </div>
@@ -616,7 +618,7 @@
 
         <!-- Console Solo Audio + Rivela soluzione + Pulsanti Prenota giocatori -->
         <div class="audio-console">
-          <div id="audioBanner" class="audio-banner">🎧 Modalità Solo Audio</div>
+          <div id="audioBanner" class="audio-banner">🔒 Brano da indovinare</div>
           <div class="audio-controls-row">
             <button id="playPauseAudioBtn" type="button" class="secondary" disabled>▶ Play</button>
             <div id="progressTrack" class="progress-track" title="Clicca per avanzare o tornare indietro">
@@ -1007,6 +1009,7 @@
 
     const mainTimerBox = document.getElementById("mainTimerBox");
     const mainTimerDisplay = document.getElementById("mainTimerDisplay");
+    const pointValueLabel = document.getElementById("pointValueLabel");
 
     const buzzTimerBox = document.getElementById("buzzTimerBox");
     const buzzTimerDisplay = document.getElementById("buzzTimerDisplay");
@@ -1122,7 +1125,7 @@
             onStateChange: (event) => {
               if (event.data === YT.PlayerState.PLAYING) {
                 playPauseAudioBtn.textContent = "⏸ Pausa";
-                audioBanner.textContent = "🎧 Riproduzione solo audio in corso — Indovina il titolo!";
+                audioBanner.textContent = "🔒 Brano da indovinare";
                 preloadStatus.textContent = "Audio in riproduzione";
                 activateMainTimerIfNeeded();
               } else if (event.data === YT.PlayerState.BUFFERING) {
@@ -1791,6 +1794,7 @@
 
     function updateMainTimerUI() {
       mainTimerDisplay.textContent = formatMMSS(mainSecondsLeft);
+      pointValueLabel.textContent = hintShown ? "+1" : "+2";
       mainTimerBox.classList.toggle("urgent", mainSecondsLeft <= 10);
     }
 
@@ -1963,7 +1967,7 @@
 
       answerArea.style.display = "none";
       audioBanner.classList.remove("revealed");
-      audioBanner.textContent = "🎧 Brano caricato";
+      audioBanner.textContent = "🔒 Brano da indovinare";
       hideFeedback();
       hideFullSolutionDetails();
 
