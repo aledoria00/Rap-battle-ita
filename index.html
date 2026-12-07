@@ -469,7 +469,7 @@
       <div class="card">
         <div>
           <strong>Round 1 — Indovina</strong>
-          <div id="songCounter" class="muted">Brani giocati: 0 / 0</div>
+          <div id="songCounter" class="muted">Brani ascoltati: 0 / 0</div>
           <div id="round1DatasetStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
             Brani caricati: <strong>0</strong>
           </div>
@@ -1045,7 +1045,7 @@
         playedCount = 0;
         nextSongBtn.disabled = true;
         startRound1Btn.disabled = true;
-        songCounter.textContent = "Brani giocati: 0 / 0";
+        songCounter.textContent = "Brani ascoltati: 0 / 0";
         setDatasetStatusText(`Brani caricati: <strong>0/${totalRows}</strong>`);
         return;
       }
@@ -1055,7 +1055,7 @@
       refillShuffleQueue();
       nextSongBtn.disabled = false;
       startRound1Btn.disabled = players.length === 0;
-      songCounter.textContent = `Brani giocati: 0 / ${songs.length}`;
+      songCounter.textContent = `Brani ascoltati: 0 / ${songs.length}`;
       setDatasetStatusText(`Brani caricati: <strong>${songs.length}/${totalRows}</strong>`);
       syncUpcomingPreload();
     }
@@ -1316,7 +1316,7 @@
       }
       const idx = shuffledQueue.pop();
       playedCount += 1;
-      songCounter.textContent = `Brani giocati: ${playedCount} / ${songs.length}`;
+      songCounter.textContent = `Brani ascoltati: ${playedCount} / ${songs.length}`;
       return songs[idx];
     }
 
