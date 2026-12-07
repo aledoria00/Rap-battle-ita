@@ -513,6 +513,40 @@
       font-size: 0.9rem;
     }
 
+
+    .r3-secret-box {
+      background: #141720;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .r3-secret-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .r3-secret-hidden {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--warn);
+    }
+
+    .r3-guessers-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -695,8 +729,82 @@
 
         <div id="r2FeedbackBox" class="feedback"></div>
 
-        <div class="bottom-next-bar" style="margin-top: 14px;">
+        <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
           <button id="r2NextGiroBtn" type="button" class="success" style="display: none;">Avvia prossimo giro</button>
+          <button id="goToRound3Btn" type="button" disabled>Round 3</button>
+          <button id="testSkipToRound3Btn" type="button" class="secondary">Test: Vai al Round 3</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ROUND 3: Domande -->
+    <div id="round3Screen" style="display: none;">
+      <!-- 1. Riquadro punteggio giocatori in cima -->
+      <div class="card scoreboard-card">
+        <div id="r3PlayersStrip" class="scoreboard-strip"></div>
+      </div>
+
+      <!-- 2. Riquadro Round 3 + Stato giro + Modalità giocatori -->
+      <div class="card">
+        <div>
+          <strong>Round 3 — Domande</strong>
+          <div id="r3GiroDisplay" class="muted">Stato giro: 1 / 2</div>
+          <div id="r3ModeStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
+            Modalità: -
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Riquadro gioco Round 3 -->
+      <div class="card">
+        <div class="timers" style="grid-template-columns: 1fr;">
+          <div id="r3TimerBox" class="timer-box">
+            <div id="r3TimerTitle" class="muted">Timer</div>
+            <div id="r3TimerDisplay" class="timer-value">45s</div>
+            <div id="r3HostLabel" class="muted">Conduttore: -</div>
+          </div>
+        </div>
+
+        <div class="pingpong-stage">
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <div><strong>Conduttore di turno:</strong> <span id="r3CurrentHostName">-</span></div>
+            <div id="r3SubTurnLabel" class="muted">Inserimento rapper segreto</div>
+          </div>
+
+          <!-- Fase 1: Il conduttore scrive il rapper segreto -->
+          <div id="r3SetupSecretArea" class="row">
+            <input id="r3SecretInput" type="password" placeholder="Conduttore: scrivi il rapper segreto..." autocomplete="off" />
+            <button id="r3ConfirmSecretBtn" type="button">Conferma rapper segreto</button>
+          </div>
+
+          <!-- Stato rapper segreto (nascosto durante il turno, svelabile a fine turno/soluzione) -->
+          <div id="r3SecretBox" class="r3-secret-box" style="display: none;">
+            <div>
+              <div class="muted" style="font-size: 0.8rem;">Rapper segreto scelto dal conduttore</div>
+              <div id="r3SecretDisplay" class="r3-secret-hidden">🔒 Rapper segreto nascosto</div>
+            </div>
+            <div class="row" style="gap: 8px;">
+              <button id="r3ToggleManualTimerBtn" type="button" class="secondary" style="display: none;">▶ Avvia timer</button>
+              <button id="r3HostWrongBtn" type="button" style="background: var(--danger); display: none;">Risposta errata conduttore (-1 pt)</button>
+              <button id="r3RevealSecretBtn" type="button" class="secondary">Rivela rapper</button>
+            </div>
+          </div>
+
+          <!-- Fase 2: Gli altri giocatori provano a indovinare -->
+          <div id="r3GuessArea" style="display: none; margin-top: 10px;">
+            <div class="muted" style="margin-bottom: 8px;">Seleziona chi indovina il rapper segreto (oppure scrivi il tentativo):</div>
+            <div class="row" style="margin-bottom: 10px;">
+              <input id="r3GuessInput" type="text" placeholder="Scrivi il nome del rapper da indovinare..." autocomplete="off" />
+            </div>
+            <div id="r3GuessersButtons" class="r3-guessers-bar"></div>
+          </div>
+        </div>
+
+        <div id="r3FeedbackBox" class="feedback"></div>
+
+        <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
+          <button id="r3NextTurnBtn" type="button" class="success" style="display: none;">Prossimo turno</button>
         </div>
       </div>
     </div>
@@ -1220,7 +1328,386 @@
       if (!name) return;
       players.push({ id: crypto.randomUUID(), name, score: 0 });
       newPlayerInput.value = "";
-      renderPlayers();
+  
+    // ==================== ROUND 3 — DOMANDE ====================
+    const ROUND3_TOTAL_GIROS = 2;
+    const ROUND3_TURN_SECONDS = 45;
+
+    let r3Active = false;
+    let r3Giro = 1;
+    let r3HostIndex = 0;
+    let r3SecretRapper = "";
+    let r3TurnPhase = "setup"; // "setup" | "guessing" | "ended"
+    let r3SecondsLeft = ROUND3_TURN_SECONDS;
+    let r3TimerInterval = null;
+    let r3ManualTimerRunning = false;
+
+    const round3Screen = document.getElementById("round3Screen");
+    const goToRound3Btn = document.getElementById("goToRound3Btn");
+    const testSkipToRound3Btn = document.getElementById("testSkipToRound3Btn");
+
+    const r3PlayersStrip = document.getElementById("r3PlayersStrip");
+    const r3GiroDisplay = document.getElementById("r3GiroDisplay");
+    const r3ModeStatus = document.getElementById("r3ModeStatus");
+    const r3TimerBox = document.getElementById("r3TimerBox");
+    const r3TimerTitle = document.getElementById("r3TimerTitle");
+    const r3TimerDisplay = document.getElementById("r3TimerDisplay");
+    const r3HostLabel = document.getElementById("r3HostLabel");
+    const r3CurrentHostName = document.getElementById("r3CurrentHostName");
+    const r3SubTurnLabel = document.getElementById("r3SubTurnLabel");
+
+    const r3SetupSecretArea = document.getElementById("r3SetupSecretArea");
+    const r3SecretInput = document.getElementById("r3SecretInput");
+    const r3ConfirmSecretBtn = document.getElementById("r3ConfirmSecretBtn");
+
+    const r3SecretBox = document.getElementById("r3SecretBox");
+    const r3SecretDisplay = document.getElementById("r3SecretDisplay");
+    const r3ToggleManualTimerBtn = document.getElementById("r3ToggleManualTimerBtn");
+    const r3HostWrongBtn = document.getElementById("r3HostWrongBtn");
+    const r3RevealSecretBtn = document.getElementById("r3RevealSecretBtn");
+
+    const r3GuessArea = document.getElementById("r3GuessArea");
+    const r3GuessInput = document.getElementById("r3GuessInput");
+    const r3GuessersButtons = document.getElementById("r3GuessersButtons");
+    const r3FeedbackBox = document.getElementById("r3FeedbackBox");
+    const r3NextTurnBtn = document.getElementById("r3NextTurnBtn");
+
+    function formatScore(val) {
+      return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(1)));
+    }
+
+    // Aggiorna la visualizzazione punteggi decimale anche su Round 1 e Round 2
+    const _origRenderPlayers = renderPlayers;
+    renderPlayers = function() {
+      setupPlayersList.innerHTML = "";
+      roundPlayersList.innerHTML = "";
+      players.forEach((p) => {
+        const setupDiv = document.createElement("div");
+        setupDiv.className = "player-box";
+        setupDiv.innerHTML = `
+          <strong>${escapeHtml(p.name)}</strong>
+          <button type="button" class="remove-player-btn" title="Rimuovi">✕</button>
+        `;
+        const removeBtn = setupDiv.querySelector(".remove-player-btn");
+        if (removeBtn) {
+          removeBtn.addEventListener("click", () => removePlayer(p.id));
+        }
+        setupPlayersList.appendChild(setupDiv);
+
+        const roundDiv = document.createElement("div");
+        roundDiv.className = "player-box" + (p.id === activeBuzzerPlayerId ? " active-buzzer" : "");
+        roundDiv.innerHTML = `
+          <div><strong>${escapeHtml(p.name)}</strong></div>
+          <div class="score">${formatScore(p.score)} pt</div>
+        `;
+        roundPlayersList.appendChild(roundDiv);
+      });
+    };
+
+    function isTwoPlayerModeR3() {
+      return players.length === 2;
+    }
+
+    function showR3Feedback(msg, type) {
+      r3FeedbackBox.className = `feedback show ${type}`;
+      r3FeedbackBox.textContent = msg;
+    }
+
+    function hideR3Feedback() {
+      r3FeedbackBox.className = "feedback";
+      r3FeedbackBox.textContent = "";
+    }
+
+    function clearR3Timer() {
+      clearInterval(r3TimerInterval);
+      r3TimerInterval = null;
+      r3ManualTimerRunning = false;
+    }
+
+    function updateR3TimerUI() {
+      r3TimerDisplay.textContent = `${r3SecondsLeft}s`;
+      r3TimerBox.classList.toggle("urgent", r3TurnPhase === "guessing" && r3SecondsLeft <= 10);
+      if (isTwoPlayerModeR3()) {
+        r3ToggleManualTimerBtn.textContent = r3ManualTimerRunning ? "⏸ Ferma timer" : "▶ Avvia timer";
+      }
+    }
+
+    function startR3Countdown() {
+      if (r3TimerInterval) return;
+      r3ManualTimerRunning = true;
+      updateR3TimerUI();
+
+      r3TimerInterval = setInterval(() => {
+        if (!r3Active || r3TurnPhase !== "guessing") {
+          clearR3Timer();
+          return;
+        }
+        r3SecondsLeft -= 1;
+        updateR3TimerUI();
+        if (r3SecondsLeft <= 0) {
+          clearR3Timer();
+          endR3Turn(`⏱️ Tempo scaduto (45s)! Nessuno ha indovinato il rapper segreto: ${r3SecretRapper}.`, "err");
+        }
+      }, 1000);
+    }
+
+    function pauseR3Countdown() {
+      clearInterval(r3TimerInterval);
+      r3TimerInterval = null;
+      r3ManualTimerRunning = false;
+      updateR3TimerUI();
+    }
+
+    function getCurrentR3Host() {
+      if (!players.length) return null;
+      return players[r3HostIndex % players.length];
+    }
+
+    function renderRound3Players() {
+      r3PlayersStrip.innerHTML = "";
+      const host = getCurrentR3Host();
+      players.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "player-box" + (host && p.id === host.id ? " active-buzzer" : "");
+        div.innerHTML = `
+          <div><strong>${escapeHtml(p.name)}</strong></div>
+          <div class="score">${formatScore(p.score)} pt</div>
+        `;
+        r3PlayersStrip.appendChild(div);
+      });
+    }
+
+    function renderRound3Guessers() {
+      r3GuessersButtons.innerHTML = "";
+      const host = getCurrentR3Host();
+      players.forEach((p) => {
+        if (host && p.id === host.id) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "success";
+        btn.textContent = `${p.name} ha indovinato!`;
+        btn.disabled = r3TurnPhase !== "guessing";
+        btn.addEventListener("click", () => handleR3GuesserWin(p));
+        r3GuessersButtons.appendChild(btn);
+      });
+    }
+
+    function revealR3SecretWord() {
+      r3SecretDisplay.className = "r3-secret-value";
+      r3SecretDisplay.textContent = r3SecretRapper || "-";
+    }
+
+    function endR3Turn(message, type) {
+      r3TurnPhase = "ended";
+      clearR3Timer();
+      revealR3SecretWord();
+      r3ToggleManualTimerBtn.disabled = true;
+      r3HostWrongBtn.disabled = true;
+      r3RevealSecretBtn.disabled = true;
+      r3GuessInput.disabled = true;
+      renderRound3Players();
+      renderRound3Guessers();
+      showR3Feedback(message, type);
+
+      const isLastTurnOfLastGiro =
+        r3Giro >= ROUND3_TOTAL_GIROS && r3HostIndex >= players.length - 1;
+
+      r3NextTurnBtn.style.display = "inline-block";
+      if (isLastTurnOfLastGiro) {
+        r3NextTurnBtn.textContent = "Concludi Round 3";
+      } else if (r3HostIndex + 1 >= players.length) {
+        r3NextTurnBtn.textContent = `Avvia giro ${r3Giro + 1} / ${ROUND3_TOTAL_GIROS}`;
+      } else {
+        r3NextTurnBtn.textContent = "Prossimo conduttore";
+      }
+    }
+
+    function handleR3GuesserWin(guesser) {
+      if (r3TurnPhase !== "guessing") return;
+      const typed = r3GuessInput.value.trim();
+      if (typed && normalizeText(typed) !== normalizeText(r3SecretRapper)) {
+        showR3Feedback(`❌ "${typed}" non corrisponde al rapper segreto!`, "err");
+        r3GuessInput.value = "";
+        r3GuessInput.focus();
+        return;
+      }
+
+      const host = getCurrentR3Host();
+      if (isTwoPlayerModeR3()) {
+        guesser.score += 2;
+        endR3Turn(
+          `✅ Esatto! ${guesser.name} indovina "${r3SecretRapper}" e guadagna +2 punti!`,
+          "ok"
+        );
+      } else {
+        guesser.score += 1.5;
+        if (host) host.score += 1.5;
+        endR3Turn(
+          `✅ Esatto! ${guesser.name} indovina "${r3SecretRapper}": +1.5 pt a ${guesser.name} e +1.5 pt al conduttore ${host ? host.name : ""}!`,
+          "ok"
+        );
+      }
+    }
+
+    function setupR3Turn() {
+      clearR3Timer();
+      hideR3Feedback();
+      r3TurnPhase = "setup";
+      r3SecretRapper = "";
+      r3SecondsLeft = ROUND3_TURN_SECONDS;
+
+      const host = getCurrentR3Host();
+      const twoPlayers = isTwoPlayerModeR3();
+
+      r3GiroDisplay.textContent = `Stato giro: ${r3Giro} / ${ROUND3_TOTAL_GIROS}`;
+      r3ModeStatus.textContent = twoPlayers
+        ? "Modalità 2 giocatori: timer manuale 45s • Indovina (+2 pt) • Errore conduttore (-1 pt)"
+        : "Modalità 3+ giocatori: timer automatico 45s • Indovina (+1.5 pt al giocatore e +1.5 pt al conduttore)";
+
+      r3TimerTitle.textContent = twoPlayers ? "Timer manuale (45s)" : "Timer automatico (45s)";
+      r3HostLabel.textContent = host ? `Conduttore: ${host.name}` : "Conduttore: -";
+      r3CurrentHostName.textContent = host ? host.name : "-";
+      r3SubTurnLabel.textContent = "Il conduttore scrive il rapper segreto";
+
+      r3SetupSecretArea.style.display = "flex";
+      r3SecretInput.value = "";
+      r3SecretInput.disabled = false;
+      r3ConfirmSecretBtn.disabled = false;
+
+      r3SecretBox.style.display = "none";
+      r3SecretDisplay.className = "r3-secret-hidden";
+      r3SecretDisplay.textContent = "🔒 Rapper segreto nascosto";
+
+      r3GuessArea.style.display = "none";
+      r3GuessInput.value = "";
+      r3GuessInput.disabled = false;
+      r3NextTurnBtn.style.display = "none";
+
+      updateR3TimerUI();
+      renderRound3Players();
+      r3SecretInput.focus();
+    }
+
+    r3ConfirmSecretBtn.addEventListener("click", () => {
+      if (!r3Active || r3TurnPhase !== "setup") return;
+      const secret = r3SecretInput.value.trim();
+      if (!secret) {
+        showR3Feedback("Inserisci prima il nome del rapper segreto.", "err");
+        r3SecretInput.focus();
+        return;
+      }
+
+      hideR3Feedback();
+      r3SecretRapper = secret;
+      r3TurnPhase = "guessing";
+      r3SetupSecretArea.style.display = "none";
+      r3SecretBox.style.display = "flex";
+      r3GuessArea.style.display = "block";
+
+      const twoPlayers = isTwoPlayerModeR3();
+      r3ToggleManualTimerBtn.style.display = twoPlayers ? "inline-block" : "none";
+      r3ToggleManualTimerBtn.disabled = false;
+      r3HostWrongBtn.style.display = twoPlayers ? "inline-block" : "none";
+      r3HostWrongBtn.disabled = false;
+      r3RevealSecretBtn.disabled = false;
+
+      renderRound3Guessers();
+
+      if (twoPlayers) {
+        r3SubTurnLabel.textContent = "Timer manuale pronto (premi Avvia timer)";
+        r3ManualTimerRunning = false;
+        updateR3TimerUI();
+      } else {
+        r3SubTurnLabel.textContent = "Timer automatico avviato!";
+        startR3Countdown();
+      }
+      r3GuessInput.focus();
+    });
+
+    r3SecretInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") r3ConfirmSecretBtn.click();
+    });
+
+    r3ToggleManualTimerBtn.addEventListener("click", () => {
+      if (!isTwoPlayerModeR3() || r3TurnPhase !== "guessing") return;
+      if (r3ManualTimerRunning) {
+        pauseR3Countdown();
+        r3SubTurnLabel.textContent = "Timer manuale in pausa";
+      } else {
+        startR3Countdown();
+        r3SubTurnLabel.textContent = "Timer manuale in corso";
+      }
+    });
+
+    r3HostWrongBtn.addEventListener("click", () => {
+      if (!isTwoPlayerModeR3() || r3TurnPhase !== "guessing") return;
+      const host = getCurrentR3Host();
+      if (!host) return;
+      host.score -= 1;
+      renderRound3Players();
+      showR3Feedback(`⚠️ Risposta errata del conduttore! ${host.name} riceve -1 punto.`, "err");
+    });
+
+    r3RevealSecretBtn.addEventListener("click", () => {
+      if (r3TurnPhase !== "guessing") return;
+      endR3Turn(`Soluzione svelata: il rapper segreto era "${r3SecretRapper}".`, "info");
+    });
+
+    r3GuessInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && r3TurnPhase === "guessing") {
+        const host = getCurrentR3Host();
+        const guessers = players.filter((p) => !host || p.id !== host.id);
+        if (guessers.length === 1) {
+          handleR3GuesserWin(guessers[0]);
+        }
+      }
+    });
+
+    r3NextTurnBtn.addEventListener("click", () => {
+      if (r3Giro >= ROUND3_TOTAL_GIROS && r3HostIndex >= players.length - 1) {
+        r3NextTurnBtn.style.display = "none";
+        const sorted = players.slice().sort((a, b) => b.score - a.score);
+        const top = sorted[0];
+        showR3Feedback(
+          `🏆 Partita terminata! In testa: ${top ? `${top.name} (${formatScore(top.score)} pt)` : "-"}.`,
+          "ok"
+        );
+        return;
+      }
+
+      if (r3HostIndex + 1 < players.length) {
+        r3HostIndex += 1;
+      } else {
+        r3HostIndex = 0;
+        r3Giro += 1;
+      }
+      setupR3Turn();
+    });
+
+    function enterRound3() {
+      if (players.length < 2) {
+        alert("Servono almeno 2 giocatori per avviare il Round 3!");
+        return;
+      }
+      clearAllTimers();
+      clearR2Timer();
+      if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
+        ytMainPlayer.pauseVideo();
+      }
+      round1Screen.style.display = "none";
+      round2Screen.style.display = "none";
+      round3Screen.style.display = "block";
+      r2Active = false;
+      r3Active = true;
+      r3Giro = 1;
+      r3HostIndex = 0;
+      setupR3Turn();
+    }
+
+    goToRound3Btn.addEventListener("click", enterRound3);
+    testSkipToRound3Btn.addEventListener("click", enterRound3);
+
+    renderPlayers();
       renderBuzzers();
       startRound1Btn.disabled = songs.length === 0 || players.length === 0;
       updateRound2UnlockUI();
@@ -1791,6 +2278,7 @@
         } else {
           showR2Feedback(`🏆 Round 2 completato! ${winner.name} vince l'ultimo giro (+2 punti).`, "ok");
           r2NextGiroBtn.style.display = "none";
+          if (goToRound3Btn) goToRound3Btn.disabled = false;
         }
       } else {
         showR2Feedback(`Giro ${r2Giro} concluso senza vincitori.`, "info");
