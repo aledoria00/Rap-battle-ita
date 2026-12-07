@@ -422,6 +422,83 @@
       .hero-logo { width: 54px; height: 54px; }
       .hero-header h1 { font-size: 1.5rem; }
     }
+  
+    .round2-nav-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pingpong-stage {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .anchor-box {
+      background: #141720;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .anchor-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .anchor-hidden {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--warn);
+      letter-spacing: 0.03em;
+    }
+
+    .player-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .player-pill.current-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);
+    }
+
+    .player-pill.eliminated {
+      opacity: 0.45;
+      text-decoration: line-through;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .used-rappers-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #141720;
+      border: 1px solid #262b3b;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
   </style>
 </head>
 <body>
@@ -539,8 +616,71 @@
         <div class="bottom-next-bar">
           <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
         </div>
+
+        <div class="round2-nav-bar">
+          <span id="round2UnlockHint" class="muted">Canzoni indovinate nel Round 1: <strong>0 / 5</strong></span>
+          <button id="goToRound2Btn" type="button" disabled>Round 2 — Ping Pong 🏓</button>
+        </div>
       </div>
     </div>
+
+    <!-- ROUND 2: Ping Pong 🏓 -->
+    <div id="round2Screen" class="card" style="display: none;">
+      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <h2 style="margin: 0; font-size: 1.35rem;">Round 2 — Ping Pong 🏓</h2>
+          <div id="r2GiroInfo" class="muted">Giro 1 / 3 • ✅ +2 punti all'ultimo che rimane</div>
+        </div>
+        <div id="r2ArtistsStatus" class="muted">Artisti caricati: <strong>0</strong></div>
+      </div>
+
+      <div id="r2PlayersStrip" class="scoreboard-strip" style="margin-bottom: 14px;"></div>
+
+      <div class="timers">
+        <div id="r2TimerBox" class="timer-box">
+          <div class="muted">Timer turno (non fermabile)</div>
+          <div id="r2TimerDisplay" class="timer-value">40s</div>
+          <div id="r2TurnPlayerLabel" class="muted">In attesa di svelare il nome</div>
+        </div>
+        <div class="timer-box">
+          <div class="muted">Stato giro</div>
+          <div id="r2GiroDisplay" class="timer-value">1 / 3</div>
+          <div id="r2AliveCountLabel" class="muted">Giocatori in gioco: 0</div>
+        </div>
+      </div>
+
+      <div class="pingpong-stage">
+        <div class="row" style="justify-content: space-between;">
+          <div><strong>Turno attuale:</strong> <span id="r2CurrentTurnName">-</span></div>
+          <button id="r2RevealInitialBtn" type="button" class="secondary">Rivela nome iniziale</button>
+        </div>
+
+        <div class="anchor-box">
+          <div>
+            <div class="muted" style="font-size: 0.8rem;">Rapper di riferimento (feat richiesto)</div>
+            <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Nome nascosto — clicca "Rivela nome iniziale"</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <input id="r2RapperInput" type="text" placeholder="Scrivi un rapper che ha fatto un feat..." autocomplete="off" disabled />
+          <button id="r2SubmitBtn" type="button" disabled>Invia rapper</button>
+        </div>
+
+        <div class="used-rappers-box">
+          <strong>Rapper già detti in questo giro:</strong>
+          <span id="r2UsedRappersList" class="muted">Nessuno</span>
+        </div>
+      </div>
+
+      <div id="r2FeedbackBox" class="feedback"></div>
+
+      <div class="row" style="justify-content: space-between; margin-top: 14px;">
+        <button id="r2BackToRound1Btn" type="button" class="secondary">Torna al Round 1</button>
+        <button id="r2NextGiroBtn" type="button" class="success" style="display: none;">Avvia prossimo giro</button>
+      </div>
+    </div>
+
   </div>
 
   <!-- YouTube IFrame Player API -->
@@ -1037,6 +1177,8 @@
       startRound1Btn.disabled = players.length === 0;
       songCounter.textContent = `Brani ascoltati: 0 / ${songs.length}`;
       setDatasetStatusText(`Brani caricati: <strong>${songs.length}/${totalRows}</strong>`);
+      rebuildFeatAdjacency();
+      updateRound2UnlockUI();
       syncUpcomingPreload();
     }
 
@@ -1061,6 +1203,7 @@
       renderPlayers();
       renderBuzzers();
       startRound1Btn.disabled = songs.length === 0 || players.length === 0;
+      updateRound2UnlockUI();
     }
 
     function removePlayer(playerId) {
@@ -1072,6 +1215,7 @@
       renderPlayers();
       renderBuzzers();
       startRound1Btn.disabled = songs.length === 0 || players.length === 0;
+      updateRound2UnlockUI();
     }
 
     addPlayerBtn.addEventListener("click", addPlayer);
@@ -1264,6 +1408,8 @@
 
         const pointsEarned = hintShown ? 1 : 2;
         player.score += pointsEarned;
+        guessedSongsCount += 1;
+        updateRound2UnlockUI();
         renderPlayers();
         renderBuzzers();
         showFullSolutionDetails();
@@ -1364,10 +1510,469 @@
         .replace(/"/g, "&quot;");
     }
 
+
+    const DEFAULT_ARTISTS_URL = "./ARTISTI.txt";
+    const ROUND2_TOTAL_GIROS = 3;
+    const ROUND2_TURN_SECONDS = 40;
+
+    let guessedSongsCount = 0;
+    let artistsList = [];
+    let artistsMetaMap = new Map();
+    let featAdjacency = new Map();
+
+    let r2Active = false;
+    let r2Giro = 1;
+    let r2TurnOrder = [];
+    let r2TurnIdx = 0;
+    let r2InitialRapper = null;
+    let r2InitialRevealed = false;
+    let r2AnchorRapper = null;
+    let r2UsedRappers = new Set();
+    let r2UsedRappersDisplay = [];
+    let r2EliminatedIds = new Set();
+    let r2SecondsLeft = ROUND2_TURN_SECONDS;
+    let r2TimerInterval = null;
+    let r2GiroFinished = false;
+
+    const round2Screen = document.getElementById("round2Screen");
+    const goToRound2Btn = document.getElementById("goToRound2Btn");
+    const round2UnlockHint = document.getElementById("round2UnlockHint");
+    const r2GiroInfo = document.getElementById("r2GiroInfo");
+    const r2ArtistsStatus = document.getElementById("r2ArtistsStatus");
+    const r2PlayersStrip = document.getElementById("r2PlayersStrip");
+    const r2TimerBox = document.getElementById("r2TimerBox");
+    const r2TimerDisplay = document.getElementById("r2TimerDisplay");
+    const r2TurnPlayerLabel = document.getElementById("r2TurnPlayerLabel");
+    const r2GiroDisplay = document.getElementById("r2GiroDisplay");
+    const r2AliveCountLabel = document.getElementById("r2AliveCountLabel");
+    const r2CurrentTurnName = document.getElementById("r2CurrentTurnName");
+    const r2RevealInitialBtn = document.getElementById("r2RevealInitialBtn");
+    const r2AnchorDisplay = document.getElementById("r2AnchorDisplay");
+    const r2RapperInput = document.getElementById("r2RapperInput");
+    const r2SubmitBtn = document.getElementById("r2SubmitBtn");
+    const r2UsedRappersList = document.getElementById("r2UsedRappersList");
+    const r2FeedbackBox = document.getElementById("r2FeedbackBox");
+    const r2BackToRound1Btn = document.getElementById("r2BackToRound1Btn");
+    const r2NextGiroBtn = document.getElementById("r2NextGiroBtn");
+
+    function updateRound2UnlockUI() {
+      round2UnlockHint.innerHTML = `Canzoni indovinate nel Round 1: <strong>${guessedSongsCount} / 5</strong>`;
+      goToRound2Btn.disabled = guessedSongsCount < 5 || players.length < 1;
+    }
+
+    function splitFeatArtists(featStr) {
+      if (!featStr) return [];
+      return String(featStr)
+        .split(/(?:,|&|\+|;|\bfeat\.?\b|\bft\.?\b|\bcon\b|\bx\b)/i)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function linkFeatPair(a, b) {
+      const na = normalizeText(a);
+      const nb = normalizeText(b);
+      if (!na || !nb || na === nb) return;
+      if (!featAdjacency.has(na)) featAdjacency.set(na, new Set());
+      if (!featAdjacency.has(nb)) featAdjacency.set(nb, new Set());
+      featAdjacency.get(na).add(nb);
+      featAdjacency.get(nb).add(na);
+    }
+
+    function rebuildFeatAdjacency() {
+      featAdjacency = new Map();
+      songs.forEach((song) => {
+        if (!song.rapper) return;
+        const feats = splitFeatArtists(song.featArtists);
+        feats.forEach((f) => linkFeatPair(song.rapper, f));
+      });
+    }
+
+    function parseArtistLine(line) {
+      const trimmed = String(line || "").trim().replace(/^\d+[\.\)-]\s*/, "").trim();
+      if (!trimmed) return null;
+
+      // Estrae i gruppi tra parentesi tonde: ("nome reale") ("anno nascita") ("luogo nascita")
+      const groups = [];
+      const parenRegex = /\(([^)]*)\)/g;
+      let match;
+      while ((match = parenRegex.exec(trimmed)) !== null) {
+        groups.push(match[1].trim());
+      }
+
+      let rapperName = trimmed;
+      const firstParenIdx = trimmed.indexOf("(");
+      if (firstParenIdx !== -1) {
+        rapperName = trimmed.slice(0, firstParenIdx).trim();
+      }
+      rapperName = rapperName.replace(/^["'“”]+|["'“”]+$/g, "").trim();
+      if (!rapperName) return null;
+
+      let realName = null;
+      let birthYear = null;
+      let birthPlace = null;
+
+      if (groups.length >= 1) {
+        const rawReal = groups[0].replace(/^["'“”]+|["'“”]+$/g, "").trim();
+        if (rawReal && rawReal !== "*") {
+          realName = rawReal;
+        }
+      }
+
+      for (let i = 1; i < groups.length; i++) {
+        const val = groups[i].replace(/^["'“”]+|["'“”]+$/g, "").trim();
+        if (!val || val === "*") continue;
+        if (!birthYear && /^(?:19|20)\d{2}$/.test(val)) {
+          birthYear = val;
+        } else if (!birthPlace) {
+          birthPlace = val;
+        }
+      }
+
+      return {
+        rapper: rapperName,
+        realName,
+        birthYear,
+        birthPlace
+      };
+    }
+
+    function parseArtistsText(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const seen = new Set();
+      const list = [];
+      artistsMetaMap = new Map();
+
+      clean.split(/\r?\n/).forEach((line) => {
+        const entry = parseArtistLine(line);
+        if (!entry) return;
+        const norm = normalizeText(entry.rapper);
+        if (!norm || seen.has(norm)) return;
+        seen.add(norm);
+        list.push(entry.rapper);
+        artistsMetaMap.set(norm, entry);
+      });
+      return list;
+    }
+
+    async function fetchArtistsFromUrl(url) {
+      if (!url) return;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        artistsList = parseArtistsText(text);
+        r2ArtistsStatus.innerHTML = `Artisti caricati: <strong>${artistsList.length}</strong>`;
+      } catch (_) {
+        artistsList = [];
+        r2ArtistsStatus.innerHTML = `Artisti caricati: <strong>0</strong>`;
+      }
+    }
+
+    function showR2Feedback(msg, type) {
+      r2FeedbackBox.className = `feedback show ${type}`;
+      r2FeedbackBox.textContent = msg;
+    }
+
+    function hideR2Feedback() {
+      r2FeedbackBox.className = "feedback";
+      r2FeedbackBox.textContent = "";
+    }
+
+    function clearR2Timer() {
+      clearInterval(r2TimerInterval);
+      r2TimerInterval = null;
+    }
+
+    function updateR2TimerUI() {
+      r2TimerDisplay.textContent = `${r2SecondsLeft}s`;
+      r2TimerBox.classList.toggle("urgent", r2Active && !r2GiroFinished && r2SecondsLeft <= 10);
+    }
+
+    function getAlivePlayersInOrder() {
+      return r2TurnOrder.filter((p) => !r2EliminatedIds.has(p.id));
+    }
+
+    function getCurrentR2Player() {
+      const alive = getAlivePlayersInOrder();
+      if (!alive.length) return null;
+      const safeIdx = ((r2TurnIdx % alive.length) + alive.length) % alive.length;
+      return alive[safeIdx];
+    }
+
+    function renderRound2Players() {
+      r2PlayersStrip.innerHTML = "";
+      const currentPlayer = getCurrentR2Player();
+      r2TurnOrder.forEach((p) => {
+        const isElim = r2EliminatedIds.has(p.id);
+        const isTurn = !r2GiroFinished && !isElim && currentPlayer && currentPlayer.id === p.id;
+        const div = document.createElement("div");
+        div.className =
+          "player-pill" +
+          (isTurn ? " current-turn" : "") +
+          (isElim ? " eliminated" : "");
+        div.innerHTML = `
+          <strong>${escapeHtml(p.name)}</strong>
+          <span class="score">${p.score} pt</span>
+        `;
+        r2PlayersStrip.appendChild(div);
+      });
+    }
+
+    function renderRound2UsedList() {
+      if (!r2UsedRappersDisplay.length) {
+        r2UsedRappersList.textContent = "Nessuno";
+      } else {
+        r2UsedRappersList.textContent = r2UsedRappersDisplay.join(" → ");
+      }
+    }
+
+    function startUnstoppableR2TurnTimer() {
+      clearR2Timer();
+      r2SecondsLeft = ROUND2_TURN_SECONDS;
+      updateR2TimerUI();
+
+      r2TimerInterval = setInterval(() => {
+        if (!r2Active || r2GiroFinished || !r2InitialRevealed) return;
+        r2SecondsLeft -= 1;
+        updateR2TimerUI();
+        if (r2SecondsLeft <= 0) {
+          clearR2Timer();
+          const timedOutPlayer = getCurrentR2Player();
+          if (timedOutPlayer) {
+            eliminateR2Player(timedOutPlayer, `⏱️ Tempo scaduto (40s) per ${timedOutPlayer.name}!`);
+          }
+        }
+      }, 1000);
+    }
+
+    function finishGiroWithWinner(winner) {
+      r2GiroFinished = true;
+      clearR2Timer();
+      r2RapperInput.disabled = true;
+      r2SubmitBtn.disabled = true;
+      r2RevealInitialBtn.disabled = true;
+
+      if (winner) {
+        winner.score += 2;
+        renderPlayers();
+        renderRound2Players();
+        if (r2Giro < ROUND2_TOTAL_GIROS) {
+          showR2Feedback(`✅ Giro ${r2Giro} concluso! ${winner.name} è l'ultimo rimasto e guadagna +2 punti.`, "ok");
+          r2NextGiroBtn.style.display = "inline-block";
+          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
+        } else {
+          showR2Feedback(`🏆 Round 2 completato! ${winner.name} vince l'ultimo giro (+2 punti).`, "ok");
+          r2NextGiroBtn.style.display = "none";
+        }
+      } else {
+        showR2Feedback(`Giro ${r2Giro} concluso senza vincitori.`, "info");
+        if (r2Giro < ROUND2_TOTAL_GIROS) {
+          r2NextGiroBtn.style.display = "inline-block";
+          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
+        }
+      }
+    }
+
+    function eliminateR2Player(player, reasonMsg) {
+      r2EliminatedIds.add(player.id);
+      const alive = getAlivePlayersInOrder();
+      r2AliveCountLabel.textContent = `Giocatori in gioco: ${alive.length}`;
+
+      if (alive.length <= 1) {
+        renderRound2Players();
+        finishGiroWithWinner(alive[0] || null);
+        return;
+      }
+
+      if (r2TurnIdx >= alive.length) {
+        r2TurnIdx = 0;
+      }
+
+      const nextPlayer = getCurrentR2Player();
+      r2CurrentTurnName.textContent = nextPlayer ? nextPlayer.name : "-";
+      r2TurnPlayerLabel.textContent = nextPlayer ? `Tocca a: ${nextPlayer.name}` : "-";
+      renderRound2Players();
+      showR2Feedback(`${reasonMsg} ${player.name} eliminato! Tocca a ${nextPlayer.name}.`, "err");
+
+      if (r2InitialRevealed) {
+        startUnstoppableR2TurnTimer();
+      }
+    }
+
+    function buildTurnOrderForGiro() {
+      const grouped = new Map();
+      players.forEach((p) => {
+        if (!grouped.has(p.score)) grouped.set(p.score, []);
+        grouped.get(p.score).push(p);
+      });
+
+      const sortedScores = Array.from(grouped.keys()).sort((a, b) => a - b);
+      const order = [];
+      sortedScores.forEach((sc) => {
+        const tieGroup = grouped.get(sc).slice();
+        for (let i = tieGroup.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tieGroup[i], tieGroup[j]] = [tieGroup[j], tieGroup[i]];
+        }
+        order.push(...tieGroup);
+      });
+      return order;
+    }
+
+    function pickRandomArtistFromFile() {
+      if (artistsList.length > 0) {
+        const idx = Math.floor(Math.random() * artistsList.length);
+        return artistsList[idx];
+      }
+      const fallback = Array.from(new Set(songs.map((s) => s.rapper).filter(Boolean)));
+      if (!fallback.length) return "Artista";
+      return fallback[Math.floor(Math.random() * fallback.length)];
+    }
+
+    function startR2Giro(giroNum) {
+      clearR2Timer();
+      hideR2Feedback();
+      r2Giro = giroNum;
+      r2GiroFinished = false;
+      r2EliminatedIds = new Set();
+      r2TurnOrder = buildTurnOrderForGiro();
+      r2TurnIdx = 0;
+      r2UsedRappers = new Set();
+      r2UsedRappersDisplay = [];
+      r2InitialRapper = pickRandomArtistFromFile();
+      r2InitialRevealed = false;
+      r2AnchorRapper = null;
+      r2SecondsLeft = ROUND2_TURN_SECONDS;
+      r2NextGiroBtn.style.display = "none";
+
+      r2GiroInfo.textContent = `Giro ${r2Giro} / ${ROUND2_TOTAL_GIROS} • ✅ +2 punti all'ultimo che rimane`;
+      r2GiroDisplay.textContent = `${r2Giro} / ${ROUND2_TOTAL_GIROS}`;
+      r2AliveCountLabel.textContent = `Giocatori in gioco: ${r2TurnOrder.length}`;
+
+      const firstPlayer = getCurrentR2Player();
+      r2CurrentTurnName.textContent = firstPlayer ? firstPlayer.name : "-";
+      r2TurnPlayerLabel.textContent = firstPlayer ? `Primo: ${firstPlayer.name} (svela il nome)` : "-";
+
+      r2AnchorDisplay.className = "anchor-hidden";
+      r2AnchorDisplay.textContent = "🔒 Nome nascosto — clicca \"Rivela nome iniziale\"";
+      r2RevealInitialBtn.disabled = false;
+      r2RapperInput.value = "";
+      r2RapperInput.disabled = true;
+      r2SubmitBtn.disabled = true;
+
+      updateR2TimerUI();
+      renderRound2UsedList();
+      renderRound2Players();
+    }
+
+    r2RevealInitialBtn.addEventListener("click", () => {
+      if (!r2Active || r2GiroFinished || r2InitialRevealed) return;
+      r2InitialRevealed = true;
+      r2AnchorRapper = r2InitialRapper;
+      const norm = normalizeText(r2InitialRapper);
+      if (norm) {
+        r2UsedRappers.add(norm);
+        r2UsedRappersDisplay.push(r2InitialRapper);
+      }
+
+      r2AnchorDisplay.className = "anchor-name";
+      r2AnchorDisplay.textContent = r2AnchorRapper;
+      r2RevealInitialBtn.disabled = true;
+      r2RapperInput.disabled = false;
+      r2SubmitBtn.disabled = false;
+      r2RapperInput.focus();
+
+      renderRound2UsedList();
+      startUnstoppableR2TurnTimer();
+    });
+
+    function handleR2RapperSubmit() {
+      if (!r2Active || r2GiroFinished || !r2InitialRevealed) return;
+      const currentPlayer = getCurrentR2Player();
+      if (!currentPlayer) return;
+
+      const rawGuess = r2RapperInput.value.trim();
+      const normGuess = normalizeText(rawGuess);
+
+      if (!normGuess) {
+        eliminateR2Player(currentPlayer, "❌ Nome vuoto!");
+        return;
+      }
+
+      if (r2UsedRappers.has(normGuess)) {
+        eliminateR2Player(currentPlayer, `❌ "${rawGuess}" è già stato detto in questo giro!`);
+        return;
+      }
+
+      const anchorNorm = normalizeText(r2AnchorRapper);
+      const knownFeats = featAdjacency.get(anchorNorm);
+      if (knownFeats && knownFeats.size > 0 && !knownFeats.has(normGuess)) {
+        eliminateR2Player(
+          currentPlayer,
+          `❌ "${rawGuess}" non risulta aver fatto un feat con ${r2AnchorRapper}!`
+        );
+        return;
+      }
+
+      r2UsedRappers.add(normGuess);
+      r2UsedRappersDisplay.push(rawGuess);
+      r2AnchorRapper = rawGuess;
+      r2AnchorDisplay.className = "anchor-name";
+      r2AnchorDisplay.textContent = r2AnchorRapper;
+      r2RapperInput.value = "";
+
+      const alive = getAlivePlayersInOrder();
+      r2TurnIdx = (r2TurnIdx + 1) % alive.length;
+      const nextPlayer = getCurrentR2Player();
+      r2CurrentTurnName.textContent = nextPlayer ? nextPlayer.name : "-";
+      r2TurnPlayerLabel.textContent = `Tocca a: ${nextPlayer.name}`;
+
+      renderRound2UsedList();
+      renderRound2Players();
+      hideR2Feedback();
+      startUnstoppableR2TurnTimer();
+      r2RapperInput.focus();
+    }
+
+    r2SubmitBtn.addEventListener("click", handleR2RapperSubmit);
+    r2RapperInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleR2RapperSubmit();
+    });
+
+    r2NextGiroBtn.addEventListener("click", () => {
+      if (r2Giro < ROUND2_TOTAL_GIROS) {
+        startR2Giro(r2Giro + 1);
+      }
+    });
+
+    goToRound2Btn.addEventListener("click", () => {
+      if (guessedSongsCount < 5 || players.length < 1) return;
+      clearAllTimers();
+      if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
+        ytMainPlayer.pauseVideo();
+      }
+      round1Screen.style.display = "none";
+      round2Screen.style.display = "block";
+      r2Active = true;
+      startR2Giro(1);
+    });
+
+    r2BackToRound1Btn.addEventListener("click", () => {
+      clearR2Timer();
+      r2Active = false;
+      round2Screen.style.display = "none";
+      round1Screen.style.display = "block";
+      renderPlayers();
+      renderBuzzers();
+      updateRound2UnlockUI();
+    });
+
     renderPlayers();
     updateMainTimerUI();
     updateBuzzTimerUI();
+    updateRound2UnlockUI();
     fetchSongsFromUrl(DEFAULT_SONGS_URL);
+    fetchArtistsFromUrl(DEFAULT_ARTISTS_URL);
   </script>
 </body>
 </html>
