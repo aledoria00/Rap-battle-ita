@@ -689,6 +689,10 @@
       const rawTitle = meta.title;
       if (!rawTitle) return null;
 
+      const lineWithoutVideoId = cleanLine
+        .replace(new RegExp(`\\s+${videoId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), "")
+        .trim();
+
       return {
         rapper,
         rawTitle,
@@ -698,7 +702,8 @@
         featArtists: meta.featArtists,
         yearOrDate: peeledDate.yearOrDate,
         album,
-        videoId
+        videoId,
+        rawLineWithoutVideoId: lineWithoutVideoId
       };
     }
 
@@ -1194,29 +1199,8 @@
       if (!currentSong) return;
       revealSolutionBanner();
 
-      const parts = [
-        `<strong>📋 Soluzione completa:</strong>`,
-        `Artista: <strong>${escapeHtml(currentSong.rapper)}</strong>`,
-        `Titolo: <strong>${escapeHtml(currentSong.rawTitle)}</strong>`
-      ];
-
-      if (currentSong.isRmx) {
-        parts.push(`Versione: <strong>RMX / Remix</strong>`);
-      }
-
-      if (currentSong.hasFeat && currentSong.featArtists) {
-        parts.push(`Feat: <strong>${escapeHtml(currentSong.featArtists)}</strong>`);
-      } else {
-        parts.push(`Feat: <strong>nessun feat</strong>`);
-      }
-
-      parts.push(`Album: <strong>${escapeHtml(currentSong.album)}</strong>`);
-
-      if (currentSong.yearOrDate) {
-        parts.push(`Anno: <strong>${escapeHtml(currentSong.yearOrDate)}</strong>`);
-      }
-
-      solutionBox.innerHTML = parts.join("<br/>");
+      const rowText = currentSong.rawLineWithoutVideoId || `${currentSong.rapper} - ${currentSong.rawTitle}`;
+      solutionBox.innerHTML = `<strong>${escapeHtml(rowText)}</strong>`;
       solutionBox.classList.add("visible");
     }
 
