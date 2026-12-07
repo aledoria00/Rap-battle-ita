@@ -604,10 +604,8 @@
       <!-- 3. Riquadro Timer affiancati + Player con Rivela soluzione e Prenota sotto + Nuova canzone in fondo -->
       <div class="card">
         <div class="timers">
-          <div id="mainTimerBox" class="timer-box">
-            <div class="muted">Timer tra:</div>
+          <div id="mainTimerBox" class="timer-box" style="display: flex; flex-direction: column; justify-content: center;">
             <div id="mainTimerDisplay" class="timer-value">01:00</div>
-            <div id="pointValueLabel" class="muted">Vale: +2 punti</div>
           </div>
           <div id="buzzTimerBox" class="timer-box">
             <div class="muted">Timer risposta prenotato</div>
@@ -633,7 +631,6 @@
           <div id="preloadStatus" class="preload-status">Precaricamento: in attesa</div>
 
           <div class="player-actions-bar">
-            <button id="revealSolutionBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
             <div id="buzzerControls" class="buzzer-row"></div>
           </div>
         </div>
@@ -658,11 +655,10 @@
         </div>
 
         <div id="feedbackBox" class="feedback"></div>
-        <div id="solutionBox" class="solution-box"></div>
 
-        <!-- Pulsante Nuova canzone casuale spostato in fondo -->
+        <!-- Pulsante unificato Rivela soluzione / Prossima Canzone -->
         <div class="bottom-next-bar">
-          <button id="nextSongBtn" type="button" class="success" disabled>Prossima Canzone</button>
+          <button id="nextSongBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
         </div>
 
         <div class="round2-nav-bar">
@@ -1007,12 +1003,10 @@
     const roundPlayersList = document.getElementById("roundPlayersList");
 
     const songCounter = document.getElementById("songCounter");
-    const revealSolutionBtn = document.getElementById("revealSolutionBtn");
     const nextSongBtn = document.getElementById("nextSongBtn");
 
     const mainTimerBox = document.getElementById("mainTimerBox");
     const mainTimerDisplay = document.getElementById("mainTimerDisplay");
-    const pointValueLabel = document.getElementById("pointValueLabel");
 
     const buzzTimerBox = document.getElementById("buzzTimerBox");
     const buzzTimerDisplay = document.getElementById("buzzTimerDisplay");
@@ -1033,7 +1027,6 @@
     const guessInput = document.getElementById("guessInput");
     const submitGuessBtn = document.getElementById("submitGuessBtn");
     const feedbackBox = document.getElementById("feedbackBox");
-    const solutionBox = document.getElementById("solutionBox");
 
     function getCurrentVolume() {
       return Number(volumeSlider.value) || 0;
@@ -1086,7 +1079,6 @@
     function activateMainTimerIfNeeded() {
       if (mainTimerStarted || !roundActive) return;
       mainTimerStarted = true;
-      pointValueLabel.textContent = hintShown ? "Vale: +1 punto (aiuto attivo)" : "Vale: +2 punti";
       mainInterval = setInterval(() => {
         if (!roundActive) return;
         if (activeBuzzerPlayerId) return;
@@ -1799,11 +1791,6 @@
 
     function updateMainTimerUI() {
       mainTimerDisplay.textContent = formatMMSS(mainSecondsLeft);
-      if (!mainTimerStarted) {
-        pointValueLabel.textContent = "Vale: +2 punti";
-      } else {
-        pointValueLabel.textContent = hintShown ? "Vale: +1 punto (aiuto attivo)" : "Vale: +2 punti";
-      }
       mainTimerBox.classList.toggle("urgent", mainSecondsLeft <= 10);
     }
 
@@ -1828,18 +1815,24 @@
       hintBox.classList.add("visible");
     }
 
+    function setBottomActionMode(mode) {
+      if (mode === "reveal") {
+        nextSongBtn.textContent = "Rivela soluzione";
+        nextSongBtn.className = "secondary";
+      } else {
+        nextSongBtn.textContent = "Prossima Canzone";
+        nextSongBtn.className = "success";
+      }
+    }
+
     function showFullSolutionDetails() {
       if (!currentSong) return;
       revealSolutionBanner();
-
-      const rowText = currentSong.rawLineWithoutVideoId || `${currentSong.rapper} - ${currentSong.rawTitle}`;
-      solutionBox.innerHTML = `<strong>${escapeHtml(rowText)}</strong>`;
-      solutionBox.classList.add("visible");
+      setBottomActionMode("next");
     }
 
     function hideFullSolutionDetails() {
-      solutionBox.classList.remove("visible");
-      solutionBox.innerHTML = "";
+      setBottomActionMode("reveal");
     }
 
     function resetMainTimerForNewSong() {
@@ -1886,7 +1879,6 @@
       roundActive = false;
       activeBuzzerPlayerId = null;
       answerArea.style.display = "none";
-      revealSolutionBtn.disabled = true;
 
       player.score -= 1;
       renderPlayers();
@@ -1912,8 +1904,7 @@
         roundActive = false;
         activeBuzzerPlayerId = null;
         answerArea.style.display = "none";
-        revealSolutionBtn.disabled = true;
-
+  
         const pointsEarned = hintShown ? 1 : 2;
         player.score += pointsEarned;
         guessedSongsCount += 1;
@@ -1939,7 +1930,8 @@
     function revealSolutionBanner() {
       if (!currentSong) return;
       audioBanner.classList.add("revealed");
-      audioBanner.textContent = `${currentSong.rapper} — ${currentSong.rawTitle}`;
+      const fullSolution = currentSong.rawLineWithoutVideoId || `${currentSong.rapper} — ${currentSong.rawTitle}`;
+      audioBanner.textContent = fullSolution;
     }
 
     function pickNextSongFromQueue() {
@@ -1970,7 +1962,6 @@
       updateBuzzTimerUI();
 
       answerArea.style.display = "none";
-      revealSolutionBtn.disabled = false;
       audioBanner.classList.remove("revealed");
       audioBanner.textContent = "🎧 Brano caricato";
       hideFeedback();
@@ -1983,20 +1974,22 @@
       syncUpcomingPreload();
     }
 
-    nextSongBtn.addEventListener("click", startNewRoundSong);
-
-    revealSolutionBtn.addEventListener("click", () => {
-      if (!currentSong) return;
-      clearAllTimers();
-      roundActive = false;
-      activeBuzzerPlayerId = null;
-      answerArea.style.display = "none";
-      revealSolutionBtn.disabled = true;
-      renderPlayers();
-      renderBuzzers();
-      showFullSolutionDetails();
-      hideFeedback();
+    nextSongBtn.addEventListener("click", () => {
+      if (roundActive && currentSong) {
+        clearAllTimers();
+        roundActive = false;
+        activeBuzzerPlayerId = null;
+        answerArea.style.display = "none";
+        renderPlayers();
+        renderBuzzers();
+        showFullSolutionDetails();
+        hideFeedback();
+      } else {
+        startNewRoundSong();
+      }
     });
+
+
 
 
 
