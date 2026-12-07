@@ -690,6 +690,7 @@
       if (!rawTitle) return null;
 
       const lineWithoutVideoId = cleanLine
+        .replace(/^\d+\.\s*/, "")
         .replace(new RegExp(`\\s+${videoId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), "")
         .trim();
 
