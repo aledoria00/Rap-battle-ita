@@ -1875,7 +1875,7 @@
         updateBuzzTimerUI();
         if (buzzSecondsLeft <= 0) {
           clearInterval(buzzInterval);
-          penalizeAndAdvance(player, "⏱️ Tempo scaduto (10s)!");
+          penalizeAndAdvance(player, "⏱️ Tempo scaduto!");
         }
       }, 1000);
     }
@@ -1892,7 +1892,7 @@
 
       showFullSolutionDetails();
       showFeedback(
-        `${reasonText} Penalità di -1 punto per ${player.name}.`,
+        `${reasonText} ${player.name} perde 1 punto.`,
         "err"
       );
     }
@@ -1924,7 +1924,7 @@
           "ok"
         );
       } else {
-        penalizeAndAdvance(player, `❌ Risposta errata ("${guessInput.value.trim() || "vuota"}").`);
+        penalizeAndAdvance(player, `❌ Errore ("${guessInput.value.trim() || "vuota"}").`);
       }
     }
 
