@@ -583,10 +583,6 @@
       return /^(?:feat(?:uring)?|ft|with|con)\.? /i.test(String(val || "").trim());
     }
 
-    function isRmxTag(val) {
-      return /^(?:rmx|remix|edit|versione|vip)$/i.test(String(val || "").trim());
-    }
-
     function peelTrailingDateOrMetaParens(str) {
       let current = str.trim();
       let yearOrDate = null;
@@ -605,11 +601,10 @@
       return { rest: current, yearOrDate };
     }
 
-    function extractFeatAndRmxFromParens(str) {
+    function extractFeatFromParens(str) {
       let current = str.trim();
       let hasFeat = false;
       const featList = [];
-      let isRmx = false;
 
       while (current.endsWith(")")) {
         const part = extractTrailingBalancedParens(current);
@@ -621,9 +616,6 @@
             .replace(/^(?:feat(?:uring)?|ft|with|con)\.?\s*/i, "")
             .trim();
           if (cleanedFeat) featList.unshift(cleanedFeat);
-          current = part.before.trim();
-        } else if (isRmxTag(part.content)) {
-          isRmx = true;
           current = part.before.trim();
         } else {
           break;
@@ -642,18 +634,13 @@
           }
           return " ";
         }
-        if (isRmxTag(trimmedInner)) {
-          isRmx = true;
-          return " ";
-        }
         return fullMatch;
       });
 
       return {
         title: current.replace(/\s+/g, " ").trim(),
         hasFeat,
-        featArtists: featList.length ? featList.join(", ") : null,
-        isRmx
+        featArtists: featList.length ? featList.join(", ") : null
       };
     }
 
@@ -680,12 +667,12 @@
       let titleAndTags = afterDate;
 
       const lastParens = extractTrailingBalancedParens(afterDate);
-      if (lastParens && !isFeatTag(lastParens.content) && !isRmxTag(lastParens.content)) {
+      if (lastParens && !isFeatTag(lastParens.content)) {
         album = lastParens.content || album;
         titleAndTags = lastParens.before.trim();
       }
 
-      const meta = extractFeatAndRmxFromParens(titleAndTags);
+      const meta = extractFeatFromParens(titleAndTags);
       const rawTitle = meta.title;
       if (!rawTitle) return null;
 
@@ -698,7 +685,6 @@
         rapper,
         rawTitle,
         cleanTitle: rawTitle,
-        isRmx: meta.isRmx,
         hasFeat: meta.hasFeat,
         featArtists: meta.featArtists,
         yearOrDate: peeledDate.yearOrDate,
@@ -741,7 +727,6 @@
     let ytMainReady = false;
     let ytPreloadReady = false;
     let pendingPlayVideoId = null;
-    let pendingPreloadVideoId = null;
 
     const setupScreen = document.getElementById("setupScreen");
     const round1Screen = document.getElementById("round1Screen");
@@ -919,11 +904,7 @@
               if (typeof ytPreloadPlayer.mute === "function") {
                 ytPreloadPlayer.mute();
               }
-              if (pendingPreloadVideoId) {
-                const id = pendingPreloadVideoId;
-                pendingPreloadVideoId = null;
-                preloadUpcomingSong(id);
-              }
+
             }
           }
         });
@@ -960,7 +941,6 @@
         return;
       }
       if (!ytPreloadReady || !ytPreloadPlayer || typeof ytPreloadPlayer.cueVideoById !== "function") {
-        pendingPreloadVideoId = videoId;
         return;
       }
       if (typeof ytPreloadPlayer.mute === "function") {
@@ -1280,7 +1260,7 @@
         roundActive = false;
         activeBuzzerPlayerId = null;
         answerArea.style.display = "none";
-          revealSolutionBtn.disabled = true;
+        revealSolutionBtn.disabled = true;
 
         const pointsEarned = hintShown ? 1 : 2;
         player.score += pointsEarned;
