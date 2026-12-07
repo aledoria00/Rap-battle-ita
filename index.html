@@ -614,70 +614,74 @@
 
         <!-- Pulsante Nuova canzone casuale spostato in fondo -->
         <div class="bottom-next-bar">
-          <button id="nextSongBtn" type="button" class="success" disabled>Nuova canzone casuale</button>
+          <button id="nextSongBtn" type="button" class="success" disabled>Prossima Canzone</button>
         </div>
 
         <div class="round2-nav-bar">
           <span id="round2UnlockHint" class="muted">Canzoni indovinate nel Round 1: <strong>0 / 5</strong></span>
-          <button id="goToRound2Btn" type="button" disabled>Round 2 — Ping Pong 🏓</button>
+          <button id="goToRound2Btn" type="button" disabled>Round 2</button>
+          <button id="testSkipToRound2Btn" type="button" class="secondary">Test: Vai al Round 2</button>
         </div>
       </div>
     </div>
 
     <!-- ROUND 2: Ping Pong 🏓 -->
-    <div id="round2Screen" class="card" style="display: none;">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+    <div id="round2Screen" style="display: none;">
+      <!-- 1. Riquadro punteggio giocatori in cima (uguale al Round 1) -->
+      <div class="card scoreboard-card">
+        <div id="r2PlayersStrip" class="scoreboard-strip"></div>
+      </div>
+
+      <!-- 2. Riquadro Round 2 + Stato giro + Artisti caricati (uguale al Round 1) -->
+      <div class="card">
         <div>
-          <h2 style="margin: 0; font-size: 1.35rem;">Round 2 — Ping Pong 🏓</h2>
-          <div id="r2GiroInfo" class="muted">Giro 1 / 3 • ✅ +2 punti all'ultimo che rimane</div>
-        </div>
-        <div id="r2ArtistsStatus" class="muted">Artisti caricati: <strong>0</strong></div>
-      </div>
-
-      <div id="r2PlayersStrip" class="scoreboard-strip" style="margin-bottom: 14px;"></div>
-
-      <div class="timers">
-        <div id="r2TimerBox" class="timer-box">
-          <div class="muted">Timer turno (non fermabile)</div>
-          <div id="r2TimerDisplay" class="timer-value">40s</div>
-          <div id="r2TurnPlayerLabel" class="muted">In attesa di svelare il nome</div>
-        </div>
-        <div class="timer-box">
-          <div class="muted">Stato giro</div>
-          <div id="r2GiroDisplay" class="timer-value">1 / 3</div>
-          <div id="r2AliveCountLabel" class="muted">Giocatori in gioco: 0</div>
+          <strong>Round 2 — Ping Pong 🏓</strong>
+          <div id="r2GiroDisplay" class="muted">Stato giro: 1 / 3</div>
+          <div id="r2ArtistsStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
+            Artisti caricati: <strong>0</strong>
+          </div>
         </div>
       </div>
 
-      <div class="pingpong-stage">
-        <div class="row" style="justify-content: space-between;">
-          <div><strong>Turno attuale:</strong> <span id="r2CurrentTurnName">-</span></div>
-          <button id="r2RevealInitialBtn" type="button" class="secondary">Rivela nome iniziale</button>
-        </div>
-
-        <div class="anchor-box">
-          <div>
-            <div class="muted" style="font-size: 0.8rem;">Rapper di riferimento (feat richiesto)</div>
-            <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Nome nascosto — clicca "Rivela nome iniziale"</div>
+      <!-- 3. Riquadro gioco Round 2 -->
+      <div class="card">
+        <div class="timers" style="grid-template-columns: 1fr;">
+          <div id="r2TimerBox" class="timer-box">
+            <div class="muted">Timer turno (non fermabile)</div>
+            <div id="r2TimerDisplay" class="timer-value">40s</div>
+            <div id="r2TurnPlayerLabel" class="muted">In attesa di svelare il nome</div>
           </div>
         </div>
 
-        <div class="row">
-          <input id="r2RapperInput" type="text" placeholder="Scrivi un rapper che ha fatto un feat..." autocomplete="off" disabled />
-          <button id="r2SubmitBtn" type="button" disabled>Invia rapper</button>
+        <div class="pingpong-stage">
+          <div class="row" style="justify-content: space-between;">
+            <div><strong>Turno attuale:</strong> <span id="r2CurrentTurnName">-</span></div>
+            <button id="r2RevealInitialBtn" type="button" class="secondary">Rivela nome iniziale</button>
+          </div>
+
+          <div class="anchor-box">
+            <div>
+              <div class="muted" style="font-size: 0.8rem;">Rapper di riferimento (feat richiesto)</div>
+              <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Nome nascosto — clicca "Rivela nome iniziale"</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <input id="r2RapperInput" type="text" placeholder="Scrivi un rapper che ha fatto un feat..." autocomplete="off" disabled />
+            <button id="r2SubmitBtn" type="button" disabled>Invia rapper</button>
+          </div>
+
+          <div class="used-rappers-box">
+            <strong>Rapper già detti in questo giro:</strong>
+            <span id="r2UsedRappersList" class="muted">Nessuno</span>
+          </div>
         </div>
 
-        <div class="used-rappers-box">
-          <strong>Rapper già detti in questo giro:</strong>
-          <span id="r2UsedRappersList" class="muted">Nessuno</span>
+        <div id="r2FeedbackBox" class="feedback"></div>
+
+        <div class="bottom-next-bar" style="margin-top: 14px;">
+          <button id="r2NextGiroBtn" type="button" class="success" style="display: none;">Avvia prossimo giro</button>
         </div>
-      </div>
-
-      <div id="r2FeedbackBox" class="feedback"></div>
-
-      <div class="row" style="justify-content: space-between; margin-top: 14px;">
-        <button id="r2BackToRound1Btn" type="button" class="secondary">Torna al Round 1</button>
-        <button id="r2NextGiroBtn" type="button" class="success" style="display: none;">Avvia prossimo giro</button>
       </div>
     </div>
 
@@ -1537,14 +1541,12 @@
     const round2Screen = document.getElementById("round2Screen");
     const goToRound2Btn = document.getElementById("goToRound2Btn");
     const round2UnlockHint = document.getElementById("round2UnlockHint");
-    const r2GiroInfo = document.getElementById("r2GiroInfo");
     const r2ArtistsStatus = document.getElementById("r2ArtistsStatus");
     const r2PlayersStrip = document.getElementById("r2PlayersStrip");
     const r2TimerBox = document.getElementById("r2TimerBox");
     const r2TimerDisplay = document.getElementById("r2TimerDisplay");
     const r2TurnPlayerLabel = document.getElementById("r2TurnPlayerLabel");
     const r2GiroDisplay = document.getElementById("r2GiroDisplay");
-    const r2AliveCountLabel = document.getElementById("r2AliveCountLabel");
     const r2CurrentTurnName = document.getElementById("r2CurrentTurnName");
     const r2RevealInitialBtn = document.getElementById("r2RevealInitialBtn");
     const r2AnchorDisplay = document.getElementById("r2AnchorDisplay");
@@ -1552,7 +1554,6 @@
     const r2SubmitBtn = document.getElementById("r2SubmitBtn");
     const r2UsedRappersList = document.getElementById("r2UsedRappersList");
     const r2FeedbackBox = document.getElementById("r2FeedbackBox");
-    const r2BackToRound1Btn = document.getElementById("r2BackToRound1Btn");
     const r2NextGiroBtn = document.getElementById("r2NextGiroBtn");
 
     function updateRound2UnlockUI() {
@@ -1776,7 +1777,6 @@
     function eliminateR2Player(player, reasonMsg) {
       r2EliminatedIds.add(player.id);
       const alive = getAlivePlayersInOrder();
-      r2AliveCountLabel.textContent = `Giocatori in gioco: ${alive.length}`;
 
       if (alive.length <= 1) {
         renderRound2Players();
@@ -1819,7 +1819,19 @@
       return order;
     }
 
+    function isCompleteArtistEntry(entry) {
+      return Boolean(entry && entry.rapper && entry.realName && entry.birthYear && entry.birthPlace);
+    }
+
     function pickRandomArtistFromFile() {
+      const completeArtists = Array.from(artistsMetaMap.values())
+        .filter(isCompleteArtistEntry)
+        .map((entry) => entry.rapper);
+
+      if (completeArtists.length > 0) {
+        const idx = Math.floor(Math.random() * completeArtists.length);
+        return completeArtists[idx];
+      }
       if (artistsList.length > 0) {
         const idx = Math.floor(Math.random() * artistsList.length);
         return artistsList[idx];
@@ -1845,9 +1857,7 @@
       r2SecondsLeft = ROUND2_TURN_SECONDS;
       r2NextGiroBtn.style.display = "none";
 
-      r2GiroInfo.textContent = `Giro ${r2Giro} / ${ROUND2_TOTAL_GIROS} • ✅ +2 punti all'ultimo che rimane`;
-      r2GiroDisplay.textContent = `${r2Giro} / ${ROUND2_TOTAL_GIROS}`;
-      r2AliveCountLabel.textContent = `Giocatori in gioco: ${r2TurnOrder.length}`;
+      r2GiroDisplay.textContent = `Stato giro: ${r2Giro} / ${ROUND2_TOTAL_GIROS}`;
 
       const firstPlayer = getCurrentR2Player();
       r2CurrentTurnName.textContent = firstPlayer ? firstPlayer.name : "-";
@@ -1945,8 +1955,8 @@
       }
     });
 
-    goToRound2Btn.addEventListener("click", () => {
-      if (guessedSongsCount < 5 || players.length < 1) return;
+    function enterRound2() {
+      if (players.length < 1) return;
       clearAllTimers();
       if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
         ytMainPlayer.pauseVideo();
@@ -1955,16 +1965,16 @@
       round2Screen.style.display = "block";
       r2Active = true;
       startR2Giro(1);
+    }
+
+    goToRound2Btn.addEventListener("click", () => {
+      if (guessedSongsCount < 5 || players.length < 1) return;
+      enterRound2();
     });
 
-    r2BackToRound1Btn.addEventListener("click", () => {
-      clearR2Timer();
-      r2Active = false;
-      round2Screen.style.display = "none";
-      round1Screen.style.display = "block";
-      renderPlayers();
-      renderBuzzers();
-      updateRound2UnlockUI();
+    const testSkipToRound2Btn = document.getElementById("testSkipToRound2Btn");
+    testSkipToRound2Btn.addEventListener("click", () => {
+      enterRound2();
     });
 
     renderPlayers();
