@@ -770,7 +770,7 @@
           <!-- Stato rapper segreto (nascosto durante il turno, svelabile a fine turno/soluzione) -->
           <div id="r3SecretBox" class="r3-secret-box" style="display: none;">
             <div>
-              <div id="r3SecretDisplay" class="r3-secret-hidden">🔒 Rapper segreto nascosto</div>
+              <div id="r3SecretDisplay" class="r3-secret-hidden">🔒 Rapper segreto</div>
             </div>
             <div class="row" style="gap: 8px;">
               <button id="r3ToggleManualTimerBtn" type="button" class="secondary" style="display: none;">▶ Avvia timer</button>
@@ -1436,7 +1436,12 @@
         updateR3TimerUI();
         if (r3SecondsLeft <= 0) {
           clearR3Timer();
-          endR3Turn(`⏱️ Tempo scaduto (60s)! Nessuno ha indovinato il rapper segreto: ${r3SecretRapper}.`, "err");
+          endR3Turn(
+            isTwoPlayerModeR3()
+              ? `⏱️ Tempo scaduto (60s)! Nessuno ha indovinato il rapper segreto: ${r3SecretRapper}.`
+              : "⏱️ Tempo scaduto! Nessun punto assegnato",
+            "err"
+          );
         }
       }, 1000);
     }
@@ -1547,7 +1552,12 @@
         r3GuessInput.value = "";
         renderRound3Players();
         renderRound3Guessers();
-        showR3Feedback(`❌ Risposta errata di ${guesser.name} ("${wrongLabel}"). Gli altri possono prenotarsi!`, "err");
+        showR3Feedback(
+          isTwoPlayerModeR3()
+            ? `❌ Risposta errata di ${guesser.name} ("${wrongLabel}"). Gli altri possono prenotarsi!`
+            : `❌ Errore ("${wrongLabel}")`,
+          "err"
+        );
         return;
       }
 
@@ -1562,7 +1572,7 @@
         guesser.score += 1.5;
         if (host) host.score += 1.5;
         endR3Turn(
-          `✅ Esatto! ${guesser.name} indovina "${r3SecretRapper}": +1.5 pt a ${guesser.name} e +1.5 pt al conduttore ${host ? host.name : ""}!`,
+          `✅ Esatto! ${guesser.name} e ${host ? host.name : ""} guadagnano 1.5 punti!`,
           "ok"
         );
       }
@@ -1593,7 +1603,7 @@
 
       r3SecretBox.style.display = "none";
       r3SecretDisplay.className = "r3-secret-hidden";
-      r3SecretDisplay.textContent = "🔒 Rapper segreto nascosto";
+      r3SecretDisplay.textContent = "🔒 Rapper segreto";
 
       r3GuessArea.style.display = "none";
       r3BuzzerAnswerArea.style.display = "none";
