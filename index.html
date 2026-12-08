@@ -753,6 +753,9 @@
           <div id="r3TimerBox" class="timer-box">
             <div class="muted">Timer</div>
             <div id="r3TimerDisplay" class="timer-value">60s</div>
+            <div style="margin-top: 8px;">
+              <button id="r3ToggleManualTimerBtn" type="button" class="secondary" style="display: none;">▶ Avvia timer</button>
+            </div>
           </div>
         </div>
 
@@ -771,10 +774,6 @@
           <div id="r3SecretBox" class="r3-secret-box" style="display: none;">
             <div>
               <div id="r3SecretDisplay" class="r3-secret-hidden">🔒 Rapper segreto</div>
-            </div>
-            <div class="row" style="gap: 8px;">
-              <button id="r3ToggleManualTimerBtn" type="button" class="secondary" style="display: none;">▶ Avvia timer</button>
-              <button id="r3HostWrongBtn" type="button" style="background: var(--danger); display: none;">Risposta errata conduttore (-1 pt)</button>
             </div>
           </div>
 
@@ -797,6 +796,7 @@
         <div id="r3FeedbackBox" class="feedback"></div>
 
         <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
+          <button id="r3HostWrongBtn" type="button" style="background: var(--danger); display: none;">Risposta errata conduttore (-1 pt)</button>
           <button id="r3NextTurnBtn" type="button" class="success" style="display: none;">Prossimo turno</button>
         </div>
       </div>
@@ -1438,9 +1438,10 @@
           clearR3Timer();
           endR3Turn(
             isTwoPlayerModeR3()
-              ? `⏱️ Tempo scaduto (60s)! Nessuno ha indovinato il rapper segreto: ${r3SecretRapper}.`
+              ? "⏱️ Tempo scaduto! Nessun punto assegnato!"
               : "⏱️ Tempo scaduto! Nessun punto assegnato!",
-            "err"
+            "err",
+            true
           );
         }
       }, 1000);
@@ -1512,13 +1513,19 @@
       r3SecretDisplay.textContent = r3SecretRapper || "-";
     }
 
-    function endR3Turn(message, type) {
+    function endR3Turn(message, type, showHostWrongAfterEnd = false) {
       r3TurnPhase = "ended";
       r3ActiveBuzzerPlayerId = null;
       clearR3Timer();
       revealR3SecretWord();
       r3ToggleManualTimerBtn.disabled = true;
-      r3HostWrongBtn.disabled = true;
+      if (isTwoPlayerModeR3() && showHostWrongAfterEnd) {
+        r3HostWrongBtn.style.display = "inline-block";
+        r3HostWrongBtn.disabled = false;
+      } else {
+        r3HostWrongBtn.style.display = "none";
+        r3HostWrongBtn.disabled = true;
+      }
       r3BuzzerAnswerArea.style.display = "none";
       r3GuessInput.disabled = true;
       r3SubmitGuessBtn.disabled = true;
@@ -1559,7 +1566,7 @@
         renderRound3Guessers();
         showR3Feedback(
           isTwoPlayerModeR3()
-            ? `❌ Risposta errata di ${guesser.name} ("${wrongLabel}"). Gli altri possono prenotarsi!`
+            ? `❌Errore ("${wrongLabel}")!`
             : `❌ Errore ("${wrongLabel}")!`,
           "err"
         );
@@ -1570,8 +1577,9 @@
       if (isTwoPlayerModeR3()) {
         guesser.score += 2;
         endR3Turn(
-          `✅ Esatto! ${guesser.name} indovina "${r3SecretRapper}" e guadagna +2 punti!`,
-          "ok"
+          `✅ Esatto! "${guesser.name}" guadagna 2 punti!`,
+          "ok",
+          false
         );
       } else {
         guesser.score += 1.5;
@@ -1643,8 +1651,8 @@
       const twoPlayers = isTwoPlayerModeR3();
       r3ToggleManualTimerBtn.style.display = twoPlayers ? "inline-block" : "none";
       r3ToggleManualTimerBtn.disabled = false;
-      r3HostWrongBtn.style.display = twoPlayers ? "inline-block" : "none";
-      r3HostWrongBtn.disabled = false;
+      r3HostWrongBtn.style.display = "none";
+      r3HostWrongBtn.disabled = true;
 
       renderRound3Guessers();
 
@@ -1670,10 +1678,12 @@
     });
 
     r3HostWrongBtn.addEventListener("click", () => {
-      if (!isTwoPlayerModeR3() || r3TurnPhase !== "guessing") return;
+      if (!isTwoPlayerModeR3() || r3TurnPhase !== "ended") return;
       const host = getCurrentR3Host();
       if (!host) return;
       host.score -= 1;
+      r3HostWrongBtn.style.display = "none";
+      r3HostWrongBtn.disabled = true;
       renderRound3Players();
       showR3Feedback(`⚠️ Risposta errata del conduttore! ${host.name} riceve -1 punto.`, "err");
     });
