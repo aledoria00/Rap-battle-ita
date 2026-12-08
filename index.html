@@ -1319,7 +1319,12 @@
       if (!name) return;
       players.push({ id: crypto.randomUUID(), name, score: 0 });
       newPlayerInput.value = "";
-  
+      renderPlayers();
+      renderBuzzers();
+      startRound1Btn.disabled = songs.length === 0 || players.length === 0;
+      updateRound2UnlockUI();
+    }
+
     // ==================== ROUND 3 — DOMANDE ====================
     const ROUND3_TOTAL_GIROS = 2;
     const ROUND3_TURN_SECONDS = 60;
@@ -1684,7 +1689,7 @@
 
     function enterRound3() {
       if (players.length < 2) {
-        alert("Servono almeno 2 giocatori per avviare il Round 3!");
+        showR2Feedback("⚠️ Servono almeno 2 giocatori per avviare il Round 3!", "err");
         return;
       }
       clearAllTimers();
