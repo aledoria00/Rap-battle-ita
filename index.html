@@ -667,7 +667,6 @@
 
         <div class="round2-nav-bar">
           <span id="round2UnlockHint" class="muted">Canzoni indovinate nel Round 1: <strong>0 / 5</strong></span>
-          <button id="goToRound2Btn" type="button" disabled>Round 2</button>
           <button id="testSkipToRound2Btn" type="button" class="secondary">Test: Vai al Round 2</button>
         </div>
       </div>
@@ -706,7 +705,7 @@
           </div>
 
           <div class="anchor-box" style="flex-direction: column; align-items: flex-start;">
-            <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Rapper di partenza nascosto</div>
+            <div id="r2AnchorDisplay" class="anchor-hidden">🔒 Rapper di partenza</div>
             <button id="r2RevealInitialBtn" type="button" class="secondary">Rivela nome iniziale</button>
           </div>
 
@@ -1705,7 +1704,7 @@
       setupR3Turn();
     }
 
-    testSkipToRound3Btn.addEventListener("click", enterRound3);
+    if (testSkipToRound3Btn) testSkipToRound3Btn.addEventListener("click", enterRound3);
 
     function removePlayer(playerId) {
       players = players.filter((p) => p.id !== playerId);
@@ -2069,7 +2068,7 @@
 
     function updateRound2UnlockUI() {
       round2UnlockHint.innerHTML = `Canzoni indovinate nel Round 1: <strong>${guessedSongsCount} / 5</strong>`;
-      goToRound2Btn.disabled = guessedSongsCount < 5 || players.length < 1;
+      if (goToRound2Btn) goToRound2Btn.disabled = guessedSongsCount < 5 || players.length < 1;
     }
 
     function splitFeatArtists(featStr) {
@@ -2393,7 +2392,7 @@
       r2CurrentTurnName.textContent = firstPlayer ? firstPlayer.name : "-";
 
       r2AnchorDisplay.className = "anchor-hidden";
-      r2AnchorDisplay.textContent = "🔒 Rapper di partenza nascosto";
+      r2AnchorDisplay.textContent = "🔒 Rapper di partenza";
       r2RevealInitialBtn.disabled = false;
       r2RapperInput.value = "";
       r2RapperInput.disabled = true;
@@ -2485,7 +2484,7 @@
       startR2Giro(1);
     }
 
-    goToRound2Btn.addEventListener("click", () => {
+    if (goToRound2Btn) goToRound2Btn.addEventListener("click", () => {
       if (guessedSongsCount < 5 || players.length < 1) return;
       enterRound2();
     });
