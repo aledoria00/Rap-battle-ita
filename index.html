@@ -1919,10 +1919,17 @@
         renderBuzzers();
         showFullSolutionDetails();
 
+        const unitWord = pointsEarned === 1 ? "punto" : "punti";
+        const round1CompletedSuffix = guessedSongsCount === 5 ? " 🏆 Round 1 completato!" : "";
         showFeedback(
-          `✅ Esatto! ${player.name} guadagna +${pointsEarned} ${pointsEarned === 1 ? "punto" : "punti"}!`,
+          `✅ Esatto! ${player.name} guadagna +${pointsEarned} ${unitWord}!${round1CompletedSuffix}`,
           "ok"
         );
+        if (guessedSongsCount >= 5) {
+          nextSongBtn.textContent = "Round 2";
+          nextSongBtn.className = "success";
+          nextSongBtn.dataset.goRound2 = "1";
+        }
       } else {
         penalizeAndAdvance(player, `❌ Errore ("${guessInput.value.trim() || "vuota"}").`);
       }
@@ -1967,6 +1974,7 @@
       buzzedPlayerLabel.textContent = "Nessuna prenotazione";
       updateBuzzTimerUI();
 
+      delete nextSongBtn.dataset.goRound2;
       answerArea.style.display = "none";
       audioBanner.classList.remove("revealed");
       audioBanner.textContent = "🔒 Brano da indovinare";
@@ -1981,6 +1989,10 @@
     }
 
     nextSongBtn.addEventListener("click", () => {
+      if (nextSongBtn.dataset.goRound2 === "1") {
+        enterRound2();
+        return;
+      }
       if (roundActive && currentSong) {
         clearAllTimers();
         roundActive = false;
@@ -2271,19 +2283,27 @@
         renderPlayers();
         renderRound2Players();
         if (r2Giro < ROUND2_TOTAL_GIROS) {
-          showR2Feedback(`✅ Giro ${r2Giro} concluso! ${winner.name} è l'ultimo rimasto e guadagna +2 punti.`, "ok");
+          delete r2NextGiroBtn.dataset.goRound3;
+          showR2Feedback(`✅ ${winner.name} guadagna 2 punti!`, "ok");
           r2NextGiroBtn.style.display = "inline-block";
           r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
         } else {
-          showR2Feedback(`🏆 Round 2 completato! ${winner.name} vince l'ultimo giro (+2 punti).`, "ok");
-          r2NextGiroBtn.style.display = "none";
+          showR2Feedback(`✅ ${winner.name} guadagna 2 punti! 🏆 Round 2 completato!`, "ok");
+          r2NextGiroBtn.style.display = "inline-block";
+          r2NextGiroBtn.textContent = "Round 3";
+          r2NextGiroBtn.dataset.goRound3 = "1";
           if (goToRound3Btn) goToRound3Btn.disabled = false;
         }
       } else {
+        delete r2NextGiroBtn.dataset.goRound3;
         showR2Feedback(`Giro ${r2Giro} concluso senza vincitori.`, "info");
         if (r2Giro < ROUND2_TOTAL_GIROS) {
           r2NextGiroBtn.style.display = "inline-block";
           r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
+        } else {
+          r2NextGiroBtn.style.display = "inline-block";
+          r2NextGiroBtn.textContent = "Round 3";
+          r2NextGiroBtn.dataset.goRound3 = "1";
         }
       }
     }
@@ -2449,6 +2469,10 @@
     });
 
     r2NextGiroBtn.addEventListener("click", () => {
+      if (r2NextGiroBtn.dataset.goRound3 === "1") {
+        enterRound3();
+        return;
+      }
       if (r2Giro < ROUND2_TOTAL_GIROS) {
         startR2Giro(r2Giro + 1);
       }
