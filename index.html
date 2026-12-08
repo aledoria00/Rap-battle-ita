@@ -1707,12 +1707,6 @@
 
     testSkipToRound3Btn.addEventListener("click", enterRound3);
 
-    renderPlayers();
-      renderBuzzers();
-      startRound1Btn.disabled = songs.length === 0 || players.length === 0;
-      updateRound2UnlockUI();
-    }
-
     function removePlayer(playerId) {
       players = players.filter((p) => p.id !== playerId);
       if (activeBuzzerPlayerId === playerId) {
