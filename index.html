@@ -683,7 +683,7 @@
       <div class="card">
         <div>
           <strong>Round 2 — Ping Pong 🏓</strong>
-          <div id="r2GiroDisplay" class="muted">Stato giro: 1 / 3</div>
+          <div id="r2GiroDisplay" class="muted">Stato turno: 1 / 3</div>
           <div id="r2ArtistsStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
             Artisti caricati: <strong>0</strong>
           </div>
@@ -2051,7 +2051,9 @@
 
 
     const DEFAULT_ARTISTS_URL = "./ARTISTI.txt";
-    const ROUND2_TOTAL_GIROS = 1;
+    function getRound2TotalGiros() {
+      return Math.max(1, players.length);
+    }
     const ROUND2_TURN_SECONDS = 40;
 
     let guessedSongsCount = 0;
@@ -2302,11 +2304,11 @@
         winner.score += 2;
         renderPlayers();
         renderRound2Players();
-        if (r2Giro < ROUND2_TOTAL_GIROS) {
+        if (r2Giro < getRound2TotalGiros()) {
           delete r2NextGiroBtn.dataset.goRound3;
           showR2Feedback(`✅ ${winner.name} guadagna 2 punti!`, "ok");
           r2NextGiroBtn.style.display = "inline-block";
-          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
+          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${getRound2TotalGiros()}`;
         } else {
           showR2Feedback(`✅ ${winner.name} guadagna 2 punti! 🏆 Round 2 completato!`, "ok");
           r2NextGiroBtn.style.display = "inline-block";
@@ -2316,9 +2318,9 @@
       } else {
         delete r2NextGiroBtn.dataset.goRound3;
         showR2Feedback(`Giro ${r2Giro} concluso senza vincitori.`, "info");
-        if (r2Giro < ROUND2_TOTAL_GIROS) {
+        if (r2Giro < getRound2TotalGiros()) {
           r2NextGiroBtn.style.display = "inline-block";
-          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
+          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${getRound2TotalGiros()}`;
         } else {
           r2NextGiroBtn.style.display = "inline-block";
           r2NextGiroBtn.textContent = "Round 3";
@@ -2411,7 +2413,7 @@
       r2SecondsLeft = ROUND2_TURN_SECONDS;
       r2NextGiroBtn.style.display = "none";
 
-      r2GiroDisplay.textContent = `Stato giro: ${r2Giro} / ${ROUND2_TOTAL_GIROS}`;
+      r2GiroDisplay.textContent = `Stato turno: ${r2Giro} / ${getRound2TotalGiros()}`;
 
       const firstPlayer = getCurrentR2Player();
       r2CurrentTurnName.textContent = firstPlayer ? firstPlayer.name : "-";
@@ -2458,11 +2460,11 @@
       r2CurrentTurnName.textContent = "-";
       renderRound2Players();
 
-      if (r2Giro < ROUND2_TOTAL_GIROS) {
+      if (r2Giro < getRound2TotalGiros()) {
         delete r2NextGiroBtn.dataset.goRound3;
         showR2Feedback(`✅ Giro ${r2Giro} completato!`, "ok");
         r2NextGiroBtn.style.display = "inline-block";
-        r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${ROUND2_TOTAL_GIROS}`;
+        r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${getRound2TotalGiros()}`;
       } else {
         showR2Feedback(`✅ Giro ${r2Giro} completato! 🏆 Round 2 completato!`, "ok");
         r2NextGiroBtn.style.display = "inline-block";
@@ -2492,15 +2494,9 @@
       r2AnchorDisplay.textContent = r2AnchorRapper;
       r2RapperInput.value = "";
 
-      // In un giro completo ogni giocatore vivo svela un rapper a testa, poi il giro termina
       const alive = getAlivePlayersInOrder();
-      r2TurnIdx += 1;
+      r2TurnIdx = (r2TurnIdx + 1) % alive.length;
       renderRound2UsedList();
-
-      if (r2TurnIdx >= alive.length) {
-        finishGiroComplete();
-        return;
-      }
 
       const nextPlayer = getCurrentR2Player();
       r2CurrentTurnName.textContent = nextPlayer ? nextPlayer.name : "-";
@@ -2521,7 +2517,7 @@
         enterRound3();
         return;
       }
-      if (r2Giro < ROUND2_TOTAL_GIROS) {
+      if (r2Giro < getRound2TotalGiros()) {
         startR2Giro(r2Giro + 1);
       }
     });
