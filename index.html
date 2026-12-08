@@ -939,7 +939,8 @@
       const out = [];
       const seen = new Set();
 
-      clean.split(/?
+      clean.split(/
+?
 /).forEach((rawLine) => {
         const line = rawLine.trim().replace(/^\d+[\.\)-]\s*/, "").trim();
         if (!line) return;
@@ -995,7 +996,8 @@
 
     function parseRaperLinesIntoMap(text, targetMap) {
       const clean = String(text || "").replace(/^﻿/, "");
-      clean.split(/?
+      clean.split(/
+?
 /).forEach((rawLine) => {
         const line = rawLine.trim().replace(/^\d+[\.\)-]\s*/, "").trim();
         if (!line) return;
@@ -2247,7 +2249,7 @@
 
       r3NextTurnBtn.style.display = "inline-block";
       if (isLastTurnOfLastGiro) {
-        r3NextTurnBtn.textContent = "Concludi Round 3";
+        r3NextTurnBtn.textContent = "Round 4";
       } else if (isEndOfPlayerRotation) {
         r3NextTurnBtn.textContent = "Prossimo giro";
       } else {
@@ -2396,13 +2398,7 @@
 
     r3NextTurnBtn.addEventListener("click", () => {
       if (r3Giro >= ROUND3_TOTAL_GIROS && r3HostIndex >= players.length - 1) {
-        r3NextTurnBtn.style.display = "none";
-        const sorted = players.slice().sort((a, b) => b.score - a.score);
-        const top = sorted[0];
-        showR3Feedback(
-          `🏆 Partita terminata! In testa: ${top ? `${top.name} (${formatScore(top.score)} pt)` : "-"}.`,
-          "ok"
-        );
+        enterRound4();
         return;
       }
 
