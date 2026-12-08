@@ -2355,7 +2355,9 @@
       }
     }
 
-    function buildTurnOrderForGiro() {
+    let r2StarterSequence = [];
+
+    function buildStarterSequence() {
       const grouped = new Map();
       players.forEach((p) => {
         if (!grouped.has(p.score)) grouped.set(p.score, []);
@@ -2363,16 +2365,29 @@
       });
 
       const sortedScores = Array.from(grouped.keys()).sort((a, b) => a - b);
-      const order = [];
+      const seq = [];
       sortedScores.forEach((sc) => {
         const tieGroup = grouped.get(sc).slice();
         for (let i = tieGroup.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [tieGroup[i], tieGroup[j]] = [tieGroup[j], tieGroup[i]];
         }
-        order.push(...tieGroup);
+        seq.push(...tieGroup);
       });
-      return order;
+      return seq;
+    }
+
+    function buildTurnOrderForGiro(giroNum) {
+      if (!players.length) return [];
+      if (!r2StarterSequence.length || r2StarterSequence.length !== players.length) {
+        r2StarterSequence = buildStarterSequence();
+      }
+      const starterIdx = (giroNum - 1) % r2StarterSequence.length;
+      const rotated = [];
+      for (let i = 0; i < r2StarterSequence.length; i++) {
+        rotated.push(r2StarterSequence[(starterIdx + i) % r2StarterSequence.length]);
+      }
+      return rotated;
     }
 
     function isCompleteArtistEntry(entry) {
@@ -2403,7 +2418,7 @@
       r2Giro = giroNum;
       r2GiroFinished = false;
       r2EliminatedIds = new Set();
-      r2TurnOrder = buildTurnOrderForGiro();
+      r2TurnOrder = buildTurnOrderForGiro(giroNum);
       r2TurnIdx = 0;
       r2UsedRappers = new Set();
       r2UsedRappersDisplay = [];
@@ -2531,6 +2546,7 @@
       round1Screen.style.display = "none";
       round2Screen.style.display = "block";
       r2Active = true;
+      r2StarterSequence = buildStarterSequence();
       startR2Giro(1);
     }
 
