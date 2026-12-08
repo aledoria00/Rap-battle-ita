@@ -1439,7 +1439,7 @@
           endR3Turn(
             isTwoPlayerModeR3()
               ? `⏱️ Tempo scaduto (60s)! Nessuno ha indovinato il rapper segreto: ${r3SecretRapper}.`
-              : "⏱️ Tempo scaduto! Nessun punto assegnato",
+              : "⏱️ Tempo scaduto! Nessun punto assegnato!",
             "err"
           );
         }
@@ -1524,10 +1524,15 @@
       r3SubmitGuessBtn.disabled = true;
       renderRound3Players();
       renderRound3Guessers();
-      showR3Feedback(message, type);
 
       const isLastTurnOfLastGiro =
         r3Giro >= ROUND3_TOTAL_GIROS && r3HostIndex >= players.length - 1;
+
+      const finalMessage = isLastTurnOfLastGiro
+        ? `${message} 🏆 Round 3 completato!`
+        : message;
+
+      showR3Feedback(finalMessage, type);
 
       r3NextTurnBtn.style.display = "inline-block";
       if (isLastTurnOfLastGiro) {
@@ -1555,7 +1560,7 @@
         showR3Feedback(
           isTwoPlayerModeR3()
             ? `❌ Risposta errata di ${guesser.name} ("${wrongLabel}"). Gli altri possono prenotarsi!`
-            : `❌ Errore ("${wrongLabel}")`,
+            : `❌ Errore ("${wrongLabel}")!`,
           "err"
         );
         return;
@@ -1897,7 +1902,7 @@
 
       showFullSolutionDetails();
       showFeedback(
-        `${reasonText} ${player.name} perde 1 punto.`,
+        `${reasonText} ${player.name} perde 1 punto!`,
         "err"
       );
     }
@@ -1936,7 +1941,7 @@
           nextSongBtn.dataset.goRound2 = "1";
         }
       } else {
-        penalizeAndAdvance(player, `❌ Errore ("${guessInput.value.trim() || "vuota"}").`);
+        penalizeAndAdvance(player, `❌ Errore ("${guessInput.value.trim() || "vuota"}")!`);
       }
     }
 
