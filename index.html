@@ -599,6 +599,34 @@
       margin-bottom: 8px;
     }
 
+
+    .r4-stage {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .r4-question-text {
+      background: #141720;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 8px 0 12px;
+      font-size: 1.06rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .r4-buzzer-prompt {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -852,15 +880,58 @@
       </div>
     </div>
 
-    <!-- ROUND 4 -->
+    <!-- ROUND 4: Quiz Rapido -->
     <div id="round4Screen" style="display: none;">
+      <!-- 1. Riquadro punteggio giocatori in cima -->
       <div class="card scoreboard-card">
         <div id="r4PlayersStrip" class="scoreboard-strip"></div>
       </div>
 
+      <!-- 2. Riquadro Round 4 + Stato domanda + Dataset -->
       <div class="card">
         <div>
-          <strong>Round 4</strong>
+          <strong>Round 4 — Quiz Rapido ⚡</strong>
+          <div id="r4QuestionCounter" class="muted">Domanda: 1 / 5</div>
+          <div id="r4DatasetStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
+            Domande generabili: <strong>0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Riquadro gioco Round 4 -->
+      <div class="card">
+        <div class="timers">
+          <div id="r4MainTimerBox" class="timer-box">
+            <div class="muted">Tempo domanda:</div>
+            <div id="r4MainTimerDisplay" class="timer-value">30s</div>
+            <div class="muted">+2 pt / -1 pt</div>
+          </div>
+          <div id="r4BuzzTimerBox" class="timer-box">
+            <div class="muted">Scegli entro:</div>
+            <div id="r4BuzzTimerDisplay" class="timer-value">10s</div>
+            <div id="r4BuzzedPlayerLabel" class="muted">Nessuna prenotazione</div>
+          </div>
+        </div>
+
+        <div class="r4-stage">
+          <div id="r4CategoryBadge" class="r4-category-badge">Categoria</div>
+          <div id="r4QuestionBox" class="r4-question-text">Caricamento domanda...</div>
+
+          <!-- Pulsanti prenotazione giocatori -->
+          <div class="player-actions-bar">
+            <div id="r4BuzzerPrompt" class="r4-buzzer-prompt">Prenotati per rispondere (A, B, C, D si sbloccano dopo la prenotazione):</div>
+            <div id="r4BuzzerControls" class="buzzer-row"></div>
+          </div>
+
+          <!-- Opzioni A / B / C / D -->
+          <div id="r4OptionsGrid" class="r4-options-grid"></div>
+        </div>
+
+        <div id="r4FeedbackBox" class="feedback"></div>
+
+        <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
+          <button id="r4NextQuestionBtn" type="button" class="secondary">Rivela soluzione</button>
+          <button id="r4BackToSetupBtn" type="button" class="secondary" style="display: none;">Nuova partita</button>
         </div>
       </div>
     </div>
@@ -2632,19 +2703,249 @@
     fetchArtistsFromUrl(DEFAULT_ARTISTS_URL);
   </script>
   <script>
-    // ==================== ROUND 4 ====================
+    // ==================== ROUND 4 — QUIZ RAPIDO ====================
+    const ROUND4_TOTAL_QUESTIONS = 5;
+    const ROUND4_QUESTION_SECONDS = 30;
+    const ROUND4_BUZZ_SECONDS = 10;
+
     let r4Active = false;
+    let r4QuestionsPool = [];
+    let r4QuestionIndex = 0;
+    let r4CurrentQuestion = null;
+    let r4QuestionPhase = "open"; // "open" | "buzzed" | "ended"
+    let r4ActiveBuzzerPlayerId = null;
+    let r4AttemptedPlayerIds = new Set();
+
+    let r4MainSecondsLeft = ROUND4_QUESTION_SECONDS;
+    let r4BuzzSecondsLeft = ROUND4_BUZZ_SECONDS;
+    let r4MainInterval = null;
+    let r4BuzzInterval = null;
 
     const round4Screen = document.getElementById("round4Screen");
     const testSkipToRound4Btn = document.getElementById("testSkipToRound4Btn");
     const r4PlayersStrip = document.getElementById("r4PlayersStrip");
+    const r4QuestionCounter = document.getElementById("r4QuestionCounter");
+    const r4DatasetStatus = document.getElementById("r4DatasetStatus");
+
+    const r4MainTimerBox = document.getElementById("r4MainTimerBox");
+    const r4MainTimerDisplay = document.getElementById("r4MainTimerDisplay");
+    const r4BuzzTimerBox = document.getElementById("r4BuzzTimerBox");
+    const r4BuzzTimerDisplay = document.getElementById("r4BuzzTimerDisplay");
+    const r4BuzzedPlayerLabel = document.getElementById("r4BuzzedPlayerLabel");
+
+    const r4CategoryBadge = document.getElementById("r4CategoryBadge");
+    const r4QuestionBox = document.getElementById("r4QuestionBox");
+    const r4BuzzerPrompt = document.getElementById("r4BuzzerPrompt");
+    const r4BuzzerControls = document.getElementById("r4BuzzerControls");
+    const r4OptionsGrid = document.getElementById("r4OptionsGrid");
+    const r4FeedbackBox = document.getElementById("r4FeedbackBox");
+    const r4NextQuestionBtn = document.getElementById("r4NextQuestionBtn");
+    const r4BackToSetupBtn = document.getElementById("r4BackToSetupBtn");
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickRandomDistractors(pool, excludeNormSet, count) {
+      const unique = [];
+      const seen = new Set(excludeNormSet);
+      shuffleArray(pool).forEach((item) => {
+        const norm = normalizeText(String(item));
+        if (!norm || seen.has(norm)) return;
+        seen.add(norm);
+        unique.push(String(item));
+      });
+      return unique.slice(0, count);
+    }
+
+    function buildRound4QuestionsBank() {
+      const bank = [];
+      const allEntries = Array.from(artistsMetaMap.values());
+
+      // 1. Nome reale -> Nome d'arte (e viceversa) da ARTISTI.txt
+      const withRealName = allEntries.filter((e) => e.rapper && e.realName);
+      const allRapperNames = allEntries.map((e) => e.rapper);
+      const allRealNames = withRealName.map((e) => e.realName);
+
+      withRealName.forEach((entry) => {
+        const d1 = pickRandomDistractors(allRapperNames, new Set([normalizeText(entry.rapper)]), 3);
+        if (d1.length === 3) {
+          const opts = shuffleArray([entry.rapper, ...d1]);
+          bank.push({
+            category: "Identità segreta",
+            question: `Chi si nasconde dietro il nome anagrafico "${entry.realName}"?`,
+            options: opts,
+            correctIndex: opts.indexOf(entry.rapper)
+          });
+        }
+
+        const d2 = pickRandomDistractors(allRealNames, new Set([normalizeText(entry.realName)]), 3);
+        if (d2.length === 3) {
+          const opts = shuffleArray([entry.realName, ...d2]);
+          bank.push({
+            category: "Anagrafe Rap",
+            question: `Qual è il vero nome di ${entry.rapper}?`,
+            options: opts,
+            correctIndex: opts.indexOf(entry.realName)
+          });
+        }
+      });
+
+      // 2. Anno di nascita da ARTISTI.txt
+      const withBirthYear = allEntries.filter((e) => e.rapper && e.birthYear);
+      const allYears = Array.from(new Set(withBirthYear.map((e) => e.birthYear)));
+      withBirthYear.forEach((entry) => {
+        let distractors = pickRandomDistractors(allYears, new Set([normalizeText(entry.birthYear)]), 3);
+        if (distractors.length < 3) {
+          const baseYear = parseInt(entry.birthYear, 10) || 1995;
+          const candidates = [baseYear - 2, baseYear - 1, baseYear + 1, baseYear + 2, baseYear + 3]
+            .filter((y) => y >= 1970 && y <= 2008)
+            .map(String);
+          distractors = pickRandomDistractors([...distractors, ...candidates], new Set([normalizeText(entry.birthYear)]), 3);
+        }
+        if (distractors.length === 3) {
+          const opts = shuffleArray([entry.birthYear, ...distractors]);
+          bank.push({
+            category: "Anno di nascita",
+            question: `In che anno è nato ${entry.rapper}?`,
+            options: opts,
+            correctIndex: opts.indexOf(entry.birthYear)
+          });
+        }
+      });
+
+      // 3. Città / Luogo di nascita da ARTISTI.txt
+      const withBirthPlace = allEntries.filter((e) => e.rapper && e.birthPlace);
+      const allPlaces = Array.from(new Set(withBirthPlace.map((e) => e.birthPlace)));
+      withBirthPlace.forEach((entry) => {
+        const dPlace = pickRandomDistractors(allPlaces, new Set([normalizeText(entry.birthPlace)]), 3);
+        if (dPlace.length === 3) {
+          const opts = shuffleArray([entry.birthPlace, ...dPlace]);
+          bank.push({
+            category: "Origini",
+            question: `Dove è nato ${entry.rapper}?`,
+            options: opts,
+            correctIndex: opts.indexOf(entry.birthPlace)
+          });
+        }
+      });
+
+      // 4. Album / Progetto di appartenenza da VIDEOID+CANZONI.txt
+      const validAlbumSongs = songs.filter(
+        (s) => s.rapper && s.cleanTitle && s.album && s.album !== "Singolo / Album non indicato"
+      );
+      const allAlbums = Array.from(new Set(validAlbumSongs.map((s) => s.album)));
+      validAlbumSongs.forEach((song) => {
+        const dAlbums = pickRandomDistractors(allAlbums, new Set([normalizeText(song.album)]), 3);
+        if (dAlbums.length === 3) {
+          const opts = shuffleArray([song.album, ...dAlbums]);
+          bank.push({
+            category: "Discografia",
+            question: `In quale album o progetto di ${song.rapper} è contenuto il brano "${song.cleanTitle}"?`,
+            options: opts,
+            correctIndex: opts.indexOf(song.album)
+          });
+        }
+      });
+
+      // 5. Collaborazioni / Feat da VIDEOID+CANZONI.txt
+      const featSongs = songs.filter((s) => s.rapper && s.cleanTitle && s.hasFeat && s.featArtists);
+      const songRappersPool = Array.from(new Set([
+        ...allRapperNames,
+        ...songs.map((s) => s.rapper).filter(Boolean)
+      ]));
+
+      featSongs.forEach((song) => {
+        const excludeSet = new Set([normalizeText(song.rapper), normalizeText(song.featArtists)]);
+        splitFeatArtists(song.featArtists).forEach((fa) => excludeSet.add(normalizeText(fa)));
+        const dFeats = pickRandomDistractors(songRappersPool, excludeSet, 3);
+        if (dFeats.length === 3) {
+          const opts = shuffleArray([song.featArtists, ...dFeats]);
+          bank.push({
+            category: "Featuring",
+            question: `Chi collabora (feat.) con ${song.rapper} nel brano "${song.cleanTitle}"?`,
+            options: opts,
+            correctIndex: opts.indexOf(song.featArtists)
+          });
+        }
+      });
+
+      // Fallback se i file esterni non sono ancora stati caricati
+      if (!bank.length) {
+        const fallbackBank = [
+          {
+            category: "Storia Rap Italiano",
+            question: "Quale gruppo storico ha pubblicato nel 1994 l'album 'SxM'?",
+            options: ["Sangue Misto", "Assalti Frontali", "Colle der Fomento", "Otierre"],
+            correctIndex: 0
+          },
+          {
+            category: "Discografia",
+            question: "Chi ha pubblicato l'album 'Mr. Simpatia' nel 2004?",
+            options: ["Fabri Fibra", "Marracash", "Guè", "Salmo"],
+            correctIndex: 0
+          },
+          {
+            category: "Crew & Collettivi",
+            question: "Di quale storico collettivo milanese facevano parte Guè, Jake La Furia e Don Joe?",
+            options: ["Club Dogo", "Spaghetti Funk", "Dogo Gang", "B分区"],
+            correctIndex: 0
+          },
+          {
+            category: "Discografia",
+            question: "Quale rapper ha pubblicato gli album 'Persona' e 'Noi, Loro, Gli Altri'?",
+            options: ["Marracash", "Lazza", "Sfera Ebbasta", "Tedua"],
+            correctIndex: 0
+          },
+          {
+            category: "Produttori",
+            question: "Chi ha prodotto gran parte dei primi successi di Sfera Ebbasta?",
+            options: ["Charlie Charles", "Sick Luke", "Night Skinny", "Drillionaire"],
+            correctIndex: 0
+          }
+        ];
+        return shuffleArray(fallbackBank);
+      }
+
+      return shuffleArray(bank);
+    }
+
+    function clearR4Timers() {
+      clearInterval(r4MainInterval);
+      clearInterval(r4BuzzInterval);
+      r4MainInterval = null;
+      r4BuzzInterval = null;
+    }
+
+    function showR4Feedback(msg, type) {
+      r4FeedbackBox.className = `feedback show ${type}`;
+      r4FeedbackBox.textContent = msg;
+    }
+
+    function hideR4Feedback() {
+      r4FeedbackBox.className = "feedback";
+      r4FeedbackBox.textContent = "";
+    }
+
+    function updateR4TimersUI() {
+      r4MainTimerDisplay.textContent = `${r4MainSecondsLeft}s`;
+      r4MainTimerBox.classList.toggle("urgent", r4QuestionPhase === "open" && r4MainSecondsLeft <= 8);
+
+      r4BuzzTimerDisplay.textContent = `${r4BuzzSecondsLeft}s`;
+      r4BuzzTimerBox.classList.toggle("urgent", r4QuestionPhase === "buzzed" && r4BuzzSecondsLeft <= 3);
+    }
 
     function renderRound4Players() {
       if (!r4PlayersStrip) return;
       r4PlayersStrip.innerHTML = "";
       players.forEach((p) => {
         const div = document.createElement("div");
-        div.className = "player-box";
+        div.className = "player-box" + (p.id === r4ActiveBuzzerPlayerId ? " active-buzzer" : "");
         div.innerHTML = `
           <div><strong>${escapeHtml(p.name)}</strong></div>
           <div class="score">${formatScore(p.score)} pt</div>
@@ -2653,11 +2954,238 @@
       });
     }
 
+    function renderRound4Buzzers() {
+      r4BuzzerControls.innerHTML = "";
+      players.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = p.name;
+        const alreadyTried = r4AttemptedPlayerIds.has(p.id);
+        btn.disabled = r4QuestionPhase !== "open" || Boolean(r4ActiveBuzzerPlayerId) || alreadyTried;
+        btn.addEventListener("click", () => handleR4Buzz(p.id));
+        r4BuzzerControls.appendChild(btn);
+      });
+    }
+
+    function renderRound4Options(revealCorrect = false, selectedWrongIndex = -1) {
+      r4OptionsGrid.innerHTML = "";
+      if (!r4CurrentQuestion) return;
+
+      const letters = ["A", "B", "C", "D"];
+      const canChoose = r4QuestionPhase === "buzzed" && Boolean(r4ActiveBuzzerPlayerId);
+
+      r4CurrentQuestion.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "r4-option-btn";
+
+        if (revealCorrect && idx === r4CurrentQuestion.correctIndex) {
+          btn.classList.add("correct");
+        } else if (idx === selectedWrongIndex) {
+          btn.classList.add("wrong");
+        }
+
+        btn.disabled = !canChoose;
+        btn.innerHTML = `
+          <span class="r4-opt-letter">${letters[idx] || idx + 1}</span>
+          <span>${escapeHtml(optText)}</span>
+        `;
+        btn.addEventListener("click", () => handleR4OptionSelect(idx));
+        r4OptionsGrid.appendChild(btn);
+      });
+    }
+
+    function startR4MainTimer() {
+      clearInterval(r4MainInterval);
+      r4MainInterval = setInterval(() => {
+        if (!r4Active || r4QuestionPhase !== "open") return;
+        r4MainSecondsLeft -= 1;
+        updateR4TimersUI();
+        if (r4MainSecondsLeft <= 0) {
+          finishR4Question(
+            `⏱️ Tempo scaduto! La risposta corretta era: "${r4CurrentQuestion.options[r4CurrentQuestion.correctIndex]}".`,
+            "err",
+            -1
+          );
+        }
+      }, 1000);
+    }
+
+    function handleR4Buzz(playerId) {
+      if (!r4Active || r4QuestionPhase !== "open" || r4ActiveBuzzerPlayerId) return;
+      if (r4AttemptedPlayerIds.has(playerId)) return;
+
+      const player = players.find((p) => p.id === playerId);
+      if (!player) return;
+
+      r4QuestionPhase = "buzzed";
+      r4ActiveBuzzerPlayerId = playerId;
+      r4BuzzSecondsLeft = ROUND4_BUZZ_SECONDS;
+      r4BuzzedPlayerLabel.textContent = `Risponde: ${player.name}`;
+      r4BuzzerPrompt.textContent = `Tocca a ${player.name}: seleziona una risposta entro ${ROUND4_BUZZ_SECONDS}s!`;
+
+      hideR4Feedback();
+      updateR4TimersUI();
+      renderRound4Players();
+      renderRound4Buzzers();
+      renderRound4Options(false, -1);
+
+      clearInterval(r4BuzzInterval);
+      r4BuzzInterval = setInterval(() => {
+        if (!r4Active || r4QuestionPhase !== "buzzed") return;
+        r4BuzzSecondsLeft -= 1;
+        updateR4TimersUI();
+        if (r4BuzzSecondsLeft <= 0) {
+          clearInterval(r4BuzzInterval);
+          handleR4WrongOrTimeout(player, "⏱️ Tempo di risposta scaduto!", -1);
+        }
+      }, 1000);
+    }
+
+    function handleR4WrongOrTimeout(player, reasonPrefix, wrongIdx) {
+      clearInterval(r4BuzzInterval);
+      r4BuzzInterval = null;
+
+      player.score -= 1;
+      r4AttemptedPlayerIds.add(player.id);
+      r4ActiveBuzzerPlayerId = null;
+      r4BuzzSecondsLeft = ROUND4_BUZZ_SECONDS;
+      r4BuzzedPlayerLabel.textContent = "Nessuna prenotazione";
+
+      const allTried = r4AttemptedPlayerIds.size >= players.length;
+      if (allTried) {
+        finishR4Question(
+          `${reasonPrefix} ${player.name} perde 1 punto! Risposta corretta: "${r4CurrentQuestion.options[r4CurrentQuestion.correctIndex]}".`,
+          "err",
+          wrongIdx
+        );
+        return;
+      }
+
+      r4QuestionPhase = "open";
+      r4BuzzerPrompt.textContent = "Altro giocatore può prenotarsi per rispondere:";
+      updateR4TimersUI();
+      renderRound4Players();
+      renderRound4Buzzers();
+      renderRound4Options(false, wrongIdx);
+      showR4Feedback(`${reasonPrefix} ${player.name} perde 1 punto! Gli altri giocatori possono ancora prenotarsi.`, "err");
+    }
+
+    function handleR4OptionSelect(selectedIdx) {
+      if (!r4Active || r4QuestionPhase !== "buzzed" || !r4ActiveBuzzerPlayerId || !r4CurrentQuestion) return;
+      const player = players.find((p) => p.id === r4ActiveBuzzerPlayerId);
+      if (!player) return;
+
+      if (selectedIdx === r4CurrentQuestion.correctIndex) {
+        player.score += 2;
+        finishR4Question(
+          `✅ Esatto! ${player.name} guadagna +2 punti!`,
+          "ok",
+          -1
+        );
+      } else {
+        handleR4WrongOrTimeout(player, "❌ Risposta errata!", selectedIdx);
+      }
+    }
+
+    function getMatchWinnerSummary() {
+      if (!players.length) return "";
+      const sorted = players.slice().sort((a, b) => b.score - a.score);
+      const topScore = sorted[0].score;
+      const winners = sorted.filter((p) => p.score === topScore);
+      if (winners.length === 1) {
+        return `🏆 Partita conclusa! Vince ${winners[0].name} con ${formatScore(topScore)} pt!`;
+      }
+      const names = winners.map((w) => w.name).join(", ");
+      return `🏆 Partita conclusa in parità! Vincitori: ${names} (${formatScore(topScore)} pt)!`;
+    }
+
+    function finishR4Question(message, type, wrongIdx = -1) {
+      clearR4Timers();
+      r4QuestionPhase = "ended";
+      r4ActiveBuzzerPlayerId = null;
+      r4BuzzedPlayerLabel.textContent = "Domanda conclusa";
+      r4BuzzerPrompt.textContent = "Soluzione svelata";
+
+      renderRound4Players();
+      renderRound4Buzzers();
+      renderRound4Options(true, wrongIdx);
+
+      const isLastQuestion = r4QuestionIndex + 1 >= r4QuestionsPool.length;
+      if (isLastQuestion) {
+        const finalSummary = getMatchWinnerSummary();
+        showR4Feedback(`${message} — ${finalSummary}`, type);
+        r4NextQuestionBtn.style.display = "none";
+        r4BackToSetupBtn.style.display = "inline-block";
+      } else {
+        showR4Feedback(message, type);
+        r4NextQuestionBtn.textContent = "Prossima domanda";
+        r4NextQuestionBtn.className = "success";
+        r4NextQuestionBtn.style.display = "inline-block";
+        r4BackToSetupBtn.style.display = "none";
+      }
+    }
+
+    function loadR4Question(idx) {
+      clearR4Timers();
+      hideR4Feedback();
+
+      r4QuestionIndex = idx;
+      r4CurrentQuestion = r4QuestionsPool[idx];
+      r4QuestionPhase = "open";
+      r4ActiveBuzzerPlayerId = null;
+      r4AttemptedPlayerIds = new Set();
+      r4MainSecondsLeft = ROUND4_QUESTION_SECONDS;
+      r4BuzzSecondsLeft = ROUND4_BUZZ_SECONDS;
+
+      r4QuestionCounter.textContent = `Domanda: ${idx + 1} / ${r4QuestionsPool.length}`;
+      r4CategoryBadge.textContent = r4CurrentQuestion.category;
+      r4QuestionBox.textContent = r4CurrentQuestion.question;
+      r4BuzzedPlayerLabel.textContent = "Nessuna prenotazione";
+      r4BuzzerPrompt.textContent = "Prenotati per rispondere (A, B, C, D si sbloccano dopo la prenotazione):";
+
+      r4NextQuestionBtn.textContent = "Rivela soluzione";
+      r4NextQuestionBtn.className = "secondary";
+      r4NextQuestionBtn.style.display = "inline-block";
+      r4BackToSetupBtn.style.display = "none";
+
+      updateR4TimersUI();
+      renderRound4Players();
+      renderRound4Buzzers();
+      renderRound4Options(false, -1);
+      startR4MainTimer();
+    }
+
+    r4NextQuestionBtn.addEventListener("click", () => {
+      if (!r4Active) return;
+      if (r4QuestionPhase !== "ended" && r4CurrentQuestion) {
+        finishR4Question(
+          `💡 Soluzione: "${r4CurrentQuestion.options[r4CurrentQuestion.correctIndex]}".`,
+          "info",
+          -1
+        );
+      } else if (r4QuestionIndex + 1 < r4QuestionsPool.length) {
+        loadR4Question(r4QuestionIndex + 1);
+      }
+    });
+
+    r4BackToSetupBtn.addEventListener("click", () => {
+      clearR4Timers();
+      r4Active = false;
+      players.forEach((p) => { p.score = 0; });
+      guessedSongsCount = 0;
+      updateRound2UnlockUI();
+      round4Screen.style.setProperty("display", "none", "important");
+      setupScreen.style.setProperty("display", "block", "important");
+      renderPlayers();
+    });
+
     function enterRound4() {
       if (!players.length) return;
       clearAllTimers();
       clearR2Timer();
       clearR3Timer();
+      clearR4Timers();
       if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
         ytMainPlayer.pauseVideo();
       }
@@ -2670,7 +3198,11 @@
       r2Active = false;
       r3Active = false;
       r4Active = true;
-      renderRound4Players();
+
+      const fullBank = buildRound4QuestionsBank();
+      r4DatasetStatus.innerHTML = `Domande generabili: <strong>${fullBank.length}</strong>`;
+      r4QuestionsPool = fullBank.slice(0, Math.min(ROUND4_TOTAL_QUESTIONS, fullBank.length));
+      loadR4Question(0);
     }
 
     if (testSkipToRound4Btn) {
