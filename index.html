@@ -661,13 +661,12 @@
         <div id="feedbackBox" class="feedback"></div>
 
         <!-- Pulsante unificato Rivela soluzione / Prossima Canzone -->
-        <div class="bottom-next-bar">
-          <button id="nextSongBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
-        </div>
-
-        <div class="round2-nav-bar">
-          <span id="round2UnlockHint" class="muted">Canzoni indovinate nel Round 1: <strong>0 / 5</strong></span>
-          <button id="testSkipToRound2Btn" type="button" class="secondary">Test: Vai al Round 2</button>
+        <div class="bottom-next-bar" style="flex-direction: column; gap: 8px;">
+          <span id="round2UnlockHint" class="muted">Canzoni indovinate: <strong>0 / 5</strong></span>
+          <div class="row" style="justify-content: center; gap: 10px;">
+            <button id="nextSongBtn" type="button" class="secondary" disabled>Rivela soluzione</button>
+            <button id="testSkipToRound2Btn" type="button" class="secondary">Test: Vai al Round 2</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1532,8 +1531,9 @@
       renderRound3Players();
       renderRound3Guessers();
 
+      const isEndOfPlayerRotation = players.length > 0 && r3HostIndex >= players.length - 1;
       const isLastTurnOfLastGiro =
-        r3Giro >= ROUND3_TOTAL_GIROS && r3HostIndex >= players.length - 1;
+        r3Giro >= ROUND3_TOTAL_GIROS && isEndOfPlayerRotation;
 
       const finalMessage = isLastTurnOfLastGiro
         ? `${message} 🏆 Round 3 completato!`
@@ -1544,6 +1544,8 @@
       r3NextTurnBtn.style.display = "inline-block";
       if (isLastTurnOfLastGiro) {
         r3NextTurnBtn.textContent = "Concludi Round 3";
+      } else if (isEndOfPlayerRotation) {
+        r3NextTurnBtn.textContent = "Prossimo giro";
       } else {
         r3NextTurnBtn.textContent = "Prossimo turno";
       }
@@ -2094,7 +2096,7 @@
     const r2NextGiroBtn = document.getElementById("r2NextGiroBtn");
 
     function updateRound2UnlockUI() {
-      round2UnlockHint.innerHTML = `Canzoni indovinate nel Round 1: <strong>${guessedSongsCount} / 5</strong>`;
+      round2UnlockHint.innerHTML = `Canzoni indovinate: <strong>${guessedSongsCount} / 5</strong>`;
       if (goToRound2Btn) goToRound2Btn.disabled = guessedSongsCount < 5 || players.length < 1;
     }
 
@@ -2308,7 +2310,7 @@
           delete r2NextGiroBtn.dataset.goRound3;
           showR2Feedback(`✅ ${winner.name} guadagna 2 punti!`, "ok");
           r2NextGiroBtn.style.display = "inline-block";
-          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${getRound2TotalGiros()}`;
+          r2NextGiroBtn.textContent = `Avvia turno ${r2Giro + 1} / ${getRound2TotalGiros()}`;
         } else {
           showR2Feedback(`✅ ${winner.name} guadagna 2 punti! 🏆 Round 2 completato!`, "ok");
           r2NextGiroBtn.style.display = "inline-block";
@@ -2320,7 +2322,7 @@
         showR2Feedback(`Giro ${r2Giro} concluso senza vincitori.`, "info");
         if (r2Giro < getRound2TotalGiros()) {
           r2NextGiroBtn.style.display = "inline-block";
-          r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${getRound2TotalGiros()}`;
+          r2NextGiroBtn.textContent = `Avvia turno ${r2Giro + 1} / ${getRound2TotalGiros()}`;
         } else {
           r2NextGiroBtn.style.display = "inline-block";
           r2NextGiroBtn.textContent = "Round 3";
@@ -2479,7 +2481,7 @@
         delete r2NextGiroBtn.dataset.goRound3;
         showR2Feedback(`✅ Giro ${r2Giro} completato!`, "ok");
         r2NextGiroBtn.style.display = "inline-block";
-        r2NextGiroBtn.textContent = `Avvia giro ${r2Giro + 1} / ${getRound2TotalGiros()}`;
+        r2NextGiroBtn.textContent = `Avvia turno ${r2Giro + 1} / ${getRound2TotalGiros()}`;
       } else {
         showR2Feedback(`✅ Giro ${r2Giro} completato! 🏆 Round 2 completato!`, "ok");
         r2NextGiroBtn.style.display = "inline-block";
@@ -2556,9 +2558,11 @@
     });
 
     const testSkipToRound2Btn = document.getElementById("testSkipToRound2Btn");
-    testSkipToRound2Btn.addEventListener("click", () => {
-      enterRound2();
-    });
+    if (testSkipToRound2Btn) {
+      testSkipToRound2Btn.addEventListener("click", () => {
+        enterRound2();
+      });
+    }
 
     renderPlayers();
     updateMainTimerUI();
