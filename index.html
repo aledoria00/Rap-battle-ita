@@ -727,7 +727,6 @@
 
         <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
           <button id="r2NextGiroBtn" type="button" class="success" style="display: none;">Avvia prossimo giro</button>
-          <button id="goToRound3Btn" type="button" disabled>Round 3</button>
           <button id="testSkipToRound3Btn" type="button" class="secondary">Test: Vai al Round 3</button>
         </div>
       </div>
@@ -1340,7 +1339,6 @@
     let r3ActiveBuzzerPlayerId = null;
 
     const round3Screen = document.getElementById("round3Screen");
-    const goToRound3Btn = document.getElementById("goToRound3Btn");
     const testSkipToRound3Btn = document.getElementById("testSkipToRound3Btn");
 
     const r3PlayersStrip = document.getElementById("r3PlayersStrip");
@@ -1697,9 +1695,9 @@
       if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
         ytMainPlayer.pauseVideo();
       }
-      round1Screen.style.display = "none";
-      round2Screen.style.display = "none";
-      round3Screen.style.display = "block";
+      round1Screen.style.setProperty("display", "none", "important");
+      round2Screen.style.setProperty("display", "none", "important");
+      round3Screen.style.setProperty("display", "block", "important");
       r2Active = false;
       r3Active = true;
       r3Giro = 1;
@@ -1707,7 +1705,6 @@
       setupR3Turn();
     }
 
-    goToRound3Btn.addEventListener("click", enterRound3);
     testSkipToRound3Btn.addEventListener("click", enterRound3);
 
     renderPlayers();
@@ -2297,7 +2294,6 @@
           r2NextGiroBtn.style.display = "inline-block";
           r2NextGiroBtn.textContent = "Round 3";
           r2NextGiroBtn.dataset.goRound3 = "1";
-          if (goToRound3Btn) goToRound3Btn.disabled = false;
         }
       } else {
         delete r2NextGiroBtn.dataset.goRound3;
