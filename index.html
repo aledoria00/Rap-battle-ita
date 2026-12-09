@@ -1455,7 +1455,8 @@
     function addPlayer() {
       const name = newPlayerInput.value.trim();
       if (!name) return;
-      players.push({ id: crypto.randomUUID(), name, score: 0 });
+      const uid = (window.crypto && typeof window.crypto.randomUUID === "function") ? window.crypto.randomUUID() : ("p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9));
+      players.push({ id: uid, name, score: 0 });
       newPlayerInput.value = "";
       renderPlayers();
       renderBuzzers();
@@ -1847,6 +1848,26 @@
       r3GuesserQueue = buildR3GuesserQueue();
       r3GuesserQueueIdx = 0;
       r3SecondsLeft = ROUND3_TURN_SECONDS;
+
+      const host = getCurrentR3Host();
+      r3GiroDisplay.textContent = `Stato turno: ${r3Giro} / ${ROUND3_TOTAL_GIROS}`;
+      r3CurrentHostName.textContent = host ? host.name : "-";
+
+      r3SetupSecretArea.style.display = "flex";
+      r3SecretInput.value = "";
+      r3SecretBox.style.display = "none";
+      r3SecretDisplay.className = "r3-secret-hidden";
+      r3SecretDisplay.textContent = "🔒 Rapper segreto";
+      r3GuessArea.style.display = "none";
+      r3BuzzerAnswerArea.style.display = "none";
+      r3ToggleManualTimerBtn.style.display = "none";
+      r3HostWrongBtn.style.display = "none";
+      r3NextTurnBtn.style.display = "none";
+
+      updateR3TimerUI();
+      renderRound3Players();
+      r3SecretInput.focus();
+    }
 
     r3ConfirmSecretBtn.addEventListener("click", () => {
       if (!r3Active || r3TurnPhase !== "setup") return;
