@@ -791,6 +791,12 @@
             <button id="r2SubmitBtn" type="button" disabled>Invia rapper</button>
           </div>
 
+          <div id="r2PendingVerifyRow" class="row" style="display: none; margin-top: 10px; align-items: center; gap: 10px;">
+            <span class="muted">Verifica risposta di <strong id="r2PendingPlayerName">-</strong>: <strong id="r2PendingRapperText">-</strong></span>
+            <button id="r2VerifyOkBtn" type="button" class="success" title="Risposta valida — vai avanti" style="padding: 8px 16px; font-size: 1.05rem;">✅</button>
+            <button id="r2VerifyWrongBtn" type="button" title="Risposta non valida — elimina giocatore" style="background: var(--danger); color: #fff; padding: 8px 16px; font-size: 1.05rem;">❌</button>
+          </div>
+
           <div class="used-rappers-box">
             <strong>Rapper già detti in questo giro:</strong>
             <span id="r2UsedRappersList" class="muted">Nessuno</span>
@@ -865,6 +871,10 @@
               <div class="row">
                 <input id="r3GuessInput" type="text" placeholder="Scrivi il nome del rapper..." autocomplete="off" />
                 <button id="r3SubmitGuessBtn" type="button">Conferma risposta</button>
+              </div>
+              <div id="r3VerifyRow" class="row" style="margin-top: 10px; justify-content: flex-end; gap: 10px;">
+                <button id="r3VerifyOkBtn" type="button" class="success" title="Risposta valida" style="padding: 8px 16px; font-size: 1.05rem;">✅</button>
+                <button id="r3VerifyWrongBtn" type="button" title="Risposta errata — elimina giocatore dal turno" style="background: var(--danger); color: #fff; padding: 8px 16px; font-size: 1.05rem;">❌</button>
               </div>
             </div>
           </div>
@@ -1466,6 +1476,9 @@
     let r3TimerInterval = null;
     let r3ManualTimerRunning = false;
     let r3ActiveBuzzerPlayerId = null;
+    let r3EliminatedGuesserIds = new Set();
+    let r3GuesserQueue = [];
+    let r3GuesserQueueIdx = 0;
 
     const round3Screen = document.getElementById("round3Screen");
     const testSkipToRound3Btn = document.getElementById("testSkipToRound3Btn");
@@ -1491,6 +1504,8 @@
     const r3AnsweringPlayerName = document.getElementById("r3AnsweringPlayerName");
     const r3GuessInput = document.getElementById("r3GuessInput");
     const r3SubmitGuessBtn = document.getElementById("r3SubmitGuessBtn");
+    const r3VerifyOkBtn = document.getElementById("r3VerifyOkBtn");
+    const r3VerifyWrongBtn = document.getElementById("r3VerifyWrongBtn");
     const r3FeedbackBox = document.getElementById("r3FeedbackBox");
     const r3NextTurnBtn = document.getElementById("r3NextTurnBtn");
 
@@ -1606,15 +1621,55 @@
       });
     }
 
+    function buildR3GuesserQueue() {
+      const host = getCurrentR3Host();
+      const order = [];
+      for (let i = 0; i < players.length; i++) {
+        const candidate = players[(r3HostIndex + 1 + i) % players.length];
+        if (!host || candidate.id !== host.id) {
+          order.push(candidate.id);
+        }
+      }
+      return order;
+    }
+
+    function getNextAvailableR3GuesserId(afterPlayerId = null) {
+      if (!r3GuesserQueue.length) {
+        r3GuesserQueue = buildR3GuesserQueue();
+      }
+      const eligible = r3GuesserQueue.filter((id) => !r3EliminatedGuesserIds.has(id));
+      if (!eligible.length) return null;
+
+      if (afterPlayerId) {
+        const startPos = r3GuesserQueue.indexOf(afterPlayerId);
+        for (let offset = 1; offset <= r3GuesserQueue.length; offset++) {
+          const id = r3GuesserQueue[(startPos + offset + r3GuesserQueue.length) % r3GuesserQueue.length];
+          if (!r3EliminatedGuesserIds.has(id)) {
+            r3GuesserQueueIdx = r3GuesserQueue.indexOf(id);
+            return id;
+          }
+        }
+      }
+
+      const firstId = eligible[0];
+      r3GuesserQueueIdx = r3GuesserQueue.indexOf(firstId);
+      return firstId;
+    }
+
     function renderRound3Guessers() {
       r3GuessersButtons.innerHTML = "";
       const host = getCurrentR3Host();
       players.forEach((p) => {
         if (host && p.id === host.id) return;
+        const isElim = r3EliminatedGuesserIds.has(p.id);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = p.name;
-        btn.disabled = r3TurnPhase !== "guessing" || Boolean(r3ActiveBuzzerPlayerId);
+        btn.textContent = isElim ? `✕ ${p.name}` : p.name;
+        if (isElim) {
+          btn.style.textDecoration = "line-through";
+          btn.style.opacity = "0.45";
+        }
+        btn.disabled = r3TurnPhase !== "guessing" || Boolean(r3ActiveBuzzerPlayerId) || isElim;
         btn.addEventListener("click", () => handleR3Buzz(p.id));
         r3GuessersButtons.appendChild(btn);
       });
@@ -1622,6 +1677,7 @@
 
     function handleR3Buzz(playerId) {
       if (!r3Active || r3TurnPhase !== "guessing" || r3ActiveBuzzerPlayerId) return;
+      if (r3EliminatedGuesserIds.has(playerId)) return;
       const player = players.find((p) => p.id === playerId);
       if (!player) return;
 
@@ -1631,6 +1687,8 @@
       r3GuessInput.value = "";
       r3GuessInput.disabled = false;
       r3SubmitGuessBtn.disabled = false;
+      r3VerifyOkBtn.disabled = false;
+      r3VerifyWrongBtn.disabled = false;
 
       renderRound3Players();
       renderRound3Guessers();
@@ -1659,6 +1717,8 @@
       r3BuzzerAnswerArea.style.display = "none";
       r3GuessInput.disabled = true;
       r3SubmitGuessBtn.disabled = true;
+      r3VerifyOkBtn.disabled = true;
+      r3VerifyWrongBtn.disabled = true;
       renderRound3Players();
       renderRound3Guessers();
 
@@ -1682,28 +1742,7 @@
       }
     }
 
-    function handleR3GuessSubmit() {
-      if (!r3Active || r3TurnPhase !== "guessing" || !r3ActiveBuzzerPlayerId) return;
-      const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
-      if (!guesser) return;
-
-      const typed = r3GuessInput.value.trim();
-      if (!typed || normalizeText(typed) !== normalizeText(r3SecretRapper)) {
-        const wrongLabel = typed || "vuota";
-        r3ActiveBuzzerPlayerId = null;
-        r3BuzzerAnswerArea.style.display = "none";
-        r3GuessInput.value = "";
-        renderRound3Players();
-        renderRound3Guessers();
-        showR3Feedback(
-          isTwoPlayerModeR3()
-            ? `❌ Errore ("${wrongLabel}")!`
-            : `❌ Errore ("${wrongLabel}")!`,
-          "err"
-        );
-        return;
-      }
-
+    function awardR3GuesserWin(guesser) {
       const host = getCurrentR3Host();
       if (isTwoPlayerModeR3()) {
         guesser.score += 2;
@@ -1722,7 +1761,78 @@
       }
     }
 
+    function eliminateR3GuesserAndAdvance(guesser, wrongLabel = "") {
+      r3EliminatedGuesserIds.add(guesser.id);
+      const nextId = getNextAvailableR3GuesserId(guesser.id);
+
+      const errPrefix = wrongLabel
+        ? `❌ Risposta errata di ${guesser.name} ("${wrongLabel}") — giocatore eliminato dal turno!`
+        : `❌ ${guesser.name} eliminato dal turno!`;
+
+      if (!nextId) {
+        r3ActiveBuzzerPlayerId = null;
+        r3BuzzerAnswerArea.style.display = "none";
+        r3GuessInput.value = "";
+        endR3Turn(
+          `${errPrefix} Nessun altro giocatore disponibile.`,
+          "err",
+          true
+        );
+        return;
+      }
+
+      const nextPlayer = players.find((p) => p.id === nextId);
+      r3ActiveBuzzerPlayerId = nextId;
+      r3AnsweringPlayerName.textContent = nextPlayer ? nextPlayer.name : "-";
+      r3BuzzerAnswerArea.style.display = "block";
+      r3GuessInput.value = "";
+      r3GuessInput.disabled = false;
+      r3SubmitGuessBtn.disabled = false;
+      r3VerifyOkBtn.disabled = false;
+      r3VerifyWrongBtn.disabled = false;
+
+      renderRound3Players();
+      renderRound3Guessers();
+      showR3Feedback(
+        `${errPrefix} Tocca a ${nextPlayer ? nextPlayer.name : "-"} — timer avviato!`,
+        "err"
+      );
+      startR3Countdown();
+      r3GuessInput.focus();
+    }
+
+    function handleR3GuessSubmit() {
+      if (!r3Active || r3TurnPhase !== "guessing" || !r3ActiveBuzzerPlayerId) return;
+      const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
+      if (!guesser) return;
+
+      const typed = r3GuessInput.value.trim();
+      if (!typed || normalizeText(typed) !== normalizeText(r3SecretRapper)) {
+        eliminateR3GuesserAndAdvance(guesser, typed || "vuota");
+        return;
+      }
+
+      awardR3GuesserWin(guesser);
+    }
+
+    function handleR3ManualVerifyOk() {
+      if (!r3Active || r3TurnPhase !== "guessing" || !r3ActiveBuzzerPlayerId) return;
+      const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
+      if (!guesser) return;
+      awardR3GuesserWin(guesser);
+    }
+
+    function handleR3ManualVerifyWrong() {
+      if (!r3Active || r3TurnPhase !== "guessing" || !r3ActiveBuzzerPlayerId) return;
+      const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
+      if (!guesser) return;
+      const typed = r3GuessInput.value.trim();
+      eliminateR3GuesserAndAdvance(guesser, typed);
+    }
+
     r3SubmitGuessBtn.addEventListener("click", handleR3GuessSubmit);
+    r3VerifyOkBtn.addEventListener("click", handleR3ManualVerifyOk);
+    r3VerifyWrongBtn.addEventListener("click", handleR3ManualVerifyWrong);
     r3GuessInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleR3GuessSubmit();
     });
@@ -1733,35 +1843,10 @@
       r3TurnPhase = "setup";
       r3SecretRapper = "";
       r3ActiveBuzzerPlayerId = null;
+      r3EliminatedGuesserIds = new Set();
+      r3GuesserQueue = buildR3GuesserQueue();
+      r3GuesserQueueIdx = 0;
       r3SecondsLeft = ROUND3_TURN_SECONDS;
-
-      const host = getCurrentR3Host();
-
-      const totalTurnsR3 = Math.max(1, players.length * ROUND3_TOTAL_GIROS);
-      const currentTurnR3 = Math.min(totalTurnsR3, (r3Giro - 1) * players.length + r3HostIndex + 1);
-      r3GiroDisplay.textContent = `Stato turno: ${currentTurnR3} / ${totalTurnsR3}`;
-      r3CurrentHostName.textContent = host ? host.name : "-";
-
-      r3SetupSecretArea.style.display = "flex";
-      r3SecretInput.value = "";
-      r3SecretInput.disabled = false;
-      r3ConfirmSecretBtn.disabled = false;
-
-      r3SecretBox.style.display = "none";
-      r3SecretDisplay.className = "r3-secret-hidden";
-      r3SecretDisplay.textContent = "🔒 Rapper segreto";
-
-      r3GuessArea.style.display = "none";
-      r3BuzzerAnswerArea.style.display = "none";
-      r3GuessInput.value = "";
-      r3GuessInput.disabled = false;
-      r3SubmitGuessBtn.disabled = false;
-      r3NextTurnBtn.style.display = "none";
-
-      updateR3TimerUI();
-      renderRound3Players();
-      r3SecretInput.focus();
-    }
 
     r3ConfirmSecretBtn.addEventListener("click", () => {
       if (!r3Active || r3TurnPhase !== "setup") return;
@@ -2201,6 +2286,7 @@
     let r2SecondsLeft = ROUND2_TURN_SECONDS;
     let r2TimerInterval = null;
     let r2GiroFinished = false;
+    let r2PendingSubmission = null; // { player, rawGuess, normGuess }
 
     const round2Screen = document.getElementById("round2Screen");
     const goToRound2Btn = document.getElementById("goToRound2Btn");
@@ -2215,6 +2301,11 @@
     const r2AnchorDisplay = document.getElementById("r2AnchorDisplay");
     const r2RapperInput = document.getElementById("r2RapperInput");
     const r2SubmitBtn = document.getElementById("r2SubmitBtn");
+    const r2PendingVerifyRow = document.getElementById("r2PendingVerifyRow");
+    const r2PendingPlayerName = document.getElementById("r2PendingPlayerName");
+    const r2PendingRapperText = document.getElementById("r2PendingRapperText");
+    const r2VerifyOkBtn = document.getElementById("r2VerifyOkBtn");
+    const r2VerifyWrongBtn = document.getElementById("r2VerifyWrongBtn");
     const r2UsedRappersList = document.getElementById("r2UsedRappersList");
     const r2TurnPlayersChips = document.getElementById("r2TurnPlayersChips");
     const r2FeedbackBox = document.getElementById("r2FeedbackBox");
@@ -2539,9 +2630,17 @@
       return fallback[Math.floor(Math.random() * fallback.length)];
     }
 
+    function hideR2PendingVerify() {
+      r2PendingSubmission = null;
+      if (r2PendingVerifyRow) r2PendingVerifyRow.style.display = "none";
+      if (r2PendingPlayerName) r2PendingPlayerName.textContent = "-";
+      if (r2PendingRapperText) r2PendingRapperText.textContent = "-";
+    }
+
     function startR2Giro(giroNum) {
       clearR2Timer();
       hideR2Feedback();
+      hideR2PendingVerify();
       r2Giro = giroNum;
       r2GiroFinished = false;
       r2EliminatedIds = new Set();
@@ -2574,6 +2673,7 @@
 
     r2RevealInitialBtn.addEventListener("click", () => {
       if (!r2Active || r2GiroFinished || r2InitialRevealed) return;
+      hideR2PendingVerify();
       r2InitialRevealed = true;
       r2AnchorRapper = r2InitialRapper;
       const norm = normalizeText(r2InitialRapper);
@@ -2595,6 +2695,7 @@
 
     function finishGiroComplete() {
       r2GiroFinished = true;
+      hideR2PendingVerify();
       clearR2Timer();
       r2RapperInput.disabled = true;
       r2SubmitBtn.disabled = true;
@@ -2615,19 +2716,10 @@
       }
     }
 
-    function handleR2RapperSubmit() {
-      if (!r2Active || r2GiroFinished || !r2InitialRevealed) return;
-      const currentPlayer = getCurrentR2Player();
-      if (!currentPlayer) return;
-
-      const rawGuess = r2RapperInput.value.trim();
-      const normGuess = normalizeText(rawGuess);
-
-      // Verifica solo se vuoto o già ripetuto in questo giro (nessuna verifica sul feat)
-      if (!normGuess || r2UsedRappers.has(normGuess)) {
-        eliminateR2Player(currentPlayer);
-        return;
-      }
+    function acceptPendingR2Rapper() {
+      if (!r2Active || r2GiroFinished || !r2PendingSubmission) return;
+      const { player, rawGuess, normGuess } = r2PendingSubmission;
+      hideR2PendingVerify();
 
       r2UsedRappers.add(normGuess);
       r2UsedRappersDisplay.push(rawGuess);
@@ -2635,9 +2727,12 @@
       r2AnchorDisplay.className = "anchor-name";
       r2AnchorDisplay.textContent = r2AnchorRapper;
       r2RapperInput.value = "";
+      r2RapperInput.disabled = false;
+      r2SubmitBtn.disabled = false;
 
       const alive = getAlivePlayersInOrder();
-      r2TurnIdx = (r2TurnIdx + 1) % alive.length;
+      const idxInAlive = alive.findIndex((p) => p.id === player.id);
+      r2TurnIdx = idxInAlive >= 0 ? (idxInAlive + 1) % alive.length : (r2TurnIdx + 1) % alive.length;
       renderRound2UsedList();
 
       const nextPlayer = getCurrentR2Player();
@@ -2649,7 +2744,40 @@
       r2RapperInput.focus();
     }
 
+    function rejectPendingR2Rapper() {
+      if (!r2Active || r2GiroFinished || !r2PendingSubmission) return;
+      const { player } = r2PendingSubmission;
+      hideR2PendingVerify();
+      r2RapperInput.disabled = false;
+      r2SubmitBtn.disabled = false;
+      eliminateR2Player(player);
+    }
+
+    function handleR2RapperSubmit() {
+      if (!r2Active || r2GiroFinished || !r2InitialRevealed || r2PendingSubmission) return;
+      const currentPlayer = getCurrentR2Player();
+      if (!currentPlayer) return;
+
+      const rawGuess = r2RapperInput.value.trim();
+      const normGuess = normalizeText(rawGuess);
+
+      if (!normGuess || r2UsedRappers.has(normGuess)) {
+        eliminateR2Player(currentPlayer);
+        return;
+      }
+
+      clearR2Timer();
+      r2PendingSubmission = { player: currentPlayer, rawGuess, normGuess };
+      r2RapperInput.disabled = true;
+      r2SubmitBtn.disabled = true;
+      if (r2PendingPlayerName) r2PendingPlayerName.textContent = currentPlayer.name;
+      if (r2PendingRapperText) r2PendingRapperText.textContent = rawGuess;
+      if (r2PendingVerifyRow) r2PendingVerifyRow.style.display = "flex";
+    }
+
     r2SubmitBtn.addEventListener("click", handleR2RapperSubmit);
+    if (r2VerifyOkBtn) r2VerifyOkBtn.addEventListener("click", acceptPendingR2Rapper);
+    if (r2VerifyWrongBtn) r2VerifyWrongBtn.addEventListener("click", rejectPendingR2Rapper);
     r2RapperInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleR2RapperSubmit();
     });
