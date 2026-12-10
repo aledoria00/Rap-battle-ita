@@ -734,6 +734,15 @@
             <input id="guessInput" type="text" placeholder="Scrivi il titolo della canzone..." autocomplete="off" />
             <button id="submitGuessBtn" type="button">Conferma risposta</button>
           </div>
+          <div id="r1PendingVerifyArea" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+            <div style="margin-bottom: 10px;">
+              Risposta: <strong id="r1PendingGuessText">-</strong>
+            </div>
+            <div class="row" style="gap: 10px;">
+              <button id="r1VerifyWrongBtn" type="button" title="Risposta errata" style="background: var(--danger); color: #fff; padding: 8px 16px; font-size: 1.05rem;">❌</button>
+              <button id="r1VerifyOkBtn" type="button" class="success" title="Risposta corretta" style="padding: 8px 16px; font-size: 1.05rem;">✅</button>
+            </div>
+          </div>
         </div>
 
         <div id="feedbackBox" class="feedback"></div>
@@ -1169,6 +1178,11 @@
     const answeringPlayerName = document.getElementById("answeringPlayerName");
     const guessInput = document.getElementById("guessInput");
     const submitGuessBtn = document.getElementById("submitGuessBtn");
+    const r1PendingVerifyArea = document.getElementById("r1PendingVerifyArea");
+    const r1PendingGuessText = document.getElementById("r1PendingGuessText");
+    const r1VerifyWrongBtn = document.getElementById("r1VerifyWrongBtn");
+    const r1VerifyOkBtn = document.getElementById("r1VerifyOkBtn");
+    let r1PendingGuess = null;
     const feedbackBox = document.getElementById("feedbackBox");
 
     function getCurrentVolume() {
@@ -2110,6 +2124,9 @@
       const player = players.find((p) => p.id === playerId);
       if (!player) return;
 
+      hideR1PendingVerify();
+      guessInput.disabled = false;
+      submitGuessBtn.disabled = false;
       activeBuzzerPlayerId = playerId;
       buzzSecondsLeft = 10;
       updateBuzzTimerUI();
@@ -2133,10 +2150,19 @@
       }, 1000);
     }
 
+    function hideR1PendingVerify() {
+      r1PendingGuess = null;
+      if (r1PendingVerifyArea) r1PendingVerifyArea.style.display = "none";
+      if (r1PendingGuessText) r1PendingGuessText.textContent = "-";
+    }
+
     function penalizeAndAdvance(player, reasonText) {
       clearAllTimers();
+      clearInterval(buzzInterval);
+      buzzInterval = null;
       roundActive = false;
       activeBuzzerPlayerId = null;
+      hideR1PendingVerify();
       answerArea.style.display = "none";
 
       player.score -= 1;
@@ -2150,43 +2176,71 @@
       );
     }
 
+    function applyR1WrongChoice(player, rawGuessText) {
+      penalizeAndAdvance(player, `❌ Errore ("${rawGuessText || "vuota"}")!`);
+    }
+
+    function applyR1CorrectChoice(player) {
+      clearAllTimers();
+      clearInterval(buzzInterval);
+      buzzInterval = null;
+      roundActive = false;
+      activeBuzzerPlayerId = null;
+      hideR1PendingVerify();
+      answerArea.style.display = "none";
+
+      const pointsEarned = hintShown ? 1 : 2;
+      player.score += pointsEarned;
+      guessedSongsCount += 1;
+      updateRound2UnlockUI();
+      renderPlayers();
+      renderBuzzers();
+      showFullSolutionDetails();
+
+      const unitWord = pointsEarned === 1 ? "punto" : "punti";
+      const round1CompletedSuffix = guessedSongsCount === 5 ? " 🏆 Round 1 completato!" : "";
+      showFeedback(
+        `✅ Esatto! ${player.name} guadagna +${pointsEarned} ${unitWord}!${round1CompletedSuffix}`,
+        "ok"
+      );
+      if (guessedSongsCount >= 5) {
+        nextSongBtn.textContent = "Round 2";
+        nextSongBtn.className = "success";
+        nextSongBtn.dataset.goRound2 = "1";
+      }
+    }
+
     function handleGuessSubmit() {
-      if (!roundActive || !activeBuzzerPlayerId || !currentSong) return;
+      if (!roundActive || !activeBuzzerPlayerId || !currentSong || r1PendingGuess) return;
       const player = players.find((p) => p.id === activeBuzzerPlayerId);
       if (!player) return;
 
-      const userGuessNorm = normalizeText(guessInput.value);
-      const targetNorm = normalizeText(currentSong.cleanTitle);
+      const rawGuess = guessInput.value.trim();
+      clearInterval(buzzInterval);
+      buzzInterval = null;
 
-      if (userGuessNorm && userGuessNorm === targetNorm) {
-        clearAllTimers();
-        roundActive = false;
-        activeBuzzerPlayerId = null;
-        answerArea.style.display = "none";
-  
-        const pointsEarned = hintShown ? 1 : 2;
-        player.score += pointsEarned;
-        guessedSongsCount += 1;
-        updateRound2UnlockUI();
-        renderPlayers();
-        renderBuzzers();
-        showFullSolutionDetails();
-
-        const unitWord = pointsEarned === 1 ? "punto" : "punti";
-        const round1CompletedSuffix = guessedSongsCount === 5 ? " 🏆 Round 1 completato!" : "";
-        showFeedback(
-          `✅ Esatto! ${player.name} guadagna +${pointsEarned} ${unitWord}!${round1CompletedSuffix}`,
-          "ok"
-        );
-        if (guessedSongsCount >= 5) {
-          nextSongBtn.textContent = "Round 2";
-          nextSongBtn.className = "success";
-          nextSongBtn.dataset.goRound2 = "1";
-        }
-      } else {
-        penalizeAndAdvance(player, `❌ Errore ("${guessInput.value.trim() || "vuota"}")!`);
-      }
+      r1PendingGuess = { player, rawGuess };
+      guessInput.disabled = true;
+      submitGuessBtn.disabled = true;
+      r1PendingGuessText.textContent = rawGuess || "(vuota)";
+      r1PendingVerifyArea.style.display = "block";
     }
+
+    r1VerifyWrongBtn.addEventListener("click", () => {
+      if (!r1PendingGuess) return;
+      const { player, rawGuess } = r1PendingGuess;
+      guessInput.disabled = false;
+      submitGuessBtn.disabled = false;
+      applyR1WrongChoice(player, rawGuess);
+    });
+
+    r1VerifyOkBtn.addEventListener("click", () => {
+      if (!r1PendingGuess) return;
+      const { player } = r1PendingGuess;
+      guessInput.disabled = false;
+      submitGuessBtn.disabled = false;
+      applyR1CorrectChoice(player);
+    });
 
     submitGuessBtn.addEventListener("click", handleGuessSubmit);
     guessInput.addEventListener("keydown", (e) => {
@@ -2228,6 +2282,9 @@
       updateBuzzTimerUI();
 
       delete nextSongBtn.dataset.goRound2;
+      hideR1PendingVerify();
+      guessInput.disabled = false;
+      submitGuessBtn.disabled = false;
       answerArea.style.display = "none";
       audioBanner.classList.remove("revealed");
       audioBanner.textContent = "🔒 Brano da indovinare";
