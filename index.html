@@ -727,17 +727,11 @@
 
         <!-- Inserimento risposta quando un giocatore è prenotato -->
         <div id="answerArea" class="answer-area" style="display: none;">
-          <div style="margin-bottom: 8px;">
-            Sta scrivendo: <strong id="answeringPlayerName">-</strong> — inserisci il nome della canzone:
-          </div>
           <div class="row">
             <input id="guessInput" type="text" placeholder="Scrivi il titolo della canzone..." autocomplete="off" />
             <button id="submitGuessBtn" type="button">Conferma risposta</button>
           </div>
-          <div id="r1PendingVerifyArea" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
-            <div style="margin-bottom: 10px;">
-              Risposta: <strong id="r1PendingGuessText">-</strong>
-            </div>
+          <div id="r1PendingVerifyArea" style="display: none; margin-top: 12px;">
             <div class="row" style="gap: 10px;">
               <button id="r1VerifyWrongBtn" type="button" title="Risposta errata" style="background: var(--danger); color: #fff; padding: 8px 16px; font-size: 1.05rem;">❌</button>
               <button id="r1VerifyOkBtn" type="button" class="success" title="Risposta corretta" style="padding: 8px 16px; font-size: 1.05rem;">✅</button>
@@ -1179,7 +1173,6 @@
     const guessInput = document.getElementById("guessInput");
     const submitGuessBtn = document.getElementById("submitGuessBtn");
     const r1PendingVerifyArea = document.getElementById("r1PendingVerifyArea");
-    const r1PendingGuessText = document.getElementById("r1PendingGuessText");
     const r1VerifyWrongBtn = document.getElementById("r1VerifyWrongBtn");
     const r1VerifyOkBtn = document.getElementById("r1VerifyOkBtn");
     let r1PendingGuess = null;
@@ -2153,7 +2146,6 @@
     function hideR1PendingVerify() {
       r1PendingGuess = null;
       if (r1PendingVerifyArea) r1PendingVerifyArea.style.display = "none";
-      if (r1PendingGuessText) r1PendingGuessText.textContent = "-";
     }
 
     function penalizeAndAdvance(player, reasonText) {
@@ -2219,10 +2211,10 @@
       clearInterval(buzzInterval);
       buzzInterval = null;
 
+      revealSolutionBanner();
       r1PendingGuess = { player, rawGuess };
       guessInput.disabled = true;
       submitGuessBtn.disabled = true;
-      r1PendingGuessText.textContent = rawGuess || "(vuota)";
       r1PendingVerifyArea.style.display = "block";
     }
 
