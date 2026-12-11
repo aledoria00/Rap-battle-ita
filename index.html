@@ -3110,89 +3110,6 @@
         }
       });
 
-      // 2d. Indovina il nome corretto della canzone del "nome rapper" (da VIDEOID+CANZONI.txt, opzioni simili)
-      const songsByRapper = new Map();
-      songs.forEach((song) => {
-        if (!song.rapper || !song.cleanTitle) return;
-        const rNorm = normalizeText(song.rapper);
-        if (!songsByRapper.has(rNorm)) songsByRapper.set(rNorm, []);
-        songsByRapper.get(rNorm).push(song);
-      });
-
-      songs.forEach((song) => {
-        if (!song.rapper || !song.cleanTitle) return;
-        const rNorm = normalizeText(song.rapper);
-        const sameRapperOtherTitles = (songsByRapper.get(rNorm) || [])
-          .map((s) => s.cleanTitle)
-          .filter((t) => normalizeText(t) !== normalizeText(song.cleanTitle));
-
-        const similarSameRapper = pickSimilarStrings(
-          song.cleanTitle,
-          sameRapperOtherTitles,
-          new Set([normalizeText(song.cleanTitle)]),
-          2
-        );
-        const distractors = similarSameRapper.length === 2
-          ? similarSameRapper
-          : pickSimilarStrings(
-              song.cleanTitle,
-              [...similarSameRapper, ...allSongTitles],
-              new Set([normalizeText(song.cleanTitle)]),
-              2
-            );
-
-        if (distractors.length === 2) {
-          const opts = shuffleArray([song.cleanTitle, ...distractors]);
-          bank.push({
-            category: "Discografia",
-            question: `Qual è il nome corretto della canzone di ${song.rapper}?`,
-            options: opts,
-            correctIndex: opts.indexOf(song.cleanTitle)
-          });
-        }
-      });
-
-      // 2e. Indovina il nome corretto dell'album di "nome rapper" (da ALBUM QUIZ.txt, 2 opzioni sbagliate simili)
-      const albumsByRapper = new Map();
-      albumsEntries.forEach((entry) => {
-        if (!entry.rapper || !entry.album) return;
-        const rNorm = normalizeText(entry.rapper);
-        if (!albumsByRapper.has(rNorm)) albumsByRapper.set(rNorm, []);
-        albumsByRapper.get(rNorm).push(entry.album);
-      });
-
-      albumsEntries.forEach((entry) => {
-        if (!entry.rapper || !entry.album) return;
-        const rNorm = normalizeText(entry.rapper);
-        const sameRapperAlbums = (albumsByRapper.get(rNorm) || [])
-          .filter((a) => normalizeText(a) !== normalizeText(entry.album));
-
-        const similarSameRapper = pickSimilarStrings(
-          entry.album,
-          sameRapperAlbums,
-          new Set([normalizeText(entry.album)]),
-          2
-        );
-        const distractors = similarSameRapper.length === 2
-          ? similarSameRapper
-          : pickSimilarStrings(
-              entry.album,
-              [...similarSameRapper, ...allAlbumNames],
-              new Set([normalizeText(entry.album)]),
-              2
-            );
-
-        if (distractors.length === 2) {
-          const opts = shuffleArray([entry.album, ...distractors]);
-          bank.push({
-            category: "Discografia",
-            question: `Qual è il nome corretto dell'album di ${entry.rapper}?`,
-            options: opts,
-            correctIndex: opts.indexOf(entry.album)
-          });
-        }
-      });
-
       // --- CATEGORIA 3: IMPOSTORE (3 opzioni: A, B, C) ---
       const allFeatPool = Array.from(
         new Set([
@@ -3423,9 +3340,9 @@
           if (player) {
             player.score -= 1;
           }
-          const playerLabel = player ? `${player.name} perde 1 punto! ` : "";
+          const playerLabel = player ? `${player.name} perde 1 punto!` : "Tempo scaduto!";
           finishR4Question(
-            `⏱️ Tempo scaduto! ${playerLabel}La risposta corretta era: "${r4CurrentQuestion.options[r4CurrentQuestion.correctIndex]}".`,
+            `⏱️ Tempo scaduto! ${playerLabel}`,
             "err",
             -1
           );
@@ -3448,23 +3365,16 @@
       } else {
         player.score -= 1;
         finishR4Question(
-          `❌ Risposta errata! ${player.name} perde 1 punto! Risposta corretta: "${r4CurrentQuestion.options[r4CurrentQuestion.correctIndex]}".`,
+          `❌ Errore! ${player.name} perde 1 punto!`,
           "err",
           selectedIdx
         );
       }
     }
 
-    function getMatchWinnerSummary() {
-      if (!players.length) return "";
-      const sorted = players.slice().sort((a, b) => b.score - a.score);
-      const topScore = sorted[0].score;
-      const winners = sorted.filter((p) => p.score === topScore);
-      if (winners.length === 1) {
-        return `🏆 Partita conclusa! Vince ${winners[0].name} con ${formatScore(topScore)} pt!`;
-      }
-      const names = winners.map((w) => w.name).join(", ");
-      return `🏆 Partita conclusa in parità! Vincitori: ${names} (${formatScore(topScore)} pt)!`;
+    function isEndOfGiroR4(questionIdx) {
+      const playerCount = Math.max(1, players.length);
+      return (questionIdx + 1) % playerCount === 0;
     }
 
     function finishR4Question(message, type, wrongIdx = -1) {
@@ -3475,14 +3385,15 @@
       renderRound4Options(true, wrongIdx);
 
       const isLastQuestion = r4QuestionIndex + 1 >= r4TurnQueue.length;
+      const giroCompleted = isEndOfGiroR4(r4QuestionIndex);
+
       if (isLastQuestion) {
-        const finalSummary = getMatchWinnerSummary();
-        showR4Feedback(`${message} — ${finalSummary}`, type);
+        showR4Feedback(`${message} 🏆 Round 4 completato!`, type);
         r4NextQuestionBtn.style.display = "none";
         r4BackToSetupBtn.style.display = "inline-block";
       } else {
         showR4Feedback(message, type);
-        r4NextQuestionBtn.textContent = "Prossimo turno";
+        r4NextQuestionBtn.textContent = giroCompleted ? "Prossimo giro" : "Prossimo turno";
         r4NextQuestionBtn.className = "success";
         r4NextQuestionBtn.style.display = "inline-block";
         r4BackToSetupBtn.style.display = "none";
@@ -3524,11 +3435,23 @@
     r4NextQuestionBtn.addEventListener("click", () => {
       if (!r4Active) return;
       if (r4QuestionPhase !== "ended" && r4CurrentQuestion) {
-        finishR4Question(
-          `💡 Soluzione: "${r4CurrentQuestion.options[r4CurrentQuestion.correctIndex]}".`,
-          "info",
-          -1
-        );
+        clearR4Timers();
+        r4QuestionPhase = "ended";
+        renderRound4Players();
+        renderRound4Options(true, -1);
+        hideR4Feedback();
+
+        const isLastQuestion = r4QuestionIndex + 1 >= r4TurnQueue.length;
+        const giroCompleted = isEndOfGiroR4(r4QuestionIndex);
+        if (isLastQuestion) {
+          r4NextQuestionBtn.style.display = "none";
+          r4BackToSetupBtn.style.display = "inline-block";
+        } else {
+          r4NextQuestionBtn.textContent = giroCompleted ? "Prossimo giro" : "Prossimo turno";
+          r4NextQuestionBtn.className = "success";
+          r4NextQuestionBtn.style.display = "inline-block";
+          r4BackToSetupBtn.style.display = "none";
+        }
       } else if (r4QuestionIndex + 1 < r4TurnQueue.length) {
         loadR4Question(r4QuestionIndex + 1);
       }
