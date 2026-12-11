@@ -2124,7 +2124,7 @@
       buzzSecondsLeft = 10;
       updateBuzzTimerUI();
       buzzedPlayerLabel.textContent = `Risponde: ${player.name}`;
-      answeringPlayerName.textContent = player.name;
+      if (answeringPlayerName) answeringPlayerName.textContent = player.name;
       answerArea.style.display = "block";
       guessInput.value = "";
       guessInput.focus();
