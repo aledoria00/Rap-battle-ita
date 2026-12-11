@@ -639,12 +639,9 @@
     <!-- PAGINA INIZIALE: Inserimento giocatori e avvio Round 1 -->
     <div id="setupScreen" class="card">
       <h2 style="margin: 0 0 8px; font-size: 1.25rem;">Giocatori</h2>
-      <p class="muted" style="margin: 0 0 12px;">
-        Inserisci i giocatori che partecipano alla partita e premi <strong>Inizia</strong> per avviare il Round 1.
-      </p>
 
       <div class="row">
-        <input id="newPlayerInput" type="text" placeholder="Nome giocatore (es. Marco)" />
+        <input id="newPlayerInput" type="text" placeholder="Nome giocatore" />
         <button id="addPlayerBtn" type="button" class="secondary">Aggiungi giocatore</button>
       </div>
 
@@ -901,7 +898,7 @@
       <div class="card">
         <div>
           <strong>Round 4 — Quiz Rapido ⚡</strong>
-          <div id="r4QuestionCounter" class="muted">Turno: 1 / 6 (3 turni a testa)</div>
+          <div id="r4QuestionCounter" class="muted">Stato turni: 1 / 6</div>
           <div id="r4DatasetStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
             Domande generabili: <strong>0</strong>
           </div>
@@ -914,14 +911,12 @@
           <div id="r4MainTimerBox" class="timer-box">
             <div class="muted">Timer risposta:</div>
             <div id="r4MainTimerDisplay" class="timer-value">30s</div>
-            <div class="muted">+2 pt / -1 pt</div>
           </div>
         </div>
 
         <div class="r4-stage">
           <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
             <div><strong>Tocca a:</strong> <span id="r4CurrentTurnName">-</span></div>
-            <div id="r4PlayerTurnProgress" class="muted">Domanda 1 / 3 del giocatore</div>
           </div>
 
           <div id="r4CategoryBadge" class="r4-category-badge">Categoria</div>
@@ -3409,14 +3404,10 @@
       r4QuestionPhase = "open";
       r4MainSecondsLeft = ROUND4_QUESTION_SECONDS;
 
-      const turnEntry = getCurrentR4TurnEntry();
       const player = getCurrentR4Player();
 
-      r4QuestionCounter.textContent = `Turno: ${idx + 1} / ${r4TurnQueue.length} (${ROUND4_TURNS_PER_PLAYER} turni a testa)`;
+      r4QuestionCounter.textContent = `Stato turni: ${idx + 1} / ${r4TurnQueue.length}`;
       r4CurrentTurnName.textContent = player ? player.name : "-";
-      r4PlayerTurnProgress.textContent = turnEntry
-        ? `Domanda ${turnEntry.playerTurnNumber} / ${ROUND4_TURNS_PER_PLAYER} per ${player ? player.name : ""}`
-        : "";
 
       r4CategoryBadge.textContent = r4CurrentQuestion.category;
       r4QuestionBox.textContent = r4CurrentQuestion.question;
