@@ -875,10 +875,7 @@
                 <input id="r3GuessInput" type="text" placeholder="Scrivi il nome del rapper..." autocomplete="off" />
                 <button id="r3SubmitGuessBtn" type="button">Conferma risposta</button>
               </div>
-              <div id="r3VerifyRow" class="row" style="margin-top: 10px; justify-content: flex-end; gap: 10px;">
-                <button id="r3VerifyOkBtn" type="button" class="success" title="Risposta valida" style="padding: 8px 16px; font-size: 1.05rem;">✅</button>
-                <button id="r3VerifyWrongBtn" type="button" title="Risposta errata — elimina giocatore dal turno" style="background: var(--danger); color: #fff; padding: 8px 16px; font-size: 1.05rem;">❌</button>
-              </div>
+
             </div>
           </div>
         </div>
@@ -1512,9 +1509,7 @@
     const r3AnsweringPlayerName = document.getElementById("r3AnsweringPlayerName");
     const r3GuessInput = document.getElementById("r3GuessInput");
     const r3SubmitGuessBtn = document.getElementById("r3SubmitGuessBtn");
-    const r3VerifyOkBtn = document.getElementById("r3VerifyOkBtn");
-    const r3VerifyWrongBtn = document.getElementById("r3VerifyWrongBtn");
-    const r3FeedbackBox = document.getElementById("r3FeedbackBox");
+            const r3FeedbackBox = document.getElementById("r3FeedbackBox");
     const r3NextTurnBtn = document.getElementById("r3NextTurnBtn");
 
     function formatScore(val) {
@@ -1695,8 +1690,6 @@
       r3GuessInput.value = "";
       r3GuessInput.disabled = false;
       r3SubmitGuessBtn.disabled = false;
-      r3VerifyOkBtn.disabled = false;
-      r3VerifyWrongBtn.disabled = false;
 
       renderRound3Players();
       renderRound3Guessers();
@@ -1725,8 +1718,6 @@
       r3BuzzerAnswerArea.style.display = "none";
       r3GuessInput.disabled = true;
       r3SubmitGuessBtn.disabled = true;
-      r3VerifyOkBtn.disabled = true;
-      r3VerifyWrongBtn.disabled = true;
       renderRound3Players();
       renderRound3Guessers();
 
@@ -1752,61 +1743,32 @@
 
     function awardR3GuesserWin(guesser) {
       const host = getCurrentR3Host();
-      if (isTwoPlayerModeR3()) {
-        guesser.score += 2;
-        endR3Turn(
-          `✅ Esatto! "${guesser.name}" guadagna 2 punti!`,
-          "ok",
-          false
-        );
-      } else {
-        guesser.score += 1.5;
-        if (host) host.score += 1.5;
-        endR3Turn(
-          `✅ Esatto! ${guesser.name} e ${host ? host.name : ""} guadagnano 1.5 punti!`,
-          "ok"
-        );
-      }
+      guesser.score += 1.5;
+      if (host) host.score += 1.5;
+      endR3Turn(
+        `✅ Esatto! ${guesser.name} e ${host ? host.name : ""} guadagnano 1.5 punti!`,
+        "ok"
+      );
     }
 
     function eliminateR3GuesserAndAdvance(guesser, wrongLabel = "") {
       r3EliminatedGuesserIds.add(guesser.id);
+      const errMsg = `❌ Errore ("${wrongLabel}")`;
       const nextId = getNextAvailableR3GuesserId(guesser.id);
 
-      const errPrefix = wrongLabel
-        ? `❌ Risposta errata di ${guesser.name} ("${wrongLabel}") — giocatore eliminato dal turno!`
-        : `❌ ${guesser.name} eliminato dal turno!`;
-
-      if (!nextId) {
-        r3ActiveBuzzerPlayerId = null;
-        r3BuzzerAnswerArea.style.display = "none";
-        r3GuessInput.value = "";
-        endR3Turn(
-          `${errPrefix} Nessun altro giocatore disponibile.`,
-          "err",
-          true
-        );
-        return;
-      }
-
-      const nextPlayer = players.find((p) => p.id === nextId);
-      r3ActiveBuzzerPlayerId = nextId;
-      r3AnsweringPlayerName.textContent = nextPlayer ? nextPlayer.name : "-";
-      r3BuzzerAnswerArea.style.display = "block";
+      r3ActiveBuzzerPlayerId = null;
+      r3BuzzerAnswerArea.style.display = "none";
       r3GuessInput.value = "";
-      r3GuessInput.disabled = false;
-      r3SubmitGuessBtn.disabled = false;
-      r3VerifyOkBtn.disabled = false;
-      r3VerifyWrongBtn.disabled = false;
 
       renderRound3Players();
       renderRound3Guessers();
-      showR3Feedback(
-        `${errPrefix} Tocca a ${nextPlayer ? nextPlayer.name : "-"} — timer avviato!`,
-        "err"
-      );
-      startR3Countdown();
-      r3GuessInput.focus();
+
+      if (!nextId) {
+        endR3Turn(errMsg, "err", false);
+        return;
+      }
+
+      showR3Feedback(errMsg, "err");
     }
 
     function handleR3GuessSubmit() {
@@ -1814,33 +1776,16 @@
       const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
       if (!guesser) return;
 
-      const typed = r3GuessInput.value.trim();
-      if (!typed || normalizeText(typed) !== normalizeText(r3SecretRapper)) {
-        eliminateR3GuesserAndAdvance(guesser, typed || "vuota");
+      const typed = r3GuessInput.value;
+      if (!typed.trim() || normalizeText(typed.trim()) !== normalizeText(r3SecretRapper)) {
+        eliminateR3GuesserAndAdvance(guesser, typed);
         return;
       }
 
       awardR3GuesserWin(guesser);
     }
 
-    function handleR3ManualVerifyOk() {
-      if (!r3Active || r3TurnPhase !== "guessing" || !r3ActiveBuzzerPlayerId) return;
-      const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
-      if (!guesser) return;
-      awardR3GuesserWin(guesser);
-    }
-
-    function handleR3ManualVerifyWrong() {
-      if (!r3Active || r3TurnPhase !== "guessing" || !r3ActiveBuzzerPlayerId) return;
-      const guesser = players.find((p) => p.id === r3ActiveBuzzerPlayerId);
-      if (!guesser) return;
-      const typed = r3GuessInput.value.trim();
-      eliminateR3GuesserAndAdvance(guesser, typed);
-    }
-
     r3SubmitGuessBtn.addEventListener("click", handleR3GuessSubmit);
-    r3VerifyOkBtn.addEventListener("click", handleR3ManualVerifyOk);
-    r3VerifyWrongBtn.addEventListener("click", handleR3ManualVerifyWrong);
     r3GuessInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleR3GuessSubmit();
     });
