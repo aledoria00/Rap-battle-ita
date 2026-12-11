@@ -930,7 +930,23 @@
 
         <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
           <button id="r4NextQuestionBtn" type="button" class="secondary">Rivela soluzione</button>
-          <button id="r4BackToSetupBtn" type="button" class="secondary" style="display: none;">Nuova partita</button>
+          <button id="r4GoRound5Btn" type="button" class="success" style="display: none;">Round 5</button>
+          <button id="testSkipToRound5Btn" type="button" class="secondary">Test: vai al round 5</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROUND 5 -->
+    <div id="round5Screen" style="display: none;">
+      <!-- 1. Riquadro punteggio giocatori in cima -->
+      <div class="card scoreboard-card">
+        <div id="r5PlayersStrip" class="scoreboard-strip"></div>
+      </div>
+
+      <!-- 2. Riquadro Round 5 -->
+      <div class="card">
+        <div>
+          <strong>Round 5</strong>
         </div>
       </div>
     </div>
@@ -2947,7 +2963,10 @@
     const r4OptionsGrid = document.getElementById("r4OptionsGrid");
     const r4FeedbackBox = document.getElementById("r4FeedbackBox");
     const r4NextQuestionBtn = document.getElementById("r4NextQuestionBtn");
-    const r4BackToSetupBtn = document.getElementById("r4BackToSetupBtn");
+    const r4GoRound5Btn = document.getElementById("r4GoRound5Btn");
+    const testSkipToRound5Btn = document.getElementById("testSkipToRound5Btn");
+    const round5Screen = document.getElementById("round5Screen");
+    const r5PlayersStrip = document.getElementById("r5PlayersStrip");
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -3385,13 +3404,13 @@
       if (isLastQuestion) {
         showR4Feedback(`${message} 🏆 Round 4 completato!`, type);
         r4NextQuestionBtn.style.display = "none";
-        r4BackToSetupBtn.style.display = "inline-block";
+        r4GoRound5Btn.style.display = "inline-block";
       } else {
         showR4Feedback(message, type);
         r4NextQuestionBtn.textContent = giroCompleted ? "Prossimo giro" : "Prossimo turno";
         r4NextQuestionBtn.className = "success";
         r4NextQuestionBtn.style.display = "inline-block";
-        r4BackToSetupBtn.style.display = "none";
+        r4GoRound5Btn.style.display = "none";
       }
     }
 
@@ -3415,7 +3434,7 @@
       r4NextQuestionBtn.textContent = "Rivela soluzione";
       r4NextQuestionBtn.className = "secondary";
       r4NextQuestionBtn.style.display = "inline-block";
-      r4BackToSetupBtn.style.display = "none";
+      r4GoRound5Btn.style.display = "none";
 
       updateR4TimersUI();
       renderRound4Players();
@@ -3436,28 +3455,61 @@
         const giroCompleted = isEndOfGiroR4(r4QuestionIndex);
         if (isLastQuestion) {
           r4NextQuestionBtn.style.display = "none";
-          r4BackToSetupBtn.style.display = "inline-block";
+          r4GoRound5Btn.style.display = "inline-block";
         } else {
           r4NextQuestionBtn.textContent = giroCompleted ? "Prossimo giro" : "Prossimo turno";
           r4NextQuestionBtn.className = "success";
           r4NextQuestionBtn.style.display = "inline-block";
-          r4BackToSetupBtn.style.display = "none";
+          r4GoRound5Btn.style.display = "none";
         }
       } else if (r4QuestionIndex + 1 < r4TurnQueue.length) {
         loadR4Question(r4QuestionIndex + 1);
       }
     });
 
-    r4BackToSetupBtn.addEventListener("click", () => {
+    function renderRound5Players() {
+      if (!r5PlayersStrip) return;
+      r5PlayersStrip.innerHTML = "";
+      players.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "player-box";
+        div.innerHTML = `
+          <div><strong>${escapeHtml(p.name)}</strong></div>
+          <div class="score">${formatScore(p.score)} pt</div>
+        `;
+        r5PlayersStrip.appendChild(div);
+      });
+    }
+
+    function enterRound5() {
+      if (!players.length) return;
+      clearAllTimers();
+      clearR2Timer();
+      clearR3Timer();
       clearR4Timers();
-      r4Active = false;
-      players.forEach((p) => { p.score = 0; });
-      guessedSongsCount = 0;
-      updateRound2UnlockUI();
+      if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
+        ytMainPlayer.pauseVideo();
+      }
+      setupScreen.style.setProperty("display", "none", "important");
+      round1Screen.style.setProperty("display", "none", "important");
+      round2Screen.style.setProperty("display", "none", "important");
+      round3Screen.style.setProperty("display", "none", "important");
       round4Screen.style.setProperty("display", "none", "important");
-      setupScreen.style.setProperty("display", "block", "important");
-      renderPlayers();
-    });
+      round5Screen.style.setProperty("display", "block", "important");
+
+      r2Active = false;
+      r3Active = false;
+      r4Active = false;
+      renderRound5Players();
+    }
+
+    if (r4GoRound5Btn) {
+      r4GoRound5Btn.addEventListener("click", enterRound5);
+    }
+
+    if (testSkipToRound5Btn) {
+      testSkipToRound5Btn.addEventListener("click", enterRound5);
+    }
 
     function enterRound4() {
       if (!players.length) return;
@@ -3472,6 +3524,7 @@
       round1Screen.style.setProperty("display", "none", "important");
       round2Screen.style.setProperty("display", "none", "important");
       round3Screen.style.setProperty("display", "none", "important");
+      if (round5Screen) round5Screen.style.setProperty("display", "none", "important");
       round4Screen.style.setProperty("display", "block", "important");
 
       r2Active = false;
