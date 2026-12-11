@@ -2349,22 +2349,15 @@
     }
 
     async function fetchAlbumsQuizFromUrl(url) {
-      const candidates = [url, "./ALBUM.txt"].filter(Boolean);
-      for (const candidateUrl of candidates) {
-        try {
-          const res = await fetch(candidateUrl, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          const parsed = parseAlbumsQuizText(text);
-          if (parsed.length > 0) {
-            albumsEntries = parsed;
-            return;
-          }
-        } catch (_) {
-          // prova eventuale fallback
-        }
+      if (!url) return;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        albumsEntries = parseAlbumsQuizText(text);
+      } catch (_) {
+        albumsEntries = [];
       }
-      albumsEntries = [];
     }
     function getRound2TotalGiros() {
       return Math.max(1, players.length);
