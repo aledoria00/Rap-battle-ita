@@ -2897,156 +2897,64 @@
       const bank = [];
       const allEntries = Array.from(artistsMetaMap.values());
 
-      // 1. Nome reale -> Nome d'arte (e viceversa) da ARTISTI.txt
+      // 1. Nome anagrafico di "nome rapper" (solo dove presente)
       const withRealName = allEntries.filter((e) => e.rapper && e.realName);
-      const allRapperNames = allEntries.map((e) => e.rapper);
-      const allRealNames = withRealName.map((e) => e.realName);
+      const allRealNames = Array.from(new Set(withRealName.map((e) => e.realName)));
 
       withRealName.forEach((entry) => {
-        const d1 = pickRandomDistractors(allRapperNames, new Set([normalizeText(entry.rapper)]), 3);
-        if (d1.length === 3) {
-          const opts = shuffleArray([entry.rapper, ...d1]);
+        const distractors = pickRandomDistractors(
+          allRealNames,
+          new Set([normalizeText(entry.realName)]),
+          3
+        );
+        if (distractors.length === 3) {
+          const opts = shuffleArray([entry.realName, ...distractors]);
           bank.push({
-            category: "Identità segreta",
-            question: `Chi si nasconde dietro il nome anagrafico "${entry.realName}"?`,
-            options: opts,
-            correctIndex: opts.indexOf(entry.rapper)
-          });
-        }
-
-        const d2 = pickRandomDistractors(allRealNames, new Set([normalizeText(entry.realName)]), 3);
-        if (d2.length === 3) {
-          const opts = shuffleArray([entry.realName, ...d2]);
-          bank.push({
-            category: "Anagrafe Rap",
-            question: `Qual è il vero nome di ${entry.rapper}?`,
+            category: "Biografia",
+            question: `Qual è il nome anagrafico di ${entry.rapper}?`,
             options: opts,
             correctIndex: opts.indexOf(entry.realName)
           });
         }
       });
 
-      // 2. Anno di nascita da ARTISTI.txt
-      const withBirthYear = allEntries.filter((e) => e.rapper && e.birthYear);
-      const allYears = Array.from(new Set(withBirthYear.map((e) => e.birthYear)));
+      // 2. Anno di nascita di un rapper (solo dove presente, con tutte e 3 le opzioni molto vicine)
+      const withBirthYear = allEntries.filter((e) => e.rapper && e.birthYear && /^(?:19|20)\d{2}$/.test(String(e.birthYear).trim()));
+
       withBirthYear.forEach((entry) => {
-        let distractors = pickRandomDistractors(allYears, new Set([normalizeText(entry.birthYear)]), 3);
-        if (distractors.length < 3) {
-          const baseYear = parseInt(entry.birthYear, 10) || 1995;
-          const candidates = [baseYear - 2, baseYear - 1, baseYear + 1, baseYear + 2, baseYear + 3]
-            .filter((y) => y >= 1970 && y <= 2008)
-            .map(String);
-          distractors = pickRandomDistractors([...distractors, ...candidates], new Set([normalizeText(entry.birthYear)]), 3);
-        }
+        const exactYear = String(entry.birthYear).trim();
+        const yearNum = parseInt(exactYear, 10);
+        const usedNorms = new Set([normalizeText(exactYear)]);
+
+        // Tutte e 3 le opzioni distrattori molto vicine (+/-1, +/-2, +/-3, +/-4 anni)
+        const closeCandidates = [
+          String(yearNum - 1),
+          String(yearNum + 1),
+          String(yearNum - 2),
+          String(yearNum + 2),
+          String(yearNum - 3),
+          String(yearNum + 3),
+          String(yearNum - 4),
+          String(yearNum + 4)
+        ].filter((y) => {
+          const n = parseInt(y, 10);
+          const norm = normalizeText(y);
+          if (!n || n < 1950 || n > 2015 || usedNorms.has(norm)) return false;
+          usedNorms.add(norm);
+          return true;
+        });
+
+        const distractors = closeCandidates.slice(0, 3);
         if (distractors.length === 3) {
-          const opts = shuffleArray([entry.birthYear, ...distractors]);
+          const opts = shuffleArray([exactYear, ...distractors]);
           bank.push({
-            category: "Anno di nascita",
+            category: "Biografia",
             question: `In che anno è nato ${entry.rapper}?`,
             options: opts,
-            correctIndex: opts.indexOf(entry.birthYear)
+            correctIndex: opts.indexOf(exactYear)
           });
         }
       });
-
-      // 3. Città / Luogo di nascita da ARTISTI.txt
-      const withBirthPlace = allEntries.filter((e) => e.rapper && e.birthPlace);
-      const allPlaces = Array.from(new Set(withBirthPlace.map((e) => e.birthPlace)));
-      withBirthPlace.forEach((entry) => {
-        const dPlace = pickRandomDistractors(allPlaces, new Set([normalizeText(entry.birthPlace)]), 3);
-        if (dPlace.length === 3) {
-          const opts = shuffleArray([entry.birthPlace, ...dPlace]);
-          bank.push({
-            category: "Origini",
-            question: `Dove è nato ${entry.rapper}?`,
-            options: opts,
-            correctIndex: opts.indexOf(entry.birthPlace)
-          });
-        }
-      });
-
-      // 4. Album / Progetto di appartenenza da VIDEOID+CANZONI.txt
-      const validAlbumSongs = songs.filter(
-        (s) => s.rapper && s.cleanTitle && s.album && s.album !== "Singolo / Album non indicato"
-      );
-      const allAlbums = Array.from(new Set(validAlbumSongs.map((s) => s.album)));
-      validAlbumSongs.forEach((song) => {
-        const dAlbums = pickRandomDistractors(allAlbums, new Set([normalizeText(song.album)]), 3);
-        if (dAlbums.length === 3) {
-          const opts = shuffleArray([song.album, ...dAlbums]);
-          bank.push({
-            category: "Discografia",
-            question: `In quale album o progetto di ${song.rapper} è contenuto il brano "${song.cleanTitle}"?`,
-            options: opts,
-            correctIndex: opts.indexOf(song.album)
-          });
-        }
-      });
-
-      // 5. Collaborazioni / Feat da VIDEOID+CANZONI.txt
-      const featSongs = songs.filter((s) => s.rapper && s.cleanTitle && s.hasFeat && s.featArtists);
-      const songRappersPool = Array.from(new Set([
-        ...allRapperNames,
-        ...songs.map((s) => s.rapper).filter(Boolean)
-      ]));
-
-      featSongs.forEach((song) => {
-        const excludeSet = new Set([normalizeText(song.rapper), normalizeText(song.featArtists)]);
-        splitFeatArtists(song.featArtists).forEach((fa) => excludeSet.add(normalizeText(fa)));
-        const dFeats = pickRandomDistractors(songRappersPool, excludeSet, 3);
-        if (dFeats.length === 3) {
-          const opts = shuffleArray([song.featArtists, ...dFeats]);
-          bank.push({
-            category: "Featuring",
-            question: `Chi collabora (feat.) con ${song.rapper} nel brano "${song.cleanTitle}"?`,
-            options: opts,
-            correctIndex: opts.indexOf(song.featArtists)
-          });
-        }
-      });
-
-      // Fallback se i file esterni non sono ancora stati caricati
-      if (!bank.length) {
-        const fallbackBank = [
-          {
-            category: "Storia Rap Italiano",
-            question: "Quale gruppo storico ha pubblicato nel 1994 l'album 'SxM'?",
-            options: ["Sangue Misto", "Assalti Frontali", "Colle der Fomento", "Otierre"],
-            correctIndex: 0
-          },
-          {
-            category: "Discografia",
-            question: "Chi ha pubblicato l'album 'Mr. Simpatia' nel 2004?",
-            options: ["Fabri Fibra", "Marracash", "Guè", "Salmo"],
-            correctIndex: 0
-          },
-          {
-            category: "Crew & Collettivi",
-            question: "Di quale storico collettivo milanese facevano parte Guè, Jake La Furia e Don Joe?",
-            options: ["Club Dogo", "Spaghetti Funk", "Dogo Gang", "B分区"],
-            correctIndex: 0
-          },
-          {
-            category: "Discografia",
-            question: "Quale rapper ha pubblicato gli album 'Persona' e 'Noi, Loro, Gli Altri'?",
-            options: ["Marracash", "Lazza", "Sfera Ebbasta", "Tedua"],
-            correctIndex: 0
-          },
-          {
-            category: "Produttori",
-            question: "Chi ha prodotto gran parte dei primi successi di Sfera Ebbasta?",
-            options: ["Charlie Charles", "Sick Luke", "Night Skinny", "Drillionaire"],
-            correctIndex: 0
-          },
-          {
-            category: "Discografia",
-            question: "Quale rapper genovese ha pubblicato 'La Divina Commedia' nel 2023?",
-            options: ["Tedua", "Bresh", "Izi", "Rkomi"],
-            correctIndex: 0
-          }
-        ];
-        return shuffleArray(fallbackBank);
-      }
 
       return shuffleArray(bank);
     }
