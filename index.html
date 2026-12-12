@@ -79,7 +79,7 @@
       align-items: center;
     }
 
-    input[type="text"], input[type="url"] {
+    input[type="text"], input[type="url"], input[type="password"] {
       background: var(--card-2);
       border: 1px solid var(--border);
       color: var(--text);
@@ -321,7 +321,6 @@
       text-align: right;
     }
 
-    /* Player YouTube nascosto fuori schermo ma attivo per riproduzione audio + precaricamento */
     .hidden-yt-host {
       position: fixed;
       left: -9999px;
@@ -422,7 +421,7 @@
       .hero-logo { width: 54px; height: 54px; }
       .hero-header h1 { font-size: 1.5rem; }
     }
-  
+
     .round2-nav-bar {
       margin-top: 14px;
       padding-top: 12px;
@@ -515,7 +514,6 @@
       font-size: 0.9rem;
     }
 
-
     .r3-secret-box {
       background: #141720;
       border: 1px solid var(--border);
@@ -549,7 +547,7 @@
       justify-content: center;
       width: 100%;
     }
-  
+
     .r4-options-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -599,7 +597,6 @@
       margin-bottom: 8px;
     }
 
-
     .r4-stage {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -627,6 +624,204 @@
       margin-bottom: 8px;
     }
 
+    /* ==================== ROUND 5 — METTI IN ORDINE ==================== */
+    .r5-stage {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .r5-direction-banner {
+      background: rgba(249, 115, 22, 0.13);
+      border: 1px solid rgba(249, 115, 22, 0.48);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .r5-direction-label {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #fdba74;
+    }
+
+    .r5-order-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .r5-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .r5-item-card {
+      background: #141720;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .r5-item-card:active {
+      cursor: grabbing;
+    }
+
+    .r5-item-card.dragging {
+      opacity: 0.55;
+      border-color: var(--accent);
+    }
+
+    .r5-item-card.drag-over {
+      border-color: var(--accent);
+      background: #1c2230;
+    }
+
+    .r5-item-card.locked {
+      cursor: default;
+    }
+
+    .r5-item-card.correct-pos {
+      border-color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .r5-item-card.wrong-pos {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .r5-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .r5-pos-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.95rem;
+    }
+
+    .r5-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .r5-item-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .r5-item-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .r5-item-metric {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-top: 4px;
+    }
+
+    .r5-move-controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .r5-move-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .r5-move-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .r5-correct-solution-box {
+      margin-top: 12px;
+      background: rgba(59, 130, 246, 0.13);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: none;
+    }
+
+    .r5-correct-solution-box.visible {
+      display: block;
+    }
+
+    .r5-giro-order-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .r5-turn-pill {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #141720;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .r5-turn-pill.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(249, 115, 22, 0.22);
+    }
+
+    .r5-turn-pill.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
   </style>
 </head>
 <body>
@@ -662,12 +857,10 @@
 
     <!-- ROUND 1: Arena di gioco -->
     <div id="round1Screen" style="display: none;">
-      <!-- 1. Riquadro punteggio giocatori in cima (altezza compatta fissa anche con tanti giocatori) -->
       <div class="card scoreboard-card">
         <div id="roundPlayersList" class="scoreboard-strip"></div>
       </div>
 
-      <!-- 2. Riquadro Round + Brani giocati + Brani caricati subito sotto (più piccolo, senza riga) -->
       <div class="card">
         <div>
           <strong>Round 1 — Indovina la Canzone🦻</strong>
@@ -678,7 +871,6 @@
         </div>
       </div>
 
-      <!-- 3. Riquadro Timer affiancati + Player con Rivela soluzione e Prenota sotto + Nuova canzone in fondo -->
       <div class="card">
         <div class="timers">
           <div id="mainTimerBox" class="timer-box">
@@ -693,7 +885,6 @@
           </div>
         </div>
 
-        <!-- Console Solo Audio + Rivela soluzione + Pulsanti Prenota giocatori -->
         <div class="audio-console">
           <div id="audioBanner" class="audio-banner">🔒 Brano da indovinare</div>
           <div class="audio-controls-row">
@@ -714,7 +905,6 @@
           </div>
         </div>
 
-        <!-- Host nascosto per player attivo e precaricamento -->
         <div class="hidden-yt-host" aria-hidden="true">
           <div id="yt-player-main"></div>
           <div id="yt-player-preload"></div>
@@ -722,7 +912,6 @@
 
         <div id="hintBox" class="hint-box"></div>
 
-        <!-- Inserimento risposta quando un giocatore è prenotato -->
         <div id="answerArea" class="answer-area" style="display: none;">
           <div class="row">
             <input id="guessInput" type="text" placeholder="Scrivi il titolo della canzone..." autocomplete="off" />
@@ -738,7 +927,6 @@
 
         <div id="feedbackBox" class="feedback"></div>
 
-        <!-- Pulsante unificato Rivela soluzione / Prossima Canzone -->
         <div class="bottom-next-bar" style="flex-direction: column; gap: 8px;">
           <span id="round2UnlockHint" class="muted">Canzoni indovinate: <strong>0 / 5</strong></span>
           <div class="row" style="justify-content: center; gap: 10px;">
@@ -751,12 +939,10 @@
 
     <!-- ROUND 2: Ping Pong 🏓 -->
     <div id="round2Screen" style="display: none;">
-      <!-- 1. Riquadro punteggio giocatori in cima (uguale al Round 1) -->
       <div class="card scoreboard-card">
         <div id="r2PlayersStrip" class="scoreboard-strip"></div>
       </div>
 
-      <!-- 2. Riquadro Round 2 + Stato giro + Artisti caricati (uguale al Round 1) -->
       <div class="card">
         <div>
           <strong>Round 2 — Ping Pong 🏓</strong>
@@ -767,7 +953,6 @@
         </div>
       </div>
 
-      <!-- 3. Riquadro gioco Round 2 -->
       <div class="card">
         <div class="timers" style="grid-template-columns: 1fr;">
           <div id="r2TimerBox" class="timer-box">
@@ -814,15 +999,12 @@
       </div>
     </div>
 
-
     <!-- ROUND 3: Domande -->
     <div id="round3Screen" style="display: none;">
-      <!-- 1. Riquadro punteggio giocatori in cima -->
       <div class="card scoreboard-card">
         <div id="r3PlayersStrip" class="scoreboard-strip"></div>
       </div>
 
-      <!-- 2. Riquadro Round 3 + Stato turno -->
       <div class="card">
         <div>
           <strong>Round 3 — Chi sto pensando 🧙‍♂️</strong>
@@ -830,7 +1012,6 @@
         </div>
       </div>
 
-      <!-- 3. Riquadro gioco Round 3 -->
       <div class="card">
         <div class="timers" style="grid-template-columns: 1fr;">
           <div id="r3TimerBox" class="timer-box">
@@ -847,20 +1028,17 @@
             <div><strong>Conduttore di turno:</strong> <span id="r3CurrentHostName">-</span></div>
           </div>
 
-          <!-- Fase 1: Il conduttore scrive il rapper segreto -->
           <div id="r3SetupSecretArea" class="row">
             <input id="r3SecretInput" type="password" placeholder="Conduttore: scrivi il rapper segreto..." autocomplete="off" />
             <button id="r3ConfirmSecretBtn" type="button">Conferma rapper segreto</button>
           </div>
 
-          <!-- Stato rapper segreto (nascosto durante il turno, svelabile a fine turno/soluzione) -->
           <div id="r3SecretBox" class="r3-secret-box" style="display: none;">
             <div>
               <div id="r3SecretDisplay" class="r3-secret-hidden">🔒 Rapper segreto</div>
             </div>
           </div>
 
-          <!-- Fase 2: Prenotazione giocatori stile Round 1 -->
           <div id="r3GuessArea" style="display: none; margin-top: 10px;">
             <div id="r3GuessersButtons" class="buzzer-row"></div>
 
@@ -872,7 +1050,6 @@
                 <input id="r3GuessInput" type="text" placeholder="Scrivi il nome del rapper..." autocomplete="off" />
                 <button id="r3SubmitGuessBtn" type="button">Conferma risposta</button>
               </div>
-
             </div>
           </div>
         </div>
@@ -889,12 +1066,10 @@
 
     <!-- ROUND 4: Quiz Rapido -->
     <div id="round4Screen" style="display: none;">
-      <!-- 1. Riquadro punteggio giocatori in cima -->
       <div class="card scoreboard-card">
         <div id="r4PlayersStrip" class="scoreboard-strip"></div>
       </div>
 
-      <!-- 2. Riquadro Round 4 + Stato domanda + Dataset -->
       <div class="card">
         <div>
           <strong>Round 4 — Quiz Rapido ⚡</strong>
@@ -905,7 +1080,6 @@
         </div>
       </div>
 
-      <!-- 3. Riquadro gioco Round 4 -->
       <div class="card">
         <div class="timers" style="grid-template-columns: 1fr;">
           <div id="r4MainTimerBox" class="timer-box">
@@ -922,7 +1096,6 @@
           <div id="r4CategoryBadge" class="r4-category-badge">Categoria</div>
           <div id="r4QuestionBox" class="r4-question-text">Caricamento domanda...</div>
 
-          <!-- Opzioni A / B / C subito attive per il giocatore di turno -->
           <div id="r4OptionsGrid" class="r4-options-grid"></div>
         </div>
 
@@ -936,17 +1109,55 @@
       </div>
     </div>
 
-    <!-- ROUND 5 -->
+    <!-- ROUND 5: Metti in Ordine -->
     <div id="round5Screen" style="display: none;">
       <!-- 1. Riquadro punteggio giocatori in cima -->
       <div class="card scoreboard-card">
         <div id="r5PlayersStrip" class="scoreboard-strip"></div>
       </div>
 
-      <!-- 2. Riquadro Round 5 -->
+      <!-- 2. Riquadro Round 5 + Stato giro + Categoria giro -->
       <div class="card">
         <div>
-          <strong>Round 5</strong>
+          <strong>Round 5 — Metti in Ordine 🔢</strong>
+          <div id="r5GiroStatus" class="muted">Giro 1 / 2 — Turno 1 / 1</div>
+          <div id="r5CategoryStatus" class="muted" style="font-size: 0.85rem; margin-top: 2px;">
+            Categoria del giro: <strong>-</strong>
+          </div>
+          <div id="r5GiroOrderStrip" class="r5-giro-order-strip"></div>
+        </div>
+      </div>
+
+      <!-- 3. Riquadro gioco Round 5 -->
+      <div class="card">
+        <div class="r5-stage">
+          <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+            <div><strong>Tocca a:</strong> <span id="r5CurrentTurnName">-</span></div>
+            <span id="r5SubcategoryBadge" class="r4-category-badge" style="margin-bottom: 0;">Sottocategoria</span>
+          </div>
+
+          <div class="r5-direction-banner">
+            <div id="r5DirectionPrompt" class="r5-direction-label">Metti in ordine dal primo all'ultimo</div>
+          </div>
+
+          <div class="r5-order-legend">
+            <span id="r5TopLabel">1° (Inizio)</span>
+            <span class="muted" style="font-size: 0.78rem;">Trascina o usa ↑ / ↓ per ordinare</span>
+            <span id="r5BottomLabel">3° (Fine)</span>
+          </div>
+
+          <div id="r5ItemsList" class="r5-items-list"></div>
+
+          <div id="r5CorrectSolutionBox" class="r5-correct-solution-box"></div>
+        </div>
+
+        <div id="r5FeedbackBox" class="feedback"></div>
+
+        <div class="bottom-next-bar" style="margin-top: 14px; gap: 10px; flex-wrap: wrap;">
+          <button id="r5ConfirmOrderBtn" type="button" class="success">Conferma ordine</button>
+          <button id="r5RevealBtn" type="button" class="secondary">Rivela soluzione</button>
+          <button id="r5NextTurnBtn" type="button" class="success" style="display: none;">Prossimo turno</button>
+          <button id="r5BackToSetupBtn" type="button" class="secondary" style="display: none;">Nuova partita</button>
         </div>
       </div>
     </div>
@@ -1064,6 +1275,77 @@
       return m ? m[0] : null;
     }
 
+    function parseStreamsValue(rawToken) {
+      const s = String(rawToken || "").trim();
+      if (!s) return null;
+      // Supporta formati tipo: 1234567, 1.234.567, 1,234,567, 12.5M, 850K, 1.2B, (123.456.789), [123456]
+      const cleaned = s.replace(/^[\(\[\{]+|[\)\]\}]+$/g, "").trim();
+      const suffixMatch = cleaned.match(/^(\d+(?:[.,]\d+)?)\s*([kmb]|mln|mld)$/i);
+      if (suffixMatch) {
+        const num = parseFloat(suffixMatch[1].replace(",", "."));
+        if (isNaN(num)) return null;
+        const unit = suffixMatch[2].toLowerCase();
+        if (unit === "k") return Math.round(num * 1e3);
+        if (unit === "m" || unit === "mln") return Math.round(num * 1e6);
+        if (unit === "b" || unit === "mld") return Math.round(num * 1e9);
+      }
+      if (/^\d{1,3}(?:[.\s]\d{3})+$/.test(cleaned) || /^\d{1,3}(?:,\d{3})+$/.test(cleaned)) {
+        const digits = cleaned.replace(/[.,\s]/g, "");
+        const n = parseInt(digits, 10);
+        return isNaN(n) ? null : n;
+      }
+      if (/^\d+$/.test(cleaned)) {
+        const n = parseInt(cleaned, 10);
+        return isNaN(n) ? null : n;
+      }
+      return null;
+    }
+
+    function formatStreamsItalian(num) {
+      if (typeof num !== "number" || isNaN(num)) return "N/D";
+      return num.toLocaleString("it-IT") + " stream";
+    }
+
+    function extractTrailingStreamsToken(str) {
+      let current = String(str || "").trim();
+      if (!current) return { rest: current, streams: null };
+
+      // Caso 1: stream tra parentesi tonde o quadre alla fine (es. "(145.230.100)" o "(45.2M)" o "[1200000]")
+      if (current.endsWith(")")) {
+        const part = extractTrailingBalancedParens(current);
+        if (part && !isYearOrDateTag(part.content)) {
+          const innerClean = part.content.replace(/^(?:streams?|spotify|ascolti)\s*[:=-]?\s*/i, "").trim();
+          const val = parseStreamsValue(innerClean);
+          if (val !== null) {
+            return { rest: part.before.trim(), streams: val };
+          }
+        }
+      }
+
+      const bracketMatch = current.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+      if (bracketMatch) {
+        const innerClean = bracketMatch[2].replace(/^(?:streams?|spotify|ascolti)\s*[:=-]?\s*/i, "").trim();
+        const val = parseStreamsValue(innerClean);
+        if (val !== null) {
+          return { rest: bracketMatch[1].trim(), streams: val };
+        }
+      }
+
+      // Caso 2: separatore finale tipo " - 12.345.678" o " | 45.2M" o " : 1234567" o ultimo token numerico con separatori/suffisso
+      const sepMatch = current.match(/^(.*?)(?:\s*[-|:]\s*|\s+)(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?\s*(?:[kmb]|mln|mld)|\d{5,})\s*(?:streams?|ascolti)?\s*$/i);
+      if (sepMatch) {
+        const candidate = sepMatch[2].trim();
+        if (!/^(?:19|20)\d{2}$/.test(candidate)) {
+          const val = parseStreamsValue(candidate);
+          if (val !== null) {
+            return { rest: sepMatch[1].trim(), streams: val };
+          }
+        }
+      }
+
+      return { rest: current, streams: null };
+    }
+
     function parseSongLine(line) {
       const cleanLine = line.trim();
       if (!cleanLine) return null;
@@ -1074,15 +1356,39 @@
       if (!headMatch) return null;
 
       const rapper = headMatch[1].trim();
-      const rest = headMatch[2].trim();
+      let rest = headMatch[2].trim();
+
+      // Estrae eventuali stream alla fine prima o dopo il videoId
+      let streams = null;
+      const streamAfterVid = extractTrailingStreamsToken(rest);
+      if (streamAfterVid.streams !== null) {
+        streams = streamAfterVid.streams;
+        rest = streamAfterVid.rest;
+      }
 
       const vidMatch = rest.match(/^(.*?)\s+([A-Za-z0-9_-]{8,20})$/);
-      const beforeVideo = vidMatch ? vidMatch[1].trim() : rest;
+      let beforeVideo = vidMatch ? vidMatch[1].trim() : rest;
       const videoId = vidMatch ? vidMatch[2].trim() : "";
 
+      if (streams === null) {
+        const streamBeforeVid = extractTrailingStreamsToken(beforeVideo);
+        if (streamBeforeVid.streams !== null) {
+          streams = streamBeforeVid.streams;
+          beforeVideo = streamBeforeVid.rest;
+        }
+      }
+
       const peeledDate = peelTrailingDateOrMetaParens(beforeVideo);
-      const afterDate = peeledDate.rest;
+      let afterDate = peeledDate.rest;
       const releaseYear = extractYearFromDateStr(peeledDate.yearOrDate);
+
+      if (streams === null) {
+        const streamBeforeDate = extractTrailingStreamsToken(afterDate);
+        if (streamBeforeDate.streams !== null) {
+          streams = streamBeforeDate.streams;
+          afterDate = streamBeforeDate.rest;
+        }
+      }
 
       let album = null;
       let titleAndTags = afterDate;
@@ -1122,6 +1428,7 @@
         album: album || "Singolo / Album non indicato",
         rawAlbum: album,
         videoId,
+        streams,
         rawLineWithoutVideoId: lineWithoutVideoId
       };
     }
@@ -1337,7 +1644,6 @@
               if (typeof ytPreloadPlayer.mute === "function") {
                 ytPreloadPlayer.mute();
               }
-
             }
           }
         });
@@ -1370,9 +1676,7 @@
     }
 
     function preloadUpcomingSong(videoId) {
-      if (!videoId) {
-        return;
-      }
+      if (!videoId) return;
       if (!ytPreloadReady || !ytPreloadPlayer || typeof ytPreloadPlayer.cueVideoById !== "function") {
         return;
       }
@@ -1508,7 +1812,7 @@
     let r3Giro = 1;
     let r3HostIndex = 0;
     let r3SecretRapper = "";
-    let r3TurnPhase = "setup"; // "setup" | "guessing" | "ended"
+    let r3TurnPhase = "setup";
     let r3SecondsLeft = ROUND3_TURN_SECONDS;
     let r3TimerInterval = null;
     let r3ManualTimerRunning = false;
@@ -1541,7 +1845,7 @@
     const r3AnsweringPlayerName = document.getElementById("r3AnsweringPlayerName");
     const r3GuessInput = document.getElementById("r3GuessInput");
     const r3SubmitGuessBtn = document.getElementById("r3SubmitGuessBtn");
-            const r3FeedbackBox = document.getElementById("r3FeedbackBox");
+    const r3FeedbackBox = document.getElementById("r3FeedbackBox");
     const r3NextTurnBtn = document.getElementById("r3NextTurnBtn");
 
     function formatScore(val) {
@@ -1617,9 +1921,7 @@
         if (r3SecondsLeft <= 0) {
           clearR3Timer();
           endR3Turn(
-            isTwoPlayerModeR3()
-              ? "⏱️ Tempo scaduto! Nessun punto assegnato!"
-              : "⏱️ Tempo scaduto! Nessun punto assegnato!",
+            "⏱️ Tempo scaduto! Nessun punto assegnato!",
             "err",
             true
           );
@@ -1965,33 +2267,6 @@
       if (e.key === "Enter") addPlayer();
     });
 
-    function renderPlayers() {
-      setupPlayersList.innerHTML = "";
-      roundPlayersList.innerHTML = "";
-
-      players.forEach((p) => {
-        const setupDiv = document.createElement("div");
-        setupDiv.className = "player-box";
-        setupDiv.innerHTML = `
-          <strong>${escapeHtml(p.name)}</strong>
-          <button type="button" class="remove-player-btn" title="Rimuovi">✕</button>
-        `;
-        const removeBtn = setupDiv.querySelector(".remove-player-btn");
-        if (removeBtn) {
-          removeBtn.addEventListener("click", () => removePlayer(p.id));
-        }
-        setupPlayersList.appendChild(setupDiv);
-
-        const roundDiv = document.createElement("div");
-        roundDiv.className = "player-box" + (p.id === activeBuzzerPlayerId ? " active-buzzer" : "");
-        roundDiv.innerHTML = `
-          <div><strong>${escapeHtml(p.name)}</strong></div>
-          <div class="score">${p.score} pt</div>
-        `;
-        roundPlayersList.appendChild(roundDiv);
-      });
-    }
-
     function renderBuzzers() {
       buzzerControls.innerHTML = "";
       if (!roundActive) return;
@@ -2015,8 +2290,6 @@
       renderBuzzers();
       startNewRoundSong();
     });
-
-
 
     function clearAllTimers() {
       clearInterval(mainInterval);
@@ -2286,10 +2559,6 @@
       }
     });
 
-
-
-
-
     function showFeedback(msg, type) {
       feedbackBox.className = `feedback show ${type}`;
       feedbackBox.textContent = msg;
@@ -2308,7 +2577,6 @@
         .replace(/"/g, "&quot;");
     }
 
-
     const DEFAULT_ARTISTS_URL = "./ARTISTI.txt";
     const DEFAULT_ALBUMS_URL = "./ALBUM QUIZ.txt";
     let albumsEntries = [];
@@ -2324,6 +2592,13 @@
       let rest = headMatch[2].trim();
       if (!rapper || !rest) return null;
 
+      let streams = null;
+      const streamAfter = extractTrailingStreamsToken(rest);
+      if (streamAfter.streams !== null) {
+        streams = streamAfter.streams;
+        rest = streamAfter.rest;
+      }
+
       let releaseYear = null;
       const lastParens = extractTrailingBalancedParens(rest);
       if (lastParens) {
@@ -2334,13 +2609,22 @@
         }
       }
 
+      if (streams === null) {
+        const streamBefore = extractTrailingStreamsToken(rest);
+        if (streamBefore.streams !== null) {
+          streams = streamBefore.streams;
+          rest = streamBefore.rest;
+        }
+      }
+
       const album = rest.replace(/^["'“”]+|["'“”]+$/g, "").trim();
       if (!album) return null;
 
       return {
         rapper,
         album,
-        releaseYear
+        releaseYear,
+        streams
       };
     }
 
@@ -2370,6 +2654,7 @@
         albumsEntries = [];
       }
     }
+
     function getRound2TotalGiros() {
       return Math.max(1, players.length);
     }
@@ -2393,7 +2678,7 @@
     let r2SecondsLeft = ROUND2_TURN_SECONDS;
     let r2TimerInterval = null;
     let r2GiroFinished = false;
-    let r2PendingSubmission = null; // { player, rawGuess, normGuess }
+    let r2PendingSubmission = null;
 
     const round2Screen = document.getElementById("round2Screen");
     const goToRound2Btn = document.getElementById("goToRound2Btn");
@@ -2451,10 +2736,17 @@
     }
 
     function parseArtistLine(line) {
-      const trimmed = String(line || "").trim().replace(/^\d+[\.\)-]\s*/, "").trim();
+      let trimmed = String(line || "").trim().replace(/^\d+[\.\)-]?\s*/, "").trim();
       if (!trimmed) return null;
 
-      // Estrae i gruppi tra parentesi tonde: ("nome reale") ("anno nascita") ("luogo nascita")
+      // Estrae eventuali stream finali sull'artista (es. "Marracash ("Fabio Bartolo Rizzo") ("1979") ("Nicosia") 6.200.000" o "(6.2M)")
+      let streams = null;
+      const streamTrail = extractTrailingStreamsToken(trimmed);
+      if (streamTrail.streams !== null) {
+        streams = streamTrail.streams;
+        trimmed = streamTrail.rest;
+      }
+
       const groups = [];
       const parenRegex = /\(([^)]*)\)/g;
       let match;
@@ -2474,18 +2766,23 @@
       let birthYear = null;
       let birthPlace = null;
 
-      if (groups.length >= 1) {
-        const rawReal = groups[0].replace(/^["'“”]+|["'“”]+$/g, "").trim();
-        if (rawReal && rawReal !== "*") {
-          realName = rawReal;
-        }
-      }
-
-      for (let i = 1; i < groups.length; i++) {
+      for (let i = 0; i < groups.length; i++) {
         const val = groups[i].replace(/^["'“”]+|["'“”]+$/g, "").trim();
         if (!val || val === "*") continue;
+
+        const streamCandidate = val.replace(/^(?:streams?|spotify|ascolti|ascoltatori)\s*[:=-]?\s*/i, "").trim();
+        if (!/^(?:19|20)\d{2}$/.test(streamCandidate) && streams === null) {
+          const parsedS = parseStreamsValue(streamCandidate);
+          if (parsedS !== null && parsedS >= 1000) {
+            streams = parsedS;
+            continue;
+          }
+        }
+
         if (!birthYear && /^(?:19|20)\d{2}$/.test(val)) {
           birthYear = val;
+        } else if (i === 0 && !realName) {
+          realName = val;
         } else if (!birthPlace) {
           birthPlace = val;
         }
@@ -2495,7 +2792,8 @@
         rapper: rapperName,
         realName,
         birthYear,
-        birthPlace
+        birthPlace,
+        streams
       };
     }
 
@@ -2563,19 +2861,17 @@
     }
 
     function renderRound2Players() {
-      // 1. Barra punteggio in alto: identica al Round 1, nessuna eliminazione qui
       r2PlayersStrip.innerHTML = "";
       players.forEach((p) => {
         const div = document.createElement("div");
         div.className = "player-box";
         div.innerHTML = `
           <div><strong>${escapeHtml(p.name)}</strong></div>
-          <div class="score">${p.score} pt</div>
+          <div class="score">${formatScore(p.score)} pt</div>
         `;
         r2PlayersStrip.appendChild(div);
       });
 
-      // 2. Lista giocatori del giro in basso (stile bottoni Round 1, con linea sopra se eliminati)
       r2TurnPlayersChips.innerHTML = "";
       const currentPlayer = getCurrentR2Player();
       r2TurnOrder.forEach((p) => {
@@ -2800,29 +3096,6 @@
       startUnstoppableR2TurnTimer();
     });
 
-    function finishGiroComplete() {
-      r2GiroFinished = true;
-      hideR2PendingVerify();
-      clearR2Timer();
-      r2RapperInput.disabled = true;
-      r2SubmitBtn.disabled = true;
-      r2RevealInitialBtn.disabled = true;
-      r2CurrentTurnName.textContent = "-";
-      renderRound2Players();
-
-      if (r2Giro < getRound2TotalGiros()) {
-        delete r2NextGiroBtn.dataset.goRound3;
-        showR2Feedback(`✅ Giro ${r2Giro} completato!`, "ok");
-        r2NextGiroBtn.style.display = "inline-block";
-        r2NextGiroBtn.textContent = `Avvia turno ${r2Giro + 1} / ${getRound2TotalGiros()}`;
-      } else {
-        showR2Feedback(`✅ Giro ${r2Giro} completato! 🏆 Round 2 completato!`, "ok");
-        r2NextGiroBtn.style.display = "inline-block";
-        r2NextGiroBtn.textContent = "Round 3";
-        r2NextGiroBtn.dataset.goRound3 = "1";
-      }
-    }
-
     function acceptPendingR2Rapper() {
       if (!r2Active || r2GiroFinished || !r2PendingSubmission) return;
       const { player, rawGuess, normGuess } = r2PendingSubmission;
@@ -2932,6 +3205,7 @@
     fetchArtistsFromUrl(DEFAULT_ARTISTS_URL);
     fetchAlbumsQuizFromUrl(DEFAULT_ALBUMS_URL);
   </script>
+
   <script>
     // ==================== ROUND 4 — QUIZ RAPIDO ====================
     const ROUND4_TURNS_PER_PLAYER = 3;
@@ -2942,7 +3216,7 @@
     let r4TurnQueue = [];
     let r4QuestionIndex = 0;
     let r4CurrentQuestion = null;
-    let r4QuestionPhase = "open"; // "open" | "ended"
+    let r4QuestionPhase = "open";
 
     let r4MainSecondsLeft = ROUND4_QUESTION_SECONDS;
     let r4MainInterval = null;
@@ -2956,7 +3230,6 @@
     const r4MainTimerBox = document.getElementById("r4MainTimerBox");
     const r4MainTimerDisplay = document.getElementById("r4MainTimerDisplay");
     const r4CurrentTurnName = document.getElementById("r4CurrentTurnName");
-    const r4PlayerTurnProgress = document.getElementById("r4PlayerTurnProgress");
 
     const r4CategoryBadge = document.getElementById("r4CategoryBadge");
     const r4QuestionBox = document.getElementById("r4QuestionBox");
@@ -2965,8 +3238,6 @@
     const r4NextQuestionBtn = document.getElementById("r4NextQuestionBtn");
     const r4GoRound5Btn = document.getElementById("r4GoRound5Btn");
     const testSkipToRound5Btn = document.getElementById("testSkipToRound5Btn");
-    const round5Screen = document.getElementById("round5Screen");
-    const r5PlayersStrip = document.getElementById("r5PlayersStrip");
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -3012,49 +3283,10 @@
       return candidates.slice(0, count);
     }
 
-    function similarityScore(a, b) {
-      const na = normalizeText(a);
-      const nb = normalizeText(b);
-      if (!na || !nb || na === nb) return -999;
-
-      const wordsA = new Set(na.split(" ").filter(Boolean));
-      const wordsB = new Set(nb.split(" ").filter(Boolean));
-      let commonWords = 0;
-      wordsA.forEach((w) => {
-        if (wordsB.has(w)) commonWords += 1;
-      });
-
-      const firstCharBonus = na[0] === nb[0] ? 2 : 0;
-      const lenDiff = Math.abs(na.length - nb.length);
-      return commonWords * 5 + firstCharBonus - lenDiff * 0.25;
-    }
-
-    function pickSimilarStrings(targetStr, pool, excludeNormSet, count = 2) {
-      const seen = new Set(excludeNormSet);
-      const candidates = [];
-      const localSeen = new Set();
-
-      pool.forEach((item) => {
-        const str = String(item || "").trim();
-        const norm = normalizeText(str);
-        if (!norm || seen.has(norm) || localSeen.has(norm)) return;
-        localSeen.add(norm);
-        candidates.push({
-          value: str,
-          score: similarityScore(targetStr, str),
-          jitter: Math.random()
-        });
-      });
-
-      candidates.sort((x, y) => (y.score - x.score) || (y.jitter - x.jitter));
-      return candidates.slice(0, count).map((c) => c.value);
-    }
-
     function buildRound4QuestionsBank() {
       const bank = [];
       const allEntries = Array.from(artistsMetaMap.values());
 
-      // --- CATEGORIA 1: BIOGRAFIA (3 opzioni: A, B, C) ---
       const withRealName = allEntries.filter((e) => e.rapper && e.realName);
       const allRealNames = Array.from(new Set(withRealName.map((e) => e.realName)));
 
@@ -3090,11 +3322,6 @@
         }
       });
 
-      // --- CATEGORIA 2: DISCOGRAFIA (3 opzioni: A, B, C) ---
-      const allSongTitles = Array.from(new Set(songs.map((s) => s.cleanTitle).filter(Boolean)));
-      const allAlbumNames = Array.from(new Set(albumsEntries.map((a) => a.album).filter(Boolean)));
-
-      // 2a. Indovina l'anno di pubblicazione del singolo (da VIDEOID+CANZONI.txt)
       songs.forEach((song) => {
         if (!song.cleanTitle || !song.releaseYear) return;
         const distractors = pickSimilarYearDistractors(song.releaseYear, 2);
@@ -3109,7 +3336,6 @@
         }
       });
 
-      // 2b. Indovina l'anno di pubblicazione dell'album (da ALBUM QUIZ.txt)
       albumsEntries.forEach((entry) => {
         if (!entry.album || !entry.releaseYear) return;
         const distractors = pickSimilarYearDistractors(entry.releaseYear, 2);
@@ -3124,7 +3350,6 @@
         }
       });
 
-      // --- CATEGORIA 3: IMPOSTORE (3 opzioni: A, B, C) ---
       const allFeatPool = Array.from(
         new Set([
           ...artistsList,
@@ -3133,7 +3358,6 @@
         ])
       );
 
-      // 3a. Indovina il feat presente nella canzone "nome canzone" (da VIDEOID+CANZONI.txt)
       songs.forEach((song) => {
         if (!song.hasFeat || !song.featArtists || !song.cleanTitle) return;
         const featNames = splitFeatArtists(song.featArtists);
@@ -3158,7 +3382,6 @@
         }
       });
 
-      // 3b. Indovina quale album è di "nome rapper" (3 album di 3 diversi rapper)
       const albumsByDistinctRapper = new Map();
       albumsEntries.forEach((entry) => {
         if (!entry.rapper || !entry.album) return;
@@ -3205,7 +3428,6 @@
         }
       });
 
-      // 3c. Indovina quale canzone è di "nome rapper" (3 canzoni di 3 diversi rapper da VIDEOID+CANZONI.txt)
       const songsByDistinctRapper = new Map();
       songs.forEach((song) => {
         if (!song.rapper || !song.cleanTitle) return;
@@ -3467,50 +3689,6 @@
       }
     });
 
-    function renderRound5Players() {
-      if (!r5PlayersStrip) return;
-      r5PlayersStrip.innerHTML = "";
-      players.forEach((p) => {
-        const div = document.createElement("div");
-        div.className = "player-box";
-        div.innerHTML = `
-          <div><strong>${escapeHtml(p.name)}</strong></div>
-          <div class="score">${formatScore(p.score)} pt</div>
-        `;
-        r5PlayersStrip.appendChild(div);
-      });
-    }
-
-    function enterRound5() {
-      if (!players.length) return;
-      clearAllTimers();
-      clearR2Timer();
-      clearR3Timer();
-      clearR4Timers();
-      if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
-        ytMainPlayer.pauseVideo();
-      }
-      setupScreen.style.setProperty("display", "none", "important");
-      round1Screen.style.setProperty("display", "none", "important");
-      round2Screen.style.setProperty("display", "none", "important");
-      round3Screen.style.setProperty("display", "none", "important");
-      round4Screen.style.setProperty("display", "none", "important");
-      round5Screen.style.setProperty("display", "block", "important");
-
-      r2Active = false;
-      r3Active = false;
-      r4Active = false;
-      renderRound5Players();
-    }
-
-    if (r4GoRound5Btn) {
-      r4GoRound5Btn.addEventListener("click", enterRound5);
-    }
-
-    if (testSkipToRound5Btn) {
-      testSkipToRound5Btn.addEventListener("click", enterRound5);
-    }
-
     function enterRound4() {
       if (!players.length) return;
       clearAllTimers();
@@ -3524,7 +3702,8 @@
       round1Screen.style.setProperty("display", "none", "important");
       round2Screen.style.setProperty("display", "none", "important");
       round3Screen.style.setProperty("display", "none", "important");
-      if (round5Screen) round5Screen.style.setProperty("display", "none", "important");
+      const r5El = document.getElementById("round5Screen");
+      if (r5El) r5El.style.setProperty("display", "none", "important");
       round4Screen.style.setProperty("display", "block", "important");
 
       r2Active = false;
@@ -3547,6 +3726,873 @@
 
     if (testSkipToRound4Btn) {
       testSkipToRound4Btn.addEventListener("click", enterRound4);
+    }
+  </script>
+
+  <script>
+    // ==================== ROUND 5 — METTI IN ORDINE ====================
+    const ROUND5_TOTAL_GIROS = 2;
+
+    let r5Active = false;
+    let r5Giro = 1; // 1..2
+    let r5GiroPlayersOrder = [];
+    let r5TurnIdxInGiro = 0;
+    let r5GiroCategory = null; // oggetto categoria scelto per tutto il giro
+    let r5CurrentChallenge = null; // { directionAsc, directionText, topLabel, bottomLabel, items: [...], correctOrderedIds: [...] }
+    let r5CurrentOrder = []; // array di item nell'ordine attuale scelto dal giocatore
+    let r5TurnPhase = "ordering"; // "ordering" | "ended"
+    let r5UsedChallengeSignatures = new Set();
+    let r5UsedGiroCategoryKeys = new Set();
+    let r5DragSrcIndex = null;
+
+    const round5Screen = document.getElementById("round5Screen");
+    const r5PlayersStrip = document.getElementById("r5PlayersStrip");
+    const r5GiroStatus = document.getElementById("r5GiroStatus");
+    const r5CategoryStatus = document.getElementById("r5CategoryStatus");
+    const r5GiroOrderStrip = document.getElementById("r5GiroOrderStrip");
+    const r5CurrentTurnName = document.getElementById("r5CurrentTurnName");
+    const r5SubcategoryBadge = document.getElementById("r5SubcategoryBadge");
+    const r5DirectionPrompt = document.getElementById("r5DirectionPrompt");
+    const r5TopLabel = document.getElementById("r5TopLabel");
+    const r5BottomLabel = document.getElementById("r5BottomLabel");
+    const r5ItemsList = document.getElementById("r5ItemsList");
+    const r5CorrectSolutionBox = document.getElementById("r5CorrectSolutionBox");
+    const r5FeedbackBox = document.getElementById("r5FeedbackBox");
+    const r5ConfirmOrderBtn = document.getElementById("r5ConfirmOrderBtn");
+    const r5RevealBtn = document.getElementById("r5RevealBtn");
+    const r5NextTurnBtn = document.getElementById("r5NextTurnBtn");
+    const r5BackToSetupBtn = document.getElementById("r5BackToSetupBtn");
+
+    function showR5Feedback(msg, type) {
+      r5FeedbackBox.className = `feedback show ${type}`;
+      r5FeedbackBox.textContent = msg;
+    }
+
+    function hideR5Feedback() {
+      r5FeedbackBox.className = "feedback";
+      r5FeedbackBox.textContent = "";
+    }
+
+    // Ordine di turno all'inizio di ogni giro: dal punteggio più basso al più alto (parità -> casuale)
+    function buildRound5GiroPlayerOrder() {
+      const grouped = new Map();
+      players.forEach((p) => {
+        if (!grouped.has(p.score)) grouped.set(p.score, []);
+        grouped.get(p.score).push(p);
+      });
+
+      const sortedScores = Array.from(grouped.keys()).sort((a, b) => a - b);
+      const ordered = [];
+      sortedScores.forEach((sc) => {
+        const tieGroup = shuffleArray(grouped.get(sc));
+        ordered.push(...tieGroup);
+      });
+      return ordered;
+    }
+
+    function getCurrentR5Player() {
+      return r5GiroPlayersOrder[r5TurnIdxInGiro] || null;
+    }
+
+    function renderRound5Players() {
+      if (!r5PlayersStrip) return;
+      const activePlayer = getCurrentR5Player();
+      r5PlayersStrip.innerHTML = "";
+      players.forEach((p) => {
+        const isCurrent = activePlayer && p.id === activePlayer.id && r5TurnPhase === "ordering";
+        const div = document.createElement("div");
+        div.className = "player-box" + (isCurrent ? " active-buzzer" : "");
+        div.innerHTML = `
+          <div><strong>${escapeHtml(p.name)}</strong></div>
+          <div class="score">${formatScore(p.score)} pt</div>
+        `;
+        r5PlayersStrip.appendChild(div);
+      });
+    }
+
+    function renderR5GiroOrderStrip() {
+      if (!r5GiroOrderStrip) return;
+      r5GiroOrderStrip.innerHTML = "";
+      const prefix = document.createElement("span");
+      prefix.className = "muted";
+      prefix.style.fontSize = "0.8rem";
+      prefix.textContent = "Ordine giro:";
+      r5GiroOrderStrip.appendChild(prefix);
+
+      r5GiroPlayersOrder.forEach((p, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "r5-turn-pill";
+        if (idx < r5TurnIdxInGiro || (idx === r5TurnIdxInGiro && r5TurnPhase === "ended")) {
+          pill.classList.add("done");
+        } else if (idx === r5TurnIdxInGiro) {
+          pill.classList.add("active");
+        }
+        pill.textContent = `${idx + 1}. ${p.name} (${formatScore(p.score)} pt)`;
+        r5GiroOrderStrip.appendChild(pill);
+      });
+    }
+
+    // ---- GENERATORI DELLE 8 SOTTOCATEGORIE DEL ROUND 5 ----
+    // 1. Stream — Album (ALBUM QUIZ.txt)
+    function generateR5StreamAlbumChallenge() {
+      const valid = albumsEntries.filter((a) => typeof a.streams === "number" && !isNaN(a.streams) && a.album);
+      if (valid.length < 3) return null;
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const picked = shuffleArray(valid).slice(0, 3);
+        const distinctStreams = new Set(picked.map((x) => x.streams));
+        const distinctNames = new Set(picked.map((x) => normalizeText(x.album)));
+        if (distinctStreams.size < 3 || distinctNames.size < 3) continue;
+
+        const sig = "stream_album:" + picked.map((x) => normalizeText(x.album)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 45) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const directionAsc = Math.random() < 0.5; // true: meno streammato -> più streammato
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.album,
+          subtitle: x.rapper || "",
+          sortValue: x.streams,
+          metricLabel: formatStreamsItalian(x.streams)
+        }));
+
+        const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc,
+          directionText: directionAsc
+            ? "Ordina i 3 album dal MENO streammato al PIÙ streammato su Spotify"
+            : "Ordina i 3 album dal PIÙ streammato al MENO streammato su Spotify",
+          topLabel: directionAsc ? "1° (Meno streammato)" : "1° (Più streammato)",
+          bottomLabel: directionAsc ? "3° (Più streammato)" : "3° (Meno streammato)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 2. Stream — Canzoni (VIDEOID+CANZONI.txt)
+    function generateR5StreamSongChallenge() {
+      const valid = songs.filter((s) => typeof s.streams === "number" && !isNaN(s.streams) && s.cleanTitle);
+      if (valid.length < 3) return null;
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const picked = shuffleArray(valid).slice(0, 3);
+        const distinctStreams = new Set(picked.map((x) => x.streams));
+        const distinctNames = new Set(picked.map((x) => normalizeText(x.cleanTitle)));
+        if (distinctStreams.size < 3 || distinctNames.size < 3) continue;
+
+        const sig = "stream_song:" + picked.map((x) => normalizeText(x.cleanTitle)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 45) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const directionAsc = Math.random() < 0.5;
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.cleanTitle,
+          subtitle: x.rapper || "",
+          sortValue: x.streams,
+          metricLabel: formatStreamsItalian(x.streams)
+        }));
+
+        const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc,
+          directionText: directionAsc
+            ? "Ordina le 3 canzoni dalla MENO streammata alla PIÙ streammata su Spotify"
+            : "Ordina le 3 canzoni dalla PIÙ streammata alla MENO streammata su Spotify",
+          topLabel: directionAsc ? "1° (Meno streammata)" : "1° (Più streammata)",
+          bottomLabel: directionAsc ? "3° (Più streammata)" : "3° (Meno streammata)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 3. Stream — Rapper (ARTISTI.txt)
+    function generateR5StreamRapperChallenge() {
+      const valid = Array.from(artistsMetaMap.values()).filter(
+        (e) => e && e.rapper && typeof e.streams === "number" && !isNaN(e.streams)
+      );
+      if (valid.length < 3) return null;
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const picked = shuffleArray(valid).slice(0, 3);
+        const distinctStreams = new Set(picked.map((x) => x.streams));
+        if (distinctStreams.size < 3) continue;
+
+        const sig = "stream_rapper:" + picked.map((x) => normalizeText(x.rapper)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 45) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const directionAsc = Math.random() < 0.5;
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.rapper,
+          subtitle: x.birthPlace || "",
+          sortValue: x.streams,
+          metricLabel: formatStreamsItalian(x.streams)
+        }));
+
+        const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc,
+          directionText: directionAsc
+            ? "Ordina i 3 rapper dal MENO streammato al PIÙ streammato su Spotify"
+            : "Ordina i 3 rapper dal PIÙ streammato al MENO streammato su Spotify",
+          topLabel: directionAsc ? "1° (Meno streammato)" : "1° (Più streammato)",
+          bottomLabel: directionAsc ? "3° (Più streammato)" : "3° (Meno streammato)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 4. Età — Rapper (ARTISTI.txt, solo quelli con anno di nascita, 3 anni diversi)
+    function generateR5AgeRapperChallenge() {
+      const valid = Array.from(artistsMetaMap.values()).filter(
+        (e) => e && e.rapper && e.birthYear && /^(?:19|20)\d{2}$/.test(String(e.birthYear).trim())
+      );
+      const distinctYears = new Set(valid.map((x) => String(x.birthYear).trim()));
+      if (distinctYears.size < 3) return null;
+
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const pool = shuffleArray(valid);
+        const picked = [];
+        const usedYears = new Set();
+
+        for (const candidate of pool) {
+          const yr = String(candidate.birthYear).trim();
+          if (usedYears.has(yr)) continue;
+          usedYears.add(yr);
+          picked.push(candidate);
+          if (picked.length === 3) break;
+        }
+        if (picked.length < 3) continue;
+
+        const sig = "age_rapper:" + picked.map((x) => normalizeText(x.rapper)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 60) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        // Più vecchio = anno di nascita MINORE; Più giovane = anno di nascita MAGGIORE
+        const oldestFirst = Math.random() < 0.5;
+        const items = picked.map((x, idx) => {
+          const yrNum = parseInt(String(x.birthYear).trim(), 10);
+          return {
+            id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+            title: x.rapper,
+            subtitle: x.realName ? `(${x.realName})` : "",
+            sortValue: yrNum,
+            metricLabel: `Anno di nascita: ${yrNum}`
+          };
+        });
+
+        const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc: oldestFirst,
+          directionText: oldestFirst
+            ? "Ordina i 3 rapper dal PIÙ VECCHIO al PIÙ GIOVANE"
+            : "Ordina i 3 rapper dal PIÙ GIOVANE al PIÙ VECCHIO",
+          topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più giovane)",
+          bottomLabel: oldestFirst ? "3° (Più giovane)" : "3° (Più vecchio)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 5. Età / Cronologia — Album dello Stesso Rapper (ALBUM QUIZ.txt, 3 anni diversi)
+    function generateR5SameRapperAlbumsChallenge() {
+      const byRapper = new Map();
+      albumsEntries.forEach((entry) => {
+        if (!entry.rapper || !entry.album || !entry.releaseYear) return;
+        const yrNum = parseInt(String(entry.releaseYear).trim(), 10);
+        if (!yrNum) return;
+        const rNorm = normalizeText(entry.rapper);
+        if (!byRapper.has(rNorm)) byRapper.set(rNorm, { rapperName: entry.rapper, items: [] });
+        byRapper.get(rNorm).items.push({ ...entry, yrNum });
+      });
+
+      const eligibleRappers = Array.from(byRapper.values()).filter((grp) => {
+        const years = new Set(grp.items.map((x) => x.yrNum));
+        return years.size >= 3;
+      });
+      if (!eligibleRappers.length) return null;
+
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const grp = eligibleRappers[Math.floor(Math.random() * eligibleRappers.length)];
+        const pool = shuffleArray(grp.items);
+        const picked = [];
+        const usedYears = new Set();
+        const usedTitles = new Set();
+
+        for (const al of pool) {
+          const tNorm = normalizeText(al.album);
+          if (usedYears.has(al.yrNum) || usedTitles.has(tNorm)) continue;
+          usedYears.add(al.yrNum);
+          usedTitles.add(tNorm);
+          picked.push(al);
+          if (picked.length === 3) break;
+        }
+        if (picked.length < 3) continue;
+
+        const sig = "same_rapper_albums:" + picked.map((x) => normalizeText(x.album)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 60) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const oldestFirst = Math.random() < 0.5;
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.album,
+          subtitle: grp.rapperName,
+          sortValue: x.yrNum,
+          metricLabel: `Anno di uscita: ${x.yrNum}`
+        }));
+
+        const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc: oldestFirst,
+          directionText: oldestFirst
+            ? `Ordina i 3 album di ${grp.rapperName} dal PIÙ VECCHIO al PIÙ RECENTE`
+            : `Ordina i 3 album di ${grp.rapperName} dal PIÙ RECENTE al PIÙ VECCHIO`,
+          topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più recente)",
+          bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchio)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 6. Età / Cronologia — Uscita Canzoni — Stesso Rapper (VIDEOID+CANZONI.txt, 3 anni diversi)
+    function generateR5SameRapperSongsChallenge() {
+      const byRapper = new Map();
+      songs.forEach((song) => {
+        if (!song.rapper || !song.cleanTitle || !song.releaseYear) return;
+        const yrNum = parseInt(String(song.releaseYear).trim(), 10);
+        if (!yrNum) return;
+        const rNorm = normalizeText(song.rapper);
+        if (!byRapper.has(rNorm)) byRapper.set(rNorm, { rapperName: song.rapper, items: [] });
+        byRapper.get(rNorm).items.push({ ...song, yrNum });
+      });
+
+      const eligibleRappers = Array.from(byRapper.values()).filter((grp) => {
+        const years = new Set(grp.items.map((x) => x.yrNum));
+        return years.size >= 3;
+      });
+      if (!eligibleRappers.length) return null;
+
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const grp = eligibleRappers[Math.floor(Math.random() * eligibleRappers.length)];
+        const pool = shuffleArray(grp.items);
+        const picked = [];
+        const usedYears = new Set();
+        const usedTitles = new Set();
+
+        for (const sg of pool) {
+          const tNorm = normalizeText(sg.cleanTitle);
+          if (usedYears.has(sg.yrNum) || usedTitles.has(tNorm)) continue;
+          usedYears.add(sg.yrNum);
+          usedTitles.add(tNorm);
+          picked.push(sg);
+          if (picked.length === 3) break;
+        }
+        if (picked.length < 3) continue;
+
+        const sig = "same_rapper_songs:" + picked.map((x) => normalizeText(x.cleanTitle)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 60) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const oldestFirst = Math.random() < 0.5;
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.cleanTitle,
+          subtitle: grp.rapperName,
+          sortValue: x.yrNum,
+          metricLabel: `Anno di uscita: ${x.yrNum}`
+        }));
+
+        const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc: oldestFirst,
+          directionText: oldestFirst
+            ? `Ordina le 3 canzoni di ${grp.rapperName} dalla PIÙ VECCHIA alla PIÙ RECENTE`
+            : `Ordina le 3 canzoni di ${grp.rapperName} dalla PIÙ RECENTE alla PIÙ VECCHIA`,
+          topLabel: oldestFirst ? "1° (Più vecchia)" : "1° (Più recente)",
+          bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchia)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 7. Età / Cronologia — Canzoni di Rapper Diversi (VIDEOID+CANZONI.txt, 3 artisti diversi e 3 anni diversi)
+    function generateR5DiffRappersSongsChallenge() {
+      const valid = songs
+        .filter((s) => s.rapper && s.cleanTitle && s.releaseYear && parseInt(String(s.releaseYear).trim(), 10))
+        .map((s) => ({ ...s, yrNum: parseInt(String(s.releaseYear).trim(), 10) }));
+
+      if (valid.length < 3) return null;
+
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const pool = shuffleArray(valid);
+        const picked = [];
+        const usedRappers = new Set();
+        const usedYears = new Set();
+        const usedTitles = new Set();
+
+        for (const sg of pool) {
+          const rNorm = normalizeText(sg.rapper);
+          const tNorm = normalizeText(sg.cleanTitle);
+          if (usedRappers.has(rNorm) || usedYears.has(sg.yrNum) || usedTitles.has(tNorm)) continue;
+          usedRappers.add(rNorm);
+          usedYears.add(sg.yrNum);
+          usedTitles.add(tNorm);
+          picked.push(sg);
+          if (picked.length === 3) break;
+        }
+        if (picked.length < 3) continue;
+
+        const sig = "diff_rapper_songs:" + picked.map((x) => normalizeText(x.cleanTitle)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 65) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const oldestFirst = Math.random() < 0.5;
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.cleanTitle,
+          subtitle: x.rapper,
+          sortValue: x.yrNum,
+          metricLabel: `Anno di uscita: ${x.yrNum}`
+        }));
+
+        const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc: oldestFirst,
+          directionText: oldestFirst
+            ? "Ordina le 3 canzoni di artisti diversi dalla PIÙ VECCHIA alla PIÙ RECENTE"
+            : "Ordina le 3 canzoni di artisti diversi dalla PIÙ RECENTE alla PIÙ VECCHIA",
+          topLabel: oldestFirst ? "1° (Più vecchia)" : "1° (Più recente)",
+          bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchia)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    // 8. Età / Cronologia — Album di Rapper Diversi (ALBUM QUIZ.txt, 3 artisti diversi e 3 anni diversi)
+    function generateR5DiffRappersAlbumsChallenge() {
+      const valid = albumsEntries
+        .filter((a) => a.rapper && a.album && a.releaseYear && parseInt(String(a.releaseYear).trim(), 10))
+        .map((a) => ({ ...a, yrNum: parseInt(String(a.releaseYear).trim(), 10) }));
+
+      if (valid.length < 3) return null;
+
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const pool = shuffleArray(valid);
+        const picked = [];
+        const usedRappers = new Set();
+        const usedYears = new Set();
+        const usedTitles = new Set();
+
+        for (const al of pool) {
+          const rNorm = normalizeText(al.rapper);
+          const tNorm = normalizeText(al.album);
+          if (usedRappers.has(rNorm) || usedYears.has(al.yrNum) || usedTitles.has(tNorm)) continue;
+          usedRappers.add(rNorm);
+          usedYears.add(al.yrNum);
+          usedTitles.add(tNorm);
+          picked.push(al);
+          if (picked.length === 3) break;
+        }
+        if (picked.length < 3) continue;
+
+        const sig = "diff_rapper_albums:" + picked.map((x) => normalizeText(x.album)).sort().join("|");
+        if (r5UsedChallengeSignatures.has(sig) && attempt < 65) continue;
+        r5UsedChallengeSignatures.add(sig);
+
+        const oldestFirst = Math.random() < 0.5;
+        const items = picked.map((x, idx) => ({
+          id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          title: x.album,
+          subtitle: x.rapper,
+          sortValue: x.yrNum,
+          metricLabel: `Anno di uscita: ${x.yrNum}`
+        }));
+
+        const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
+        return {
+          directionAsc: oldestFirst,
+          directionText: oldestFirst
+            ? "Ordina i 3 album di artisti diversi dal PIÙ VECCHIO al PIÙ RECENTE"
+            : "Ordina i 3 album di artisti diversi dal PIÙ RECENTE al PIÙ VECCHIO",
+          topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più recente)",
+          bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchio)",
+          items: shuffleArray(items),
+          correctOrderedIds: sorted.map((x) => x.id)
+        };
+      }
+      return null;
+    }
+
+    const ROUND5_CATEGORIES = [
+      {
+        key: "stream_album",
+        macro: "Stream",
+        label: "Stream — Album",
+        generator: generateR5StreamAlbumChallenge
+      },
+      {
+        key: "stream_song",
+        macro: "Stream",
+        label: "Stream — Canzoni",
+        generator: generateR5StreamSongChallenge
+      },
+      {
+        key: "stream_rapper",
+        macro: "Stream",
+        label: "Stream — Rapper",
+        generator: generateR5StreamRapperChallenge
+      },
+      {
+        key: "age_rapper",
+        macro: "Età",
+        label: "Età — Rapper",
+        generator: generateR5AgeRapperChallenge
+      },
+      {
+        key: "age_same_rapper_album",
+        macro: "Età",
+        label: "Cronologia — Album dello Stesso Rapper",
+        generator: generateR5SameRapperAlbumsChallenge
+      },
+      {
+        key: "age_same_rapper_song",
+        macro: "Età",
+        label: "Cronologia — Canzoni dello Stesso Rapper",
+        generator: generateR5SameRapperSongsChallenge
+      },
+      {
+        key: "age_diff_rapper_song",
+        macro: "Età",
+        label: "Cronologia — Canzoni di Rapper Diversi",
+        generator: generateR5DiffRappersSongsChallenge
+      },
+      {
+        key: "age_diff_rapper_album",
+        macro: "Età",
+        label: "Cronologia — Album di Rapper Diversi",
+        generator: generateR5DiffRappersAlbumsChallenge
+      }
+    ];
+
+    function pickAvailableCategoryForGiro() {
+      const available = ROUND5_CATEGORIES.filter((cat) => {
+        const test = cat.generator();
+        return Boolean(test);
+      });
+
+      if (!available.length) return null;
+
+      // Preferisce categorie non ancora usate nel Round 5 (e se possibile una macro diversa dal giro precedente)
+      const unused = available.filter((c) => !r5UsedGiroCategoryKeys.has(c.key));
+      const pool = unused.length ? unused : available;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      r5UsedGiroCategoryKeys.add(chosen.key);
+      return chosen;
+    }
+
+    function renderR5ItemsList(revealMetrics = false, checkResult = false) {
+      r5ItemsList.innerHTML = "";
+      if (!r5CurrentChallenge) return;
+
+      const isLocked = r5TurnPhase !== "ordering";
+
+      r5CurrentOrder.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "r5-item-card" + (isLocked ? " locked" : "");
+        card.draggable = !isLocked;
+        card.dataset.index = String(idx);
+
+        if (checkResult) {
+          const isRightPos = r5CurrentChallenge.correctOrderedIds[idx] === item.id;
+          card.classList.add(isRightPos ? "correct-pos" : "wrong-pos");
+        }
+
+        const subHtml = item.subtitle
+          ? `<div class="r5-item-sub">${escapeHtml(item.subtitle)}</div>`
+          : "";
+        const metricHtml = revealMetrics
+          ? `<div class="r5-item-metric">${escapeHtml(item.metricLabel)}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="r5-item-left">
+            <div class="r5-pos-badge">${idx + 1}°</div>
+            <div class="r5-item-info">
+              <div class="r5-item-title">${escapeHtml(item.title)}</div>
+              ${subHtml}
+              ${metricHtml}
+            </div>
+          </div>
+          <div class="r5-move-controls">
+            <button type="button" class="r5-move-btn" data-dir="up" title="Sposta su" ${isLocked || idx === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="r5-move-btn" data-dir="down" title="Sposta giù" ${isLocked || idx === r5CurrentOrder.length - 1 ? "disabled" : ""}>↓</button>
+          </div>
+        `;
+
+        const upBtn = card.querySelector('[data-dir="up"]');
+        const downBtn = card.querySelector('[data-dir="down"]');
+
+        if (upBtn) {
+          upBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            moveR5Item(idx, idx - 1);
+          });
+        }
+        if (downBtn) {
+          downBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            moveR5Item(idx, idx + 1);
+          });
+        }
+
+        if (!isLocked) {
+          card.addEventListener("dragstart", (e) => {
+            r5DragSrcIndex = idx;
+            card.classList.add("dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", String(idx));
+            }
+          });
+
+          card.addEventListener("dragend", () => {
+            r5DragSrcIndex = null;
+            card.classList.remove("dragging");
+            document.querySelectorAll(".r5-item-card").forEach((el) => el.classList.remove("drag-over"));
+          });
+
+          card.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (r5DragSrcIndex === null || r5DragSrcIndex === idx) return;
+            card.classList.add("drag-over");
+          });
+
+          card.addEventListener("dragleave", () => {
+            card.classList.remove("drag-over");
+          });
+
+          card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            card.classList.remove("drag-over");
+            if (r5DragSrcIndex === null || r5DragSrcIndex === idx) return;
+            moveR5Item(r5DragSrcIndex, idx);
+          });
+        }
+
+        r5ItemsList.appendChild(card);
+      });
+    }
+
+    function moveR5Item(fromIdx, toIdx) {
+      if (r5TurnPhase !== "ordering") return;
+      if (fromIdx < 0 || fromIdx >= r5CurrentOrder.length) return;
+      if (toIdx < 0 || toIdx >= r5CurrentOrder.length) return;
+      if (fromIdx === toIdx) return;
+
+      const updated = r5CurrentOrder.slice();
+      const [moved] = updated.splice(fromIdx, 1);
+      updated.splice(toIdx, 0, moved);
+      r5CurrentOrder = updated;
+      renderR5ItemsList(false, false);
+    }
+
+    function showR5CorrectOrderSummary() {
+      if (!r5CurrentChallenge) return;
+      const byId = new Map(r5CurrentChallenge.items.map((it) => [it.id, it]));
+      const lines = r5CurrentChallenge.correctOrderedIds.map((id, i) => {
+        const it = byId.get(id);
+        if (!it) return "";
+        const sub = it.subtitle ? ` (${escapeHtml(it.subtitle)})` : "";
+        return `<div><strong>${i + 1}°</strong> ${escapeHtml(it.title)}${sub} — <span style="color:#93c5fd;">${escapeHtml(it.metricLabel)}</span></div>`;
+      });
+
+      r5CorrectSolutionBox.innerHTML = `
+        <div style="font-weight: 800; margin-bottom: 6px;">Ordine esatto:</div>
+        ${lines.join("")}
+      `;
+      r5CorrectSolutionBox.classList.add("visible");
+    }
+
+    function finishR5Turn(isRevealOnly = false) {
+      if (!r5CurrentChallenge) return;
+      r5TurnPhase = "ended";
+      const player = getCurrentR5Player();
+
+      r5ConfirmOrderBtn.style.display = "none";
+      r5RevealBtn.style.display = "none";
+
+      if (!isRevealOnly && player) {
+        const isExact = r5CurrentOrder.every(
+          (item, idx) => item.id === r5CurrentChallenge.correctOrderedIds[idx]
+        );
+        if (isExact) {
+          player.score += 2;
+          showR5Feedback(`✅ Ordine esatto! ${player.name} guadagna 2 punti!`, "ok");
+        } else {
+          player.score -= 1;
+          showR5Feedback(`❌ Ordine sbagliato! ${player.name} perde 1 punto!`, "err");
+        }
+      } else {
+        hideR5Feedback();
+      }
+
+      renderRound5Players();
+      renderR5GiroOrderStrip();
+      renderR5ItemsList(true, !isRevealOnly);
+      showR5CorrectOrderSummary();
+
+      const isLastPlayerOfGiro = r5TurnIdxInGiro + 1 >= r5GiroPlayersOrder.length;
+      const isLastGiro = r5Giro >= ROUND5_TOTAL_GIROS;
+
+      if (isLastPlayerOfGiro && isLastGiro) {
+        const currentMsg = r5FeedbackBox.textContent;
+        if (currentMsg) {
+          showR5Feedback(`${currentMsg} 🏆 Round 5 completato!`, r5FeedbackBox.classList.contains("ok") ? "ok" : "err");
+        } else {
+          showR5Feedback("🏆 Round 5 completato!", "info");
+        }
+        r5NextTurnBtn.style.display = "none";
+        r5BackToSetupBtn.style.display = "inline-block";
+      } else if (isLastPlayerOfGiro) {
+        r5NextTurnBtn.textContent = `Avvia Giro ${r5Giro + 1} / ${ROUND5_TOTAL_GIROS}`;
+        r5NextTurnBtn.style.display = "inline-block";
+        r5BackToSetupBtn.style.display = "none";
+      } else {
+        r5NextTurnBtn.textContent = "Prossimo turno";
+        r5NextTurnBtn.style.display = "inline-block";
+        r5BackToSetupBtn.style.display = "none";
+      }
+    }
+
+    function loadR5Turn() {
+      hideR5Feedback();
+      r5CorrectSolutionBox.classList.remove("visible");
+      r5CorrectSolutionBox.innerHTML = "";
+      r5TurnPhase = "ordering";
+
+      const player = getCurrentR5Player();
+      r5GiroStatus.textContent = `Giro ${r5Giro} / ${ROUND5_TOTAL_GIROS} — Turno ${r5TurnIdxInGiro + 1} / ${r5GiroPlayersOrder.length}`;
+      r5CategoryStatus.innerHTML = `Categoria del giro: <strong>${escapeHtml(r5GiroCategory ? r5GiroCategory.label : "-")}</strong>`;
+      r5CurrentTurnName.textContent = player ? player.name : "-";
+      r5SubcategoryBadge.textContent = r5GiroCategory ? r5GiroCategory.label : "Categoria";
+
+      r5CurrentChallenge = r5GiroCategory ? r5GiroCategory.generator() : null;
+
+      if (!r5CurrentChallenge) {
+        r5DirectionPrompt.textContent = "Dati insufficienti per questa categoria nei file caricati.";
+        r5ItemsList.innerHTML = "";
+        r5ConfirmOrderBtn.style.display = "none";
+        r5RevealBtn.style.display = "none";
+        r5NextTurnBtn.style.display = "inline-block";
+        r5NextTurnBtn.textContent = "Prossimo turno";
+        renderRound5Players();
+        renderR5GiroOrderStrip();
+        return;
+      }
+
+      r5CurrentOrder = r5CurrentChallenge.items.slice();
+      r5DirectionPrompt.textContent = r5CurrentChallenge.directionText;
+      r5TopLabel.textContent = r5CurrentChallenge.topLabel;
+      r5BottomLabel.textContent = r5CurrentChallenge.bottomLabel;
+
+      r5ConfirmOrderBtn.style.display = "inline-block";
+      r5RevealBtn.style.display = "inline-block";
+      r5NextTurnBtn.style.display = "none";
+      r5BackToSetupBtn.style.display = "none";
+
+      renderRound5Players();
+      renderR5GiroOrderStrip();
+      renderR5ItemsList(false, false);
+    }
+
+    function startR5Giro(giroNum) {
+      r5Giro = giroNum;
+      r5TurnIdxInGiro = 0;
+      r5GiroPlayersOrder = buildRound5GiroPlayerOrder();
+      r5GiroCategory = pickAvailableCategoryForGiro();
+      loadR5Turn();
+    }
+
+    r5ConfirmOrderBtn.addEventListener("click", () => {
+      if (!r5Active || r5TurnPhase !== "ordering") return;
+      finishR5Turn(false);
+    });
+
+    r5RevealBtn.addEventListener("click", () => {
+      if (!r5Active || r5TurnPhase !== "ordering") return;
+      finishR5Turn(true);
+    });
+
+    r5NextTurnBtn.addEventListener("click", () => {
+      if (!r5Active) return;
+      if (r5TurnIdxInGiro + 1 < r5GiroPlayersOrder.length) {
+        r5TurnIdxInGiro += 1;
+        loadR5Turn();
+      } else if (r5Giro < ROUND5_TOTAL_GIROS) {
+        startR5Giro(r5Giro + 1);
+      }
+    });
+
+    r5BackToSetupBtn.addEventListener("click", () => {
+      r5Active = false;
+      players.forEach((p) => { p.score = 0; });
+      guessedSongsCount = 0;
+      updateRound2UnlockUI();
+      round5Screen.style.setProperty("display", "none", "important");
+      setupScreen.style.setProperty("display", "block", "important");
+      renderPlayers();
+    });
+
+    function enterRound5() {
+      if (!players.length) return;
+      clearAllTimers();
+      clearR2Timer();
+      clearR3Timer();
+      clearR4Timers();
+      if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
+        ytMainPlayer.pauseVideo();
+      }
+      setupScreen.style.setProperty("display", "none", "important");
+      round1Screen.style.setProperty("display", "none", "important");
+      round2Screen.style.setProperty("display", "none", "important");
+      round3Screen.style.setProperty("display", "none", "important");
+      round4Screen.style.setProperty("display", "none", "important");
+      round5Screen.style.setProperty("display", "block", "important");
+
+      r2Active = false;
+      r3Active = false;
+      r4Active = false;
+      r5Active = true;
+      r5UsedChallengeSignatures = new Set();
+      r5UsedGiroCategoryKeys = new Set();
+
+      startR5Giro(1);
+    }
+
+    if (r4GoRound5Btn) {
+      r4GoRound5Btn.addEventListener("click", enterRound5);
+    }
+
+    if (testSkipToRound5Btn) {
+      testSkipToRound5Btn.addEventListener("click", enterRound5);
     }
   </script>
 </body>
