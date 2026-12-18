@@ -4282,19 +4282,22 @@
       return null;
     }
 
-    function pickAvailableCategoryForGiro() {
-      const available = ROUND5_CATEGORIES.filter((cat) =>
+    const ROUND5_GIRO_CATEGORY_ORDER = ["Rapper", "Streamed", "Rapper"];
+
+    function pickAvailableCategoryForGiro(giroNum = r5Giro) {
+      const targetKey = ROUND5_GIRO_CATEGORY_ORDER[giroNum - 1];
+      const preferred = targetKey ? ROUND5_CATEGORIES.find((c) => c.key === targetKey) : null;
+      if (preferred && generateChallengeForR5Category(preferred)) {
+        r5UsedGiroCategoryKeys.add(preferred.key);
+        return preferred;
+      }
+
+      const fallback = ROUND5_CATEGORIES.find((cat) =>
         Boolean(generateChallengeForR5Category(cat))
       );
-
-      if (!available.length) return null;
-
-      // Alterna le 2 categorie tra i 2 giri (Streamed / Rapper)
-      const unused = available.filter((c) => !r5UsedGiroCategoryKeys.has(c.key));
-      const pool = unused.length ? unused : available;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      r5UsedGiroCategoryKeys.add(chosen.key);
-      return chosen;
+      if (!fallback) return null;
+      r5UsedGiroCategoryKeys.add(fallback.key);
+      return fallback;
     }
 
     function renderR5ItemsList(revealMetrics = false, checkResult = false) {
@@ -4528,7 +4531,7 @@
       r5Giro = giroNum;
       r5TurnIdxInGiro = 0;
       r5GiroPlayersOrder = buildRound5GiroPlayerOrder();
-      r5GiroCategory = pickAvailableCategoryForGiro();
+      r5GiroCategory = pickAvailableCategoryForGiro(giroNum);
       loadR5Turn();
     }
 
