@@ -1120,11 +1120,7 @@
       <div class="card">
         <div>
           <strong>Round 5 — Metti in Ordine 🔢</strong>
-          <div id="r5GiroStatus" class="muted">Giro 1 / 2 — Turno 1 / 1</div>
-          <div id="r5CategoryStatus" class="muted" style="font-size: 0.85rem; margin-top: 2px;">
-            Categoria del giro: <strong>-</strong>
-          </div>
-          <div id="r5GiroOrderStrip" class="r5-giro-order-strip"></div>
+          <div id="r5GiroStatus" class="muted">Turno 1 / 1</div>
         </div>
       </div>
 
@@ -1133,7 +1129,7 @@
         <div class="r5-stage">
           <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
             <div><strong>Tocca a:</strong> <span id="r5CurrentTurnName">-</span></div>
-            <span id="r5SubcategoryBadge" class="r4-category-badge" style="margin-bottom: 0;">Sottocategoria</span>
+
           </div>
 
           <div class="r5-direction-banner">
@@ -3880,7 +3876,7 @@
         const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc,
-          directionText: "ordina questi album dal meno al piu streammato.",
+          directionText: "Ordina questi album dal meno al piu streammato.",
           topLabel: directionAsc ? "1° (Meno streammato)" : "1° (Più streammato)",
           bottomLabel: directionAsc ? "3° (Più streammato)" : "3° (Meno streammato)",
           items: shuffleArray(items),
@@ -3917,7 +3913,7 @@
         const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc,
-          directionText: "ordina queste canzoni dalla meno alla piu streammato.",
+          directionText: "Ordina queste canzoni dalla meno alla piu streammato.",
           topLabel: directionAsc ? "1° (Meno streammata)" : "1° (Più streammata)",
           bottomLabel: directionAsc ? "3° (Più streammata)" : "3° (Meno streammata)",
           items: shuffleArray(items),
@@ -3955,7 +3951,7 @@
         const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc,
-          directionText: "ordina questi rapper dal meno al piu streammato.",
+          directionText: "Ordina questi rapper dal meno al piu streammato.",
           topLabel: directionAsc ? "1° (Meno streammato)" : "1° (Più streammato)",
           bottomLabel: directionAsc ? "3° (Più streammato)" : "3° (Meno streammato)",
           items: shuffleArray(items),
@@ -4007,7 +4003,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: "ordina l età di questi rapper dal più giovane al piu vecchio",
+          directionText: "Ordina l età di questi rapper dal più giovane al piu vecchio",
           topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più giovane)",
           bottomLabel: oldestFirst ? "3° (Più giovane)" : "3° (Più vecchio)",
           items: shuffleArray(items),
@@ -4068,7 +4064,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: "ordina questi album dal piu recente al piu vecchio",
+          directionText: `Ordina questi album di ${grp.rapperName} dal piu recente al piu vecchio`,
           topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchio)",
           items: shuffleArray(items),
@@ -4129,7 +4125,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: "ordina queste canzoni dalla piu recente alla piu vecchia",
+          directionText: `Ordina queste canzoni di ${grp.rapperName} dalla piu recente alla piu vecchia`,
           topLabel: oldestFirst ? "1° (Più vecchia)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchia)",
           items: shuffleArray(items),
@@ -4182,7 +4178,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: "ordina queste canzoni dalla piu recente alla piu vecchia",
+          directionText: "Ordina queste canzoni dalla piu recente alla piu vecchia",
           topLabel: oldestFirst ? "1° (Più vecchia)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchia)",
           items: shuffleArray(items),
@@ -4235,7 +4231,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: "ordina questi album dal piu recente al piu vecchio",
+          directionText: "Ordina questi album dal piu recente al piu vecchio",
           topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchio)",
           items: shuffleArray(items),
@@ -4474,10 +4470,10 @@
       r5TurnPhase = "ordering";
 
       const player = getCurrentR5Player();
-      r5GiroStatus.textContent = `Giro ${r5Giro} / ${ROUND5_TOTAL_GIROS} — Turno ${r5TurnIdxInGiro + 1} / ${r5GiroPlayersOrder.length}`;
-      r5CategoryStatus.innerHTML = `Categoria del giro: <strong>${escapeHtml(r5GiroCategory ? r5GiroCategory.label : "-")}</strong>`;
+      r5GiroStatus.textContent = `Turno ${r5TurnIdxInGiro + 1} / ${r5GiroPlayersOrder.length}`;
+      if (r5CategoryStatus) r5CategoryStatus.innerHTML = `Categoria del giro: <strong>${escapeHtml(r5GiroCategory ? r5GiroCategory.label : "-")}</strong>`;
       r5CurrentTurnName.textContent = player ? player.name : "-";
-      r5SubcategoryBadge.textContent = r5GiroCategory ? r5GiroCategory.label : "Categoria";
+      if (r5SubcategoryBadge) r5SubcategoryBadge.textContent = r5GiroCategory ? r5GiroCategory.label : "Categoria";
 
       r5CurrentChallenge = generateChallengeForR5Category(r5GiroCategory);
 
