@@ -1093,7 +1093,6 @@
             <div><strong>Tocca a:</strong> <span id="r4CurrentTurnName">-</span></div>
           </div>
 
-          <div id="r4CategoryBadge" class="r4-category-badge">Categoria</div>
           <div id="r4QuestionBox" class="r4-question-text">Caricamento domanda...</div>
 
           <div id="r4OptionsGrid" class="r4-options-grid"></div>
@@ -3683,7 +3682,6 @@
       r4QuestionCounter.textContent = `Stato turno: ${idx + 1} / ${r4TurnQueue.length}`;
       r4CurrentTurnName.textContent = player ? player.name : "-";
 
-      r4CategoryBadge.textContent = r4CurrentQuestion.category;
       r4QuestionBox.textContent = r4CurrentQuestion.question;
 
       r4NextQuestionBtn.textContent = "Rivela soluzione";
