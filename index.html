@@ -4511,8 +4511,8 @@
 
       r5CurrentOrder = r5CurrentChallenge.items.slice();
       r5DirectionPrompt.textContent = r5CurrentChallenge.directionText;
-      r5TopLabel.textContent = r5CurrentChallenge.topLabel;
-      r5BottomLabel.textContent = r5CurrentChallenge.bottomLabel;
+      if (r5TopLabel) r5TopLabel.textContent = r5CurrentChallenge.topLabel;
+      if (r5BottomLabel) r5BottomLabel.textContent = r5CurrentChallenge.bottomLabel;
 
       r5ConfirmOrderBtn.style.display = "inline-block";
       r5RevealBtn.style.display = "inline-block";
