@@ -2508,10 +2508,21 @@
       if (e.key === "Enter") handleGuessSubmit();
     });
 
+    function stripVideoIdFromText(text, videoId) {
+      let out = String(text || "").trim();
+      if (videoId) {
+        const escaped = videoId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        out = out.replace(new RegExp(`(?:\s+|\n|\r)+${escaped}$`), "").trim();
+      }
+      out = out.replace(/(?:\s+|\n|\r)+[A-Za-z0-9_-]{8,20}$/, "").trim();
+      return out;
+    }
+
     function revealSolutionBanner() {
       if (!currentSong) return;
       audioBanner.classList.add("revealed");
-      const fullSolution = currentSong.rawLineWithoutVideoId || `${currentSong.rapper} — ${currentSong.rawTitle}`;
+      const rawFallback = currentSong.rawLineWithoutVideoId || `${currentSong.rapper} — ${currentSong.rawTitle}`;
+      const fullSolution = stripVideoIdFromText(rawFallback, currentSong.videoId);
       audioBanner.textContent = fullSolution;
     }
 
@@ -3861,7 +3872,7 @@
           const isLastPlayerOfGiro = r5TurnIdxInGiro + 1 >= r5GiroPlayersOrder.length;
           const isLastGiro = r5Giro >= ROUND5_TOTAL_GIROS;
           if (isLastPlayerOfGiro && isLastGiro) {
-            showR5Feedback(`⏱️ Tempo scaduto! ${playerLabel} 🏆 Round 5 completato!`, "err");
+            showR5FinalStandings(`⏱️ Tempo scaduto! ${playerLabel}`, "err");
             r5NextTurnBtn.style.display = "none";
             r5BackToSetupBtn.style.display = "inline-block";
           } else if (isLastPlayerOfGiro) {
@@ -3878,6 +3889,22 @@
           }
         }
       }, 1000);
+    }
+
+    function buildFinalStandingsHtml() {
+      const ranked = getSortedPlayersForScoreboard();
+      if (!ranked.length) return "";
+      const medals = ["🥇", "🥈", "🥉"];
+      const rows = ranked.map((p, idx) => {
+        const medal = medals[idx] || `${idx + 1}°`;
+        return `<div style="margin-top:4px;">${medal} <strong>${escapeHtml(p.name)}</strong> — ${formatScore(p.score)} pt</div>`;
+      });
+      return `<div style="margin-top:8px; font-weight:700;">Classifica finale:</div>${rows.join("")}`;
+    }
+
+    function showR5FinalStandings(baseMsg, type) {
+      r5FeedbackBox.className = `feedback show ${type}`;
+      r5FeedbackBox.innerHTML = `${escapeHtml(baseMsg)} 🏆 Round 5 completato! Partita finita!${buildFinalStandingsHtml()}`;
     }
 
     function showR5Feedback(msg, type) {
@@ -4552,9 +4579,10 @@
       if (isLastPlayerOfGiro && isLastGiro) {
         const currentMsg = r5FeedbackBox.textContent;
         if (currentMsg) {
-          showR5Feedback(`${currentMsg} 🏆 Round 5 completato!`, r5FeedbackBox.classList.contains("ok") ? "ok" : "err");
+          showR5FinalStandings(currentMsg, r5FeedbackBox.classList.contains("ok") ? "ok" : "err");
         } else {
-          showR5Feedback("🏆 Round 5 completato!", "info");
+          r5FeedbackBox.className = "feedback show info";
+          r5FeedbackBox.innerHTML = `🏆 Round 5 completato! Partita finita!${buildFinalStandingsHtml()}`;
         }
         r5NextTurnBtn.style.display = "none";
         r5BackToSetupBtn.style.display = "inline-block";
