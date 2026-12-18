@@ -1073,7 +1073,7 @@
       <div class="card">
         <div>
           <strong>Round 4 — Quiz Rapido ⚡</strong>
-          <div id="r4QuestionCounter" class="muted">Stato turni: 1 / 6</div>
+          <div id="r4QuestionCounter" class="muted">Stato turno: 1 / 6</div>
           <div id="r4DatasetStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
             Domande generabili: <strong>0</strong>
           </div>
@@ -1136,11 +1136,7 @@
             <div id="r5DirectionPrompt" class="r5-direction-label">Metti in ordine dal primo all'ultimo</div>
           </div>
 
-          <div class="r5-order-legend">
-            <span id="r5TopLabel">1° (Inizio)</span>
-            <span class="muted" style="font-size: 0.78rem;">Trascina o usa ↑ / ↓ per ordinare</span>
-            <span id="r5BottomLabel">3° (Fine)</span>
-          </div>
+
 
           <div id="r5ItemsList" class="r5-items-list"></div>
 
@@ -2064,10 +2060,11 @@
       r3NextTurnBtn.style.display = "inline-block";
       if (isLastTurnOfLastGiro) {
         r3NextTurnBtn.textContent = "Round 4";
-      } else if (isEndOfPlayerRotation) {
-        r3NextTurnBtn.textContent = "Prossimo giro";
       } else {
-        r3NextTurnBtn.textContent = "Prossimo turno";
+        const currentTurnNum = (r3Giro - 1) * players.length + r3HostIndex + 1;
+        const totalTurnsNum = ROUND3_TOTAL_GIROS * players.length;
+        const nextTurnNum = Math.min(currentTurnNum + 1, totalTurnsNum);
+        r3NextTurnBtn.textContent = `Avvia turno ${nextTurnNum} / ${totalTurnsNum}`;
       }
     }
 
@@ -3609,6 +3606,19 @@
       return (questionIdx + 1) % playerCount === 0;
     }
 
+    function getR4NextButtonLabel(questionIdx) {
+      const playerCount = Math.max(1, players.length);
+      const totalGiros = Math.max(1, ROUND4_TURNS_PER_PLAYER);
+      const giroCompleted = isEndOfGiroR4(questionIdx);
+      const currentGiro = Math.floor(questionIdx / playerCount) + 1;
+      if (giroCompleted) {
+        const nextGiro = Math.min(currentGiro + 1, totalGiros);
+        return `Avvia giro ${nextGiro}/${totalGiros}`;
+      }
+      const nextTurnInGiro = (questionIdx % playerCount) + 2;
+      return `Avvia turno ${nextTurnInGiro}/${playerCount}`;
+    }
+
     function finishR4Question(message, type, wrongIdx = -1) {
       clearR4Timers();
       r4QuestionPhase = "ended";
@@ -3617,7 +3627,6 @@
       renderRound4Options(true, wrongIdx);
 
       const isLastQuestion = r4QuestionIndex + 1 >= r4TurnQueue.length;
-      const giroCompleted = isEndOfGiroR4(r4QuestionIndex);
 
       if (isLastQuestion) {
         showR4Feedback(`${message} 🏆 Round 4 completato!`, type);
@@ -3625,7 +3634,7 @@
         r4GoRound5Btn.style.display = "inline-block";
       } else {
         showR4Feedback(message, type);
-        r4NextQuestionBtn.textContent = giroCompleted ? "Prossimo giro" : "Prossimo turno";
+        r4NextQuestionBtn.textContent = getR4NextButtonLabel(r4QuestionIndex);
         r4NextQuestionBtn.className = "success";
         r4NextQuestionBtn.style.display = "inline-block";
         r4GoRound5Btn.style.display = "none";
@@ -3643,7 +3652,7 @@
 
       const player = getCurrentR4Player();
 
-      r4QuestionCounter.textContent = `Stato turni: ${idx + 1} / ${r4TurnQueue.length}`;
+      r4QuestionCounter.textContent = `Stato turno: ${idx + 1} / ${r4TurnQueue.length}`;
       r4CurrentTurnName.textContent = player ? player.name : "-";
 
       r4CategoryBadge.textContent = r4CurrentQuestion.category;
@@ -3670,12 +3679,11 @@
         hideR4Feedback();
 
         const isLastQuestion = r4QuestionIndex + 1 >= r4TurnQueue.length;
-        const giroCompleted = isEndOfGiroR4(r4QuestionIndex);
         if (isLastQuestion) {
           r4NextQuestionBtn.style.display = "none";
           r4GoRound5Btn.style.display = "inline-block";
         } else {
-          r4NextQuestionBtn.textContent = giroCompleted ? "Prossimo giro" : "Prossimo turno";
+          r4NextQuestionBtn.textContent = getR4NextButtonLabel(r4QuestionIndex);
           r4NextQuestionBtn.className = "success";
           r4NextQuestionBtn.style.display = "inline-block";
           r4GoRound5Btn.style.display = "none";
@@ -4453,11 +4461,14 @@
         r5NextTurnBtn.style.display = "none";
         r5BackToSetupBtn.style.display = "inline-block";
       } else if (isLastPlayerOfGiro) {
-        r5NextTurnBtn.textContent = "Prossimo giro";
+        const nextGiro = Math.min(r5Giro + 1, ROUND5_TOTAL_GIROS);
+        r5NextTurnBtn.textContent = `Avvia giro ${nextGiro}/${ROUND5_TOTAL_GIROS}`;
         r5NextTurnBtn.style.display = "inline-block";
         r5BackToSetupBtn.style.display = "none";
       } else {
-        r5NextTurnBtn.textContent = "Prossimo turno";
+        const giroPlayersCount = Math.max(1, r5GiroPlayersOrder.length);
+        const nextTurnInGiro = r5TurnIdxInGiro + 2;
+        r5NextTurnBtn.textContent = `Avvia turno ${nextTurnInGiro}/${giroPlayersCount}`;
         r5NextTurnBtn.style.display = "inline-block";
         r5BackToSetupBtn.style.display = "none";
       }
@@ -4485,7 +4496,14 @@
         r5ConfirmOrderBtn.style.display = "none";
         r5RevealBtn.style.display = "none";
         r5NextTurnBtn.style.display = "inline-block";
-        r5NextTurnBtn.textContent = "Prossimo turno";
+        const giroPlayersCount = Math.max(1, r5GiroPlayersOrder.length);
+        if (r5TurnIdxInGiro + 1 >= giroPlayersCount && r5Giro < ROUND5_TOTAL_GIROS) {
+          const nextGiro = Math.min(r5Giro + 1, ROUND5_TOTAL_GIROS);
+          r5NextTurnBtn.textContent = `Avvia giro ${nextGiro}/${ROUND5_TOTAL_GIROS}`;
+        } else {
+          const nextTurnInGiro = Math.min(r5TurnIdxInGiro + 2, giroPlayersCount);
+          r5NextTurnBtn.textContent = `Avvia turno ${nextTurnInGiro}/${giroPlayersCount}`;
+        }
         renderRound5Players();
         renderR5GiroOrderStrip();
         return;
