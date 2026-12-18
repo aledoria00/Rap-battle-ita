@@ -1801,7 +1801,7 @@
     }
 
     // ==================== ROUND 3 — DOMANDE ====================
-    const ROUND3_TOTAL_GIROS = 2;
+    const ROUND3_TOTAL_GIROS = 1;
     const ROUND3_TURN_SECONDS = 60;
 
     let r3Active = false;
@@ -2132,7 +2132,7 @@
       r3SecondsLeft = ROUND3_TURN_SECONDS;
 
       const host = getCurrentR3Host();
-      r3GiroDisplay.textContent = `Stato turno: ${r3Giro} / ${ROUND3_TOTAL_GIROS}`;
+      r3GiroDisplay.textContent = `Stato turno: ${r3HostIndex + 1} / ${players.length}`;
       r3CurrentHostName.textContent = host ? host.name : "-";
 
       r3SetupSecretArea.style.display = "flex";
@@ -3747,7 +3747,7 @@
 
   <script>
     // ==================== ROUND 5 — METTI IN ORDINE ====================
-    const ROUND5_TOTAL_GIROS = 2;
+    const ROUND5_TOTAL_GIROS = 3;
 
     let r5Active = false;
     let r5Giro = 1; // 1..2
@@ -4453,7 +4453,7 @@
         r5NextTurnBtn.style.display = "none";
         r5BackToSetupBtn.style.display = "inline-block";
       } else if (isLastPlayerOfGiro) {
-        r5NextTurnBtn.textContent = `Avvia Giro ${r5Giro + 1} / ${ROUND5_TOTAL_GIROS}`;
+        r5NextTurnBtn.textContent = "Prossimo giro";
         r5NextTurnBtn.style.display = "inline-block";
         r5BackToSetupBtn.style.display = "none";
       } else {
@@ -4470,7 +4470,9 @@
       r5TurnPhase = "ordering";
 
       const player = getCurrentR5Player();
-      r5GiroStatus.textContent = `Turno ${r5TurnIdxInGiro + 1} / ${r5GiroPlayersOrder.length}`;
+      const r5TotalTurns = ROUND5_TOTAL_GIROS * r5GiroPlayersOrder.length;
+      const r5CurrentTurn = (r5Giro - 1) * r5GiroPlayersOrder.length + r5TurnIdxInGiro + 1;
+      r5GiroStatus.textContent = `Stato turno: ${r5CurrentTurn} / ${r5TotalTurns}`;
       if (r5CategoryStatus) r5CategoryStatus.innerHTML = `Categoria del giro: <strong>${escapeHtml(r5GiroCategory ? r5GiroCategory.label : "-")}</strong>`;
       r5CurrentTurnName.textContent = player ? player.name : "-";
       if (r5SubcategoryBadge) r5SubcategoryBadge.textContent = r5GiroCategory ? r5GiroCategory.label : "Categoria";
