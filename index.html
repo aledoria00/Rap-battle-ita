@@ -3711,15 +3711,35 @@
       r4Active = true;
 
       r4TurnQueue = buildRound4TurnQueue();
-      const totalNeededQuestions = r4TurnQueue.length;
       const fullBank = buildRound4QuestionsBank();
       r4DatasetStatus.innerHTML = `Domande generabili: <strong>${fullBank.length}</strong>`;
 
+      // Raggruppa le domande per categoria ("Biografia", "Discografia", "Impostore")
+      const byCategory = new Map();
+      fullBank.forEach((q) => {
+        if (!byCategory.has(q.category)) byCategory.set(q.category, []);
+        byCategory.get(q.category).push(q);
+      });
+
+      const availableCategories = shuffleArray(Array.from(byCategory.keys()));
+      const playersPerGiro = Math.max(1, players.length);
       r4QuestionsPool = [];
-      while (r4QuestionsPool.length < totalNeededQuestions) {
-        r4QuestionsPool.push(...shuffleArray(fullBank));
+
+      // Ogni giro (1..ROUND4_TURNS_PER_PLAYER = 3 giri) ha la STESSA categoria per tutti i giocatori di quel giro
+      for (let giroIdx = 0; giroIdx < ROUND4_TURNS_PER_PLAYER; giroIdx++) {
+        const catName = availableCategories.length
+          ? availableCategories[giroIdx % availableCategories.length]
+          : null;
+        const catPool = catName && byCategory.has(catName)
+          ? shuffleArray(byCategory.get(catName))
+          : shuffleArray(fullBank);
+
+        let giroQuestions = [];
+        while (giroQuestions.length < playersPerGiro) {
+          giroQuestions.push(...shuffleArray(catPool));
+        }
+        r4QuestionsPool.push(...giroQuestions.slice(0, playersPerGiro));
       }
-      r4QuestionsPool = r4QuestionsPool.slice(0, totalNeededQuestions);
 
       loadR4Question(0);
     }
@@ -4243,64 +4263,45 @@
 
     const ROUND5_CATEGORIES = [
       {
-        key: "stream_album",
-        macro: "Streamed",
-        label: "Streamed — Album",
-        generator: generateR5StreamAlbumChallenge
+        key: "Streamed",
+        label: "Streamed",
+        generators: [
+          generateR5StreamAlbumChallenge,
+          generateR5StreamSongChallenge,
+          generateR5StreamRapperChallenge
+        ]
       },
       {
-        key: "stream_song",
-        macro: "Streamed",
-        label: "Streamed — Canzoni",
-        generator: generateR5StreamSongChallenge
-      },
-      {
-        key: "stream_rapper",
-        macro: "Streamed",
-        label: "Streamed — Rapper",
-        generator: generateR5StreamRapperChallenge
-      },
-      {
-        key: "age_rapper",
-        macro: "Rapper",
-        label: "Rapper — Età",
-        generator: generateR5AgeRapperChallenge
-      },
-      {
-        key: "age_same_rapper_album",
-        macro: "Rapper",
-        label: "Rapper — Cronologia Album (Stesso Rapper)",
-        generator: generateR5SameRapperAlbumsChallenge
-      },
-      {
-        key: "age_same_rapper_song",
-        macro: "Rapper",
-        label: "Rapper — Cronologia Canzoni (Stesso Rapper)",
-        generator: generateR5SameRapperSongsChallenge
-      },
-      {
-        key: "age_diff_rapper_song",
-        macro: "Rapper",
-        label: "Rapper — Cronologia Canzoni (Rapper Diversi)",
-        generator: generateR5DiffRappersSongsChallenge
-      },
-      {
-        key: "age_diff_rapper_album",
-        macro: "Rapper",
-        label: "Rapper — Cronologia Album (Rapper Diversi)",
-        generator: generateR5DiffRappersAlbumsChallenge
+        key: "Rapper",
+        label: "Rapper",
+        generators: [
+          generateR5AgeRapperChallenge,
+          generateR5SameRapperAlbumsChallenge,
+          generateR5SameRapperSongsChallenge,
+          generateR5DiffRappersSongsChallenge,
+          generateR5DiffRappersAlbumsChallenge
+        ]
       }
     ];
 
+    function generateChallengeForR5Category(cat) {
+      if (!cat || !Array.isArray(cat.generators)) return null;
+      const shuffledGens = shuffleArray(cat.generators);
+      for (const gen of shuffledGens) {
+        const challenge = gen();
+        if (challenge) return challenge;
+      }
+      return null;
+    }
+
     function pickAvailableCategoryForGiro() {
-      const available = ROUND5_CATEGORIES.filter((cat) => {
-        const test = cat.generator();
-        return Boolean(test);
-      });
+      const available = ROUND5_CATEGORIES.filter((cat) =>
+        Boolean(generateChallengeForR5Category(cat))
+      );
 
       if (!available.length) return null;
 
-      // Preferisce categorie non ancora usate nel Round 5 (e se possibile una macro diversa dal giro precedente)
+      // Alterna le 2 categorie tra i 2 giri (Streamed / Rapper)
       const unused = available.filter((c) => !r5UsedGiroCategoryKeys.has(c.key));
       const pool = unused.length ? unused : available;
       const chosen = pool[Math.floor(Math.random() * pool.length)];
@@ -4494,7 +4495,7 @@
       r5CurrentTurnName.textContent = player ? player.name : "-";
       r5SubcategoryBadge.textContent = r5GiroCategory ? r5GiroCategory.label : "Categoria";
 
-      r5CurrentChallenge = r5GiroCategory ? r5GiroCategory.generator() : null;
+      r5CurrentChallenge = generateChallengeForR5Category(r5GiroCategory);
 
       if (!r5CurrentChallenge) {
         r5DirectionPrompt.textContent = "Dati insufficienti per questa categoria nei file caricati.";
