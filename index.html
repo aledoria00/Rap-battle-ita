@@ -3868,7 +3868,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 45) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const directionAsc = Math.random() < 0.5; // true: meno streammato -> più streammato
+        const directionAsc = true; // meno streammato -> più streammato
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.album,
@@ -3880,9 +3880,7 @@
         const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc,
-          directionText: directionAsc
-            ? "Ordina i 3 album dal MENO streammato al PIÙ streammato su Spotify"
-            : "Ordina i 3 album dal PIÙ streammato al MENO streammato su Spotify",
+          directionText: "ordina questi album dal meno al piu streammato.",
           topLabel: directionAsc ? "1° (Meno streammato)" : "1° (Più streammato)",
           bottomLabel: directionAsc ? "3° (Più streammato)" : "3° (Meno streammato)",
           items: shuffleArray(items),
@@ -3907,7 +3905,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 45) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const directionAsc = Math.random() < 0.5;
+        const directionAsc = true; // meno streammata -> più streammata
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.cleanTitle,
@@ -3919,9 +3917,7 @@
         const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc,
-          directionText: directionAsc
-            ? "Ordina le 3 canzoni dalla MENO streammata alla PIÙ streammata su Spotify"
-            : "Ordina le 3 canzoni dalla PIÙ streammata alla MENO streammata su Spotify",
+          directionText: "ordina queste canzoni dalla meno alla piu streammato.",
           topLabel: directionAsc ? "1° (Meno streammata)" : "1° (Più streammata)",
           bottomLabel: directionAsc ? "3° (Più streammata)" : "3° (Meno streammata)",
           items: shuffleArray(items),
@@ -3947,7 +3943,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 45) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const directionAsc = Math.random() < 0.5;
+        const directionAsc = true; // meno streammato -> più streammato
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.rapper,
@@ -3959,9 +3955,7 @@
         const sorted = items.slice().sort((a, b) => directionAsc ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc,
-          directionText: directionAsc
-            ? "Ordina i 3 rapper dal MENO streammato al PIÙ streammato su Spotify"
-            : "Ordina i 3 rapper dal PIÙ streammato al MENO streammato su Spotify",
+          directionText: "ordina questi rapper dal meno al piu streammato.",
           topLabel: directionAsc ? "1° (Meno streammato)" : "1° (Più streammato)",
           bottomLabel: directionAsc ? "3° (Più streammato)" : "3° (Meno streammato)",
           items: shuffleArray(items),
@@ -3997,8 +3991,8 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 60) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        // Più vecchio = anno di nascita MINORE; Più giovane = anno di nascita MAGGIORE
-        const oldestFirst = Math.random() < 0.5;
+        // Più giovane = anno di nascita MAGGIORE -> Più vecchio = anno di nascita MINORE
+        const oldestFirst = false;
         const items = picked.map((x, idx) => {
           const yrNum = parseInt(String(x.birthYear).trim(), 10);
           return {
@@ -4013,9 +4007,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: oldestFirst
-            ? "Ordina i 3 rapper dal PIÙ VECCHIO al PIÙ GIOVANE"
-            : "Ordina i 3 rapper dal PIÙ GIOVANE al PIÙ VECCHIO",
+          directionText: "ordina l età di questi rapper dal più giovane al piu vecchio",
           topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più giovane)",
           bottomLabel: oldestFirst ? "3° (Più giovane)" : "3° (Più vecchio)",
           items: shuffleArray(items),
@@ -4064,7 +4056,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 60) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const oldestFirst = Math.random() < 0.5;
+        const oldestFirst = false; // più recente -> più vecchio
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.album,
@@ -4076,9 +4068,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: oldestFirst
-            ? `Ordina i 3 album di ${grp.rapperName} dal PIÙ VECCHIO al PIÙ RECENTE`
-            : `Ordina i 3 album di ${grp.rapperName} dal PIÙ RECENTE al PIÙ VECCHIO`,
+          directionText: "ordina questi album dal piu recente al piu vecchio",
           topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchio)",
           items: shuffleArray(items),
@@ -4127,7 +4117,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 60) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const oldestFirst = Math.random() < 0.5;
+        const oldestFirst = false; // più recente -> più vecchia
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.cleanTitle,
@@ -4139,9 +4129,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: oldestFirst
-            ? `Ordina le 3 canzoni di ${grp.rapperName} dalla PIÙ VECCHIA alla PIÙ RECENTE`
-            : `Ordina le 3 canzoni di ${grp.rapperName} dalla PIÙ RECENTE alla PIÙ VECCHIA`,
+          directionText: "ordina queste canzoni dalla piu recente alla piu vecchia",
           topLabel: oldestFirst ? "1° (Più vecchia)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchia)",
           items: shuffleArray(items),
@@ -4182,7 +4170,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 65) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const oldestFirst = Math.random() < 0.5;
+        const oldestFirst = false; // più recente -> più vecchia
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.cleanTitle,
@@ -4194,9 +4182,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: oldestFirst
-            ? "Ordina le 3 canzoni di artisti diversi dalla PIÙ VECCHIA alla PIÙ RECENTE"
-            : "Ordina le 3 canzoni di artisti diversi dalla PIÙ RECENTE alla PIÙ VECCHIA",
+          directionText: "ordina queste canzoni dalla piu recente alla piu vecchia",
           topLabel: oldestFirst ? "1° (Più vecchia)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchia)",
           items: shuffleArray(items),
@@ -4237,7 +4223,7 @@
         if (r5UsedChallengeSignatures.has(sig) && attempt < 65) continue;
         r5UsedChallengeSignatures.add(sig);
 
-        const oldestFirst = Math.random() < 0.5;
+        const oldestFirst = false; // più recente -> più vecchio
         const items = picked.map((x, idx) => ({
           id: `item_${idx}_${Math.random().toString(36).slice(2, 7)}`,
           title: x.album,
@@ -4249,9 +4235,7 @@
         const sorted = items.slice().sort((a, b) => oldestFirst ? (a.sortValue - b.sortValue) : (b.sortValue - a.sortValue));
         return {
           directionAsc: oldestFirst,
-          directionText: oldestFirst
-            ? "Ordina i 3 album di artisti diversi dal PIÙ VECCHIO al PIÙ RECENTE"
-            : "Ordina i 3 album di artisti diversi dal PIÙ RECENTE al PIÙ VECCHIO",
+          directionText: "ordina questi album dal piu recente al piu vecchio",
           topLabel: oldestFirst ? "1° (Più vecchio)" : "1° (Più recente)",
           bottomLabel: oldestFirst ? "3° (Più recente)" : "3° (Più vecchio)",
           items: shuffleArray(items),
