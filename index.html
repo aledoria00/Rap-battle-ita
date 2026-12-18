@@ -1126,6 +1126,13 @@
 
       <!-- 3. Riquadro gioco Round 5 -->
       <div class="card">
+        <div class="timers" style="grid-template-columns: 1fr;">
+          <div id="r5TimerBox" class="timer-box">
+            <div class="muted">Timer risposta:</div>
+            <div id="r5TimerDisplay" class="timer-value">30s</div>
+          </div>
+        </div>
+
         <div class="r5-stage">
           <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
             <div><strong>Tocca a:</strong> <span id="r5CurrentTurnName">-</span></div>
@@ -1844,10 +1851,18 @@
       return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(1)));
     }
 
+    function getSortedPlayersForScoreboard() {
+      return players
+        .map((p, idx) => ({ p, idx }))
+        .sort((a, b) => (b.p.score - a.p.score) || (a.idx - b.idx))
+        .map((entry) => entry.p);
+    }
+
     renderPlayers = function() {
       setupPlayersList.innerHTML = "";
       roundPlayersList.innerHTML = "";
-      players.forEach((p) => {
+      const sortedPlayers = getSortedPlayersForScoreboard();
+      sortedPlayers.forEach((p) => {
         const setupDiv = document.createElement("div");
         setupDiv.className = "player-box";
         setupDiv.innerHTML = `
@@ -1936,7 +1951,7 @@
     function renderRound3Players() {
       r3PlayersStrip.innerHTML = "";
       const host = getCurrentR3Host();
-      players.forEach((p) => {
+      getSortedPlayersForScoreboard().forEach((p) => {
         const isHighlighted = r3ActiveBuzzerPlayerId
           ? p.id === r3ActiveBuzzerPlayerId
           : (host && p.id === host.id);
@@ -2070,6 +2085,14 @@
 
     function awardR3GuesserWin(guesser) {
       const host = getCurrentR3Host();
+      if (isTwoPlayerModeR3()) {
+        guesser.score += 2;
+        endR3Turn(
+          `✅ Esatto! ${guesser.name} guadagna 2 punti!`,
+          "ok"
+        );
+        return;
+      }
       guesser.score += 1.5;
       if (host) host.score += 1.5;
       endR3Turn(
@@ -2238,6 +2261,7 @@
       r3Active = true;
       r3Giro = 1;
       r3HostIndex = 0;
+      renderRound3Players();
       setupR3Turn();
     }
 
@@ -2855,7 +2879,7 @@
 
     function renderRound2Players() {
       r2PlayersStrip.innerHTML = "";
-      players.forEach((p) => {
+      getSortedPlayersForScoreboard().forEach((p) => {
         const div = document.createElement("div");
         div.className = "player-box";
         div.innerHTML = `
@@ -3175,6 +3199,7 @@
       round2Screen.style.display = "block";
       r2Active = true;
       r2StarterSequence = buildStarterSequence();
+      renderRound2Players();
       startR2Giro(1);
     }
 
@@ -3517,7 +3542,7 @@
       if (!r4PlayersStrip) return;
       const activePlayer = getCurrentR4Player();
       r4PlayersStrip.innerHTML = "";
-      players.forEach((p) => {
+      getSortedPlayersForScoreboard().forEach((p) => {
         const isCurrent = activePlayer && p.id === activePlayer.id && r4QuestionPhase === "open";
         const div = document.createElement("div");
         div.className = "player-box" + (isCurrent ? " active-buzzer" : "");
@@ -3699,6 +3724,7 @@
       clearR2Timer();
       clearR3Timer();
       clearR4Timers();
+      clearR5Timer();
       if (ytMainReady && ytMainPlayer && typeof ytMainPlayer.pauseVideo === "function") {
         ytMainPlayer.pauseVideo();
       }
@@ -3745,6 +3771,7 @@
         r4QuestionsPool.push(...giroQuestions.slice(0, playersPerGiro));
       }
 
+      renderRound4Players();
       loadR4Question(0);
     }
 
@@ -3764,7 +3791,10 @@
     let r5GiroCategory = null; // oggetto categoria scelto per tutto il giro
     let r5CurrentChallenge = null; // { directionAsc, directionText, topLabel, bottomLabel, items: [...], correctOrderedIds: [...] }
     let r5CurrentOrder = []; // array di item nell'ordine attuale scelto dal giocatore
+    const ROUND5_TURN_SECONDS = 30;
     let r5TurnPhase = "ordering"; // "ordering" | "ended"
+    let r5SecondsLeft = ROUND5_TURN_SECONDS;
+    let r5TimerInterval = null;
     let r5UsedChallengeSignatures = new Set();
     let r5UsedGiroCategoryKeys = new Set();
     let r5DragSrcIndex = null;
@@ -3786,6 +3816,68 @@
     const r5RevealBtn = document.getElementById("r5RevealBtn");
     const r5NextTurnBtn = document.getElementById("r5NextTurnBtn");
     const r5BackToSetupBtn = document.getElementById("r5BackToSetupBtn");
+    const r5TimerBox = document.getElementById("r5TimerBox");
+    const r5TimerDisplay = document.getElementById("r5TimerDisplay");
+
+    function clearR5Timer() {
+      clearInterval(r5TimerInterval);
+      r5TimerInterval = null;
+    }
+
+    function updateR5TimerUI() {
+      if (!r5TimerDisplay || !r5TimerBox) return;
+      r5TimerDisplay.textContent = `${r5SecondsLeft}s`;
+      r5TimerBox.classList.toggle("urgent", r5Active && r5TurnPhase === "ordering" && r5SecondsLeft <= 8);
+    }
+
+    function startR5Timer() {
+      clearR5Timer();
+      r5SecondsLeft = ROUND5_TURN_SECONDS;
+      updateR5TimerUI();
+      r5TimerInterval = setInterval(() => {
+        if (!r5Active || r5TurnPhase !== "ordering") {
+          clearR5Timer();
+          return;
+        }
+        r5SecondsLeft -= 1;
+        updateR5TimerUI();
+        if (r5SecondsLeft <= 0) {
+          clearR5Timer();
+          const player = getCurrentR5Player();
+          if (player) {
+            player.score -= 1;
+          }
+          r5TurnPhase = "ended";
+          r5ConfirmOrderBtn.style.display = "none";
+          r5RevealBtn.style.display = "none";
+          const playerLabel = player ? `${player.name} perde 1 punto!` : "Tempo scaduto!";
+          showR5Feedback(`⏱️ Tempo scaduto! ${playerLabel}`, "err");
+          renderRound5Players();
+          renderR5GiroOrderStrip();
+          renderR5ItemsList(true, false);
+          showR5CorrectOrderSummary();
+
+          const isLastPlayerOfGiro = r5TurnIdxInGiro + 1 >= r5GiroPlayersOrder.length;
+          const isLastGiro = r5Giro >= ROUND5_TOTAL_GIROS;
+          if (isLastPlayerOfGiro && isLastGiro) {
+            showR5Feedback(`⏱️ Tempo scaduto! ${playerLabel} 🏆 Round 5 completato!`, "err");
+            r5NextTurnBtn.style.display = "none";
+            r5BackToSetupBtn.style.display = "inline-block";
+          } else if (isLastPlayerOfGiro) {
+            const nextGiro = Math.min(r5Giro + 1, ROUND5_TOTAL_GIROS);
+            r5NextTurnBtn.textContent = `Avvia giro ${nextGiro}/${ROUND5_TOTAL_GIROS}`;
+            r5NextTurnBtn.style.display = "inline-block";
+            r5BackToSetupBtn.style.display = "none";
+          } else {
+            const giroPlayersCount = Math.max(1, r5GiroPlayersOrder.length);
+            const nextTurnInGiro = r5TurnIdxInGiro + 2;
+            r5NextTurnBtn.textContent = `Avvia turno ${nextTurnInGiro}/${giroPlayersCount}`;
+            r5NextTurnBtn.style.display = "inline-block";
+            r5BackToSetupBtn.style.display = "none";
+          }
+        }
+      }, 1000);
+    }
 
     function showR5Feedback(msg, type) {
       r5FeedbackBox.className = `feedback show ${type}`;
@@ -3822,7 +3914,7 @@
       if (!r5PlayersStrip) return;
       const activePlayer = getCurrentR5Player();
       r5PlayersStrip.innerHTML = "";
-      players.forEach((p) => {
+      getSortedPlayersForScoreboard().forEach((p) => {
         const isCurrent = activePlayer && p.id === activePlayer.id && r5TurnPhase === "ordering";
         const div = document.createElement("div");
         div.className = "player-box" + (isCurrent ? " active-buzzer" : "");
@@ -4425,6 +4517,8 @@
 
     function finishR5Turn(isRevealOnly = false) {
       if (!r5CurrentChallenge) return;
+      clearR5Timer();
+      updateR5TimerUI();
       r5TurnPhase = "ended";
       const player = getCurrentR5Player();
 
@@ -4478,6 +4572,9 @@
     }
 
     function loadR5Turn() {
+      clearR5Timer();
+      r5SecondsLeft = ROUND5_TURN_SECONDS;
+      updateR5TimerUI();
       hideR5Feedback();
       r5CorrectSolutionBox.classList.remove("visible");
       r5CorrectSolutionBox.innerHTML = "";
@@ -4525,6 +4622,7 @@
       renderRound5Players();
       renderR5GiroOrderStrip();
       renderR5ItemsList(false, false);
+      startR5Timer();
     }
 
     function startR5Giro(giroNum) {
@@ -4588,6 +4686,7 @@
       r5UsedChallengeSignatures = new Set();
       r5UsedGiroCategoryKeys = new Set();
 
+      renderRound5Players();
       startR5Giro(1);
     }
 
