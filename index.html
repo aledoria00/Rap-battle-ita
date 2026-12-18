@@ -1121,6 +1121,9 @@
         <div>
           <strong>Round 5 — Metti in Ordine 🔢</strong>
           <div id="r5GiroStatus" class="muted">Turno 1 / 1</div>
+          <div id="r5DatasetStatus" class="muted" style="font-size: 0.76rem; margin-top: 2px;">
+            Domande generabili: <strong>0</strong>
+          </div>
         </div>
       </div>
 
@@ -4531,10 +4534,10 @@
         );
         if (isExact) {
           player.score += 2;
-          showR5Feedback(`✅ Ordine esatto! ${player.name} guadagna 2 punti!`, "ok");
+          showR5Feedback(`✅ Corretto! ${player.name} guadagna 2 punti!`, "ok");
         } else {
           player.score -= 1;
-          showR5Feedback(`❌ Ordine sbagliato! ${player.name} perde 1 punto!`, "err");
+          showR5Feedback(`❌ Errore! ${player.name} perde 1 punto!`, "err");
         }
       } else {
         hideR5Feedback();
@@ -4663,6 +4666,101 @@
       renderPlayers();
     });
 
+    function countRound5GenerableQuestions() {
+      let total = 0;
+
+      // 1. Stream — Album (almeno 3 album con stream distinti e titoli distinti)
+      const streamAlbums = albumsEntries.filter(
+        (a) => typeof a.streams === "number" && !isNaN(a.streams) && a.album
+      );
+      if (new Set(streamAlbums.map((a) => a.streams)).size >= 3 && new Set(streamAlbums.map((a) => normalizeText(a.album))).size >= 3) {
+        total += Math.floor(streamAlbums.length / 3);
+      }
+
+      // 2. Stream — Canzoni
+      const streamSongs = songs.filter(
+        (s) => typeof s.streams === "number" && !isNaN(s.streams) && s.cleanTitle
+      );
+      if (new Set(streamSongs.map((s) => s.streams)).size >= 3 && new Set(streamSongs.map((s) => normalizeText(s.cleanTitle))).size >= 3) {
+        total += Math.floor(streamSongs.length / 3);
+      }
+
+      // 3. Stream — Rapper
+      const streamRappers = Array.from(artistsMetaMap.values()).filter(
+        (e) => e && e.rapper && typeof e.streams === "number" && !isNaN(e.streams)
+      );
+      if (new Set(streamRappers.map((e) => e.streams)).size >= 3) {
+        total += Math.floor(streamRappers.length / 3);
+      }
+
+      // 4. Età — Rapper (3 anni distinti)
+      const ageRappers = Array.from(artistsMetaMap.values()).filter(
+        (e) => e && e.rapper && e.birthYear && /^(?:19|20)\d{2}$/.test(String(e.birthYear).trim())
+      );
+      const distinctBirthYears = new Set(ageRappers.map((e) => String(e.birthYear).trim()));
+      if (distinctBirthYears.size >= 3) {
+        total += Math.floor(distinctBirthYears.size / 3);
+      }
+
+      // 5. Cronologia — Album stesso rapper
+      const albumsByRapper = new Map();
+      albumsEntries.forEach((entry) => {
+        if (!entry.rapper || !entry.album || !entry.releaseYear) return;
+        const yrNum = parseInt(String(entry.releaseYear).trim(), 10);
+        if (!yrNum) return;
+        const key = normalizeText(entry.rapper);
+        if (!albumsByRapper.has(key)) albumsByRapper.set(key, new Set());
+        albumsByRapper.get(key).add(yrNum);
+      });
+      albumsByRapper.forEach((yearsSet) => {
+        if (yearsSet.size >= 3) total += Math.floor(yearsSet.size / 3);
+      });
+
+      // 6. Cronologia — Canzoni stesso rapper
+      const songsByRapper = new Map();
+      songs.forEach((song) => {
+        if (!song.rapper || !song.cleanTitle || !song.releaseYear) return;
+        const yrNum = parseInt(String(song.releaseYear).trim(), 10);
+        if (!yrNum) return;
+        const key = normalizeText(song.rapper);
+        if (!songsByRapper.has(key)) songsByRapper.set(key, new Set());
+        songsByRapper.get(key).add(yrNum);
+      });
+      songsByRapper.forEach((yearsSet) => {
+        if (yearsSet.size >= 3) total += Math.floor(yearsSet.size / 3);
+      });
+
+      // 7. Cronologia — Canzoni rapper diversi
+      const diffSongs = songs.filter(
+        (s) => s.rapper && s.cleanTitle && s.releaseYear && parseInt(String(s.releaseYear).trim(), 10)
+      );
+      if (
+        new Set(diffSongs.map((s) => normalizeText(s.rapper))).size >= 3 &&
+        new Set(diffSongs.map((s) => String(s.releaseYear).trim())).size >= 3
+      ) {
+        total += Math.floor(diffSongs.length / 3);
+      }
+
+      // 8. Cronologia — Album rapper diversi
+      const diffAlbums = albumsEntries.filter(
+        (a) => a.rapper && a.album && a.releaseYear && parseInt(String(a.releaseYear).trim(), 10)
+      );
+      if (
+        new Set(diffAlbums.map((a) => normalizeText(a.rapper))).size >= 3 &&
+        new Set(diffAlbums.map((a) => String(a.releaseYear).trim())).size >= 3
+      ) {
+        total += Math.floor(diffAlbums.length / 3);
+      }
+
+      return total;
+    }
+
+    function updateRound5DatasetStatus() {
+      const el = document.getElementById("r5DatasetStatus");
+      if (!el) return;
+      el.innerHTML = `Domande generabili: <strong>${countRound5GenerableQuestions()}</strong>`;
+    }
+
     function enterRound5() {
       if (!players.length) return;
       clearAllTimers();
@@ -4686,6 +4784,7 @@
       r5UsedChallengeSignatures = new Set();
       r5UsedGiroCategoryKeys = new Set();
 
+      updateRound5DatasetStatus();
       renderRound5Players();
       startR5Giro(1);
     }
